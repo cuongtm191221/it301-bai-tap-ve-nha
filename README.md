@@ -16,6 +16,8 @@ Kho này chứa tệp khởi đầu và test của bài tập về nhà. Mỗi b
 | `session-10-thuc-hanh-cli/` | Session 10 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
 | `session-13-bang-bam/` | Session 13: Bảng băm | 20 bài: `bai-01` … `bai-20` |
 | `session-14-thuc-hanh-cli/` | Session 14 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
+| `session-15-sap-xep-co-ban/` | Session 15: Sắp xếp cơ bản | 20 bài: `bai-01` … `bai-20` |
+| `session-16-thuc-hanh-cli/` | Session 16 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
 
 ## Cách làm và nộp một bài
 
