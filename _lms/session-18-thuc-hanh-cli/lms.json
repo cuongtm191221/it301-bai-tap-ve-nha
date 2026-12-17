@@ -1,0 +1,72 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Hệ thống lịch giao đơn thuốc trong ngày của Long Châu",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 5899
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Hệ thống bảng giá khuyến mãi cuối tuần của Co.opmart",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 5597
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Hệ thống lịch suất chiếu trong ngày của CGV",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6107
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Hệ thống bảng kê bưu phẩm trong ngày của Viettel Post",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 5930
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Hệ thống bộ lọc \"Sắp xếp theo\" nhiều tiêu chí của Tiki",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6790
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Hệ thống danh sách chờ nâng hạng ghế của Vietnam Airlines",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6439
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Hệ thống hợp nhất đơn flash sale từ hai máy chủ của Shopee",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6616
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Hệ thống hàng chờ xử lý yêu cầu hoàn hàng của Lazada",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6590
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Hệ thống sổ giao dịch QR theo lô của VNPAY",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6793
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Hệ thống báo cáo xếp hạng cửa hàng của Thế Giới Di Động",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7352
+ }
+]

@@ -1,0 +1,39 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên chăm sóc khách hàng Lazada xử lý yêu cầu hoàn hàng theo ưu tiên" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-18-thuc-hanh-cli/bai-08/minh_hoa.png" /></p>
+<p><em>Nhân viên chăm sóc khách hàng Lazada xử lý yêu cầu hoàn hàng theo ưu tiên</em></p>
+<p>Bộ phận chăm sóc khách hàng của <strong>Lazada</strong> xử lý yêu cầu hoàn hàng theo thứ tự ưu tiên: <strong>khách VIP</strong> trước, rồi yêu cầu <strong>chờ lâu</strong> hơn, rồi <strong>giá trị đơn</strong> lớn hơn, cuối cùng theo mã yêu cầu. Mỗi ca, trưởng ca lấy k yêu cầu đầu tiên để giao cho nhân viên.</p>
+<p>Hai nhóm kỹ sư tranh luận: nhóm thứ nhất muốn <strong>tự viết Merge sort</strong> với một hàm so sánh từng tiêu chí (dễ thêm luật phức tạp sau này), nhóm thứ hai muốn dùng <strong><code>sorted</code> với khóa tuple</strong> (Session 17). Trưởng nhóm yêu cầu cài <strong>cả hai giải pháp</strong> cùng giao diện, đổi được giữa chừng, và <strong>đo</strong> để quyết định.</p>
+<p>Bạn xây dựng module <strong>"Lazada Return Queue CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_queue()</code> có 6 yêu cầu <code>(mã, VIP, số ngày chờ, giá trị nghìn đồng)</code>. <code>rank_v1</code> (Merge sort tự viết dùng <code>comes_first</code>, so từng tiêu chí bằng <code>if</code>) và <code>rank_v2</code> (một lần <code>sorted</code> với khóa tuple, không <code>reverse</code>) trả list mới cùng thứ tự.</p>
+<p><strong>Chức năng 1 — Xem hàng chờ theo ưu tiên</strong> (giải pháp đang dùng). <strong>Chức năng 2 — Thêm yêu cầu</strong> (kiểm tra theo thứ tự: mã, trùng mã, VIP <code>c</code>/<code>k</code>, số ngày 0–60, giá trị 1–100.000). <strong>Chức năng 3 — Xử lý k yêu cầu</strong>: lấy k yêu cầu đầu theo ưu tiên, xóa khỏi hàng chờ (còn lại giữ thứ tự gửi), in <code>Còn &lt;n&gt; yêu cầu</code>. <strong>Chức năng 4 — Chọn giải pháp</strong> (bắt đầu với giải pháp 1). <strong>Chức năng 5 — Đo</strong> n = 5.000, 10.000, 20.000. <strong>Chức năng 6 — Thoát.</strong></p>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Mã yêu cầu phải có dạng RT và 4 chữ số</code>, <code>Mã yêu cầu đã có: &lt;mã&gt;</code>, <code>Khách VIP phải nhập c hoặc k</code>, <code>Số ngày chờ phải từ 0 đến 60</code>, <code>Giá trị đơn phải từ 1 đến 100000 (nghìn đồng)</code>, <code>Số yêu cầu phải từ 1 đến &lt;n&gt;</code>, <code>Không còn yêu cầu nào</code>, <code>Giải pháp phải là 1 hoặc 2</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== LAZADA - YÊU CẦU HOÀN HÀNG =====&#10;1. Xem hàng chờ theo ưu tiên&#10;2. Thêm yêu cầu&#10;3. Xử lý k yêu cầu&#10;4. Chọn giải pháp&#10;5. Đo so sánh hai giải pháp&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;1. RT1006 | VIP | chờ 4 ngày | 300k&#10;2. RT1002 | VIP | chờ 2 ngày | 1200k&#10;3. RT1004 | VIP | chờ 2 ngày | 1200k&#10;4. RT1005 | thường | chờ 7 ngày | 150k&#10;5. RT1003 | thường | chờ 5 ngày | 980k&#10;6. RT1001 | thường | chờ 5 ngày | 450k&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Mã yêu cầu: RT1007&#10;Khách VIP (c/k): k&#10;Số ngày chờ: 3&#10;Giá trị đơn (nghìn đồng): 100&#10;Đã thêm RT1007&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Mã yêu cầu: RT1008&#10;Khách VIP (c/k): có&#10;Số ngày chờ: 1&#10;Giá trị đơn (nghìn đồng): 1&#10;Lỗi: Khách VIP phải nhập c hoặc k&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 4&#10;1. Merge sort tự viết&#10;2. sorted với khóa tuple&#10;Chọn giải pháp (1-2): 2&#10;Đang dùng giải pháp 2&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms)&#10;5000 | 11.1 | 1.8&#10;10000 | 24.8 | 4.7&#10;20000 | 62.1 | 9.9&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bằng nhau ba tiêu chí.</strong> <code>RT1002</code> và <code>RT1004</code> cùng VIP, cùng 2 ngày, cùng 1.200 nghìn: mã nhỏ trước ở cả hai giải pháp.</p>
+<p><strong>Bẫy 2 — Hai giải pháp cùng kết quả.</strong> 200 hàng chờ ngẫu nhiên có nhiều yêu cầu bằng nhau ở vài tiêu chí.</p>
+<p><strong>Bẫy 3 — Ba tiêu chí giảm dần, một tiêu chí tăng dần.</strong> Không dùng <code>reverse=True</code> (sẽ đảo cả mã); trong <code>comes_first</code>, <code>&lt;=</code> ở tiêu chí cuối giữ Merge sort ổn định.</p>
+<p><strong>Bẫy 4 — Xử lý yêu cầu.</strong> k sai, hàng chờ trống; yêu cầu còn lại giữ thứ tự gửi; xếp không sửa hàng chờ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> Giải pháp 1 xếp 20.000 yêu cầu trong 3 giây.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, hình xếp 6 yêu cầu mẫu, mã giả); <code>comes_first</code> so từng tiêu chí, khóa tuple của giải pháp 2; giải thích <code>not r[1]</code> đưa VIP lên trước.</li>
+<li>Bảng so sánh 5 tiêu chí (tốc độ, bộ nhớ, độ dễ đọc, dễ bảo trì khi thêm luật, phù hợp bối cảnh) kèm số đo chức năng 5 trên máy bạn; vì sao <code>sorted</code> nhanh hơn dù cùng O(n log n) (gợi ý: phần lớn chạy trong mã C của CPython); chọn giải pháp và giải thích.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>hoan_hang.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 5 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session18_TH08</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-08</a> rồi chép các tệp vào kho: <code>hoan_hang.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

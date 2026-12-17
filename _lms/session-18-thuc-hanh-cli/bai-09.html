@@ -1,0 +1,41 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Chuyên viên đối soát VNPAY nhận các lô giao dịch QR từ máy bán hàng" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-18-thuc-hanh-cli/bai-09/minh_hoa.png" /></p>
+<p><em>Chuyên viên đối soát VNPAY nhận các lô giao dịch QR từ máy bán hàng</em></p>
+<p>Máy bán hàng của các cửa hàng dùng <strong>VNPAY-QR</strong> gửi giao dịch về trung tâm theo <strong>lô</strong> vài chục đến vài trăm giao dịch, thứ tự trong lô lộn xộn. Sổ giao dịch của trung tâm phải luôn <strong>theo giờ tăng dần, cùng giờ thì mã nhỏ trước</strong> để chuyên viên đối soát tra theo khung giờ.</p>
+<p>Bản cũ <code>SlowBook</code> (có sẵn, đúng) nối lô vào sổ rồi <strong>xếp lại cả sổ bằng Selection sort</strong> sau mỗi lô: cuối ngày sổ có hàng chục nghìn giao dịch và mỗi lô mất hàng phút. Đội kỹ thuật yêu cầu viết lại <strong><code>Book</code></strong> cùng giao diện, <strong>cùng kết quả và cùng thông báo lỗi</strong>, nhưng chỉ xếp riêng lô mới rồi <strong>trộn</strong> vào sổ đã xếp (Session 17).</p>
+<p>Bạn xây dựng module <strong>"VNPAY QR Ledger CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>check_tx</code>, <code>parse_batch</code>, <code>SlowBook</code>, <code>make_rows</code> có sẵn. Một lô là chuỗi <code>mã giờ tiền; mã giờ tiền; ...</code> (bỏ phần rỗng). Mã dạng <code>QR</code> và 4 chữ số, không trùng với sổ và trong lô; giờ <code>HH:MM:SS</code>; số tiền 1.000 đến 500.000.000. Lỗi đầu tiên làm hỏng cả lô (không thêm giao dịch nào).</p>
+<p><strong>Chức năng 1 — Xem sổ</strong> và dòng <code>Tổng &lt;n&gt; giao dịch, &lt;tiền&gt; đ</code>. <strong>Chức năng 2 — Nhận một lô</strong> (in <code>Đã nhận &lt;k&gt; giao dịch</code>). <strong>Chức năng 3 — Xem giao dịch trong khung giờ</strong> (tính cả hai đầu; rỗng thì in <code>Không có giao dịch trong khung giờ này</code>). <strong>Chức năng 4 — Đo</strong> bản cũ và bản mới: sổ n = 500, 1.000, 2.000 giao dịch, thêm 5 lô 100 giao dịch. <strong>Chức năng 5 — Thoát.</strong></p>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giao dịch thứ &lt;k&gt;: &lt;lỗi&gt;</code> với <code>&lt;lỗi&gt;</code> là <code>phải gồm mã, giờ và số tiền</code>, <code>mã phải có dạng QR và 4 chữ số</code>, <code>giờ phải có dạng HH:MM:SS</code>, <code>số tiền phải là số nguyên từ 1000 đến 500000000</code>, <code>mã đã có: &lt;mã&gt;</code>; <code>Lô không có giao dịch nào</code>; <code>Giờ bắt đầu không được muộn hơn giờ kết thúc</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VNPAY - SỔ GIAO DỊCH QR =====&#10;1. Xem sổ giao dịch&#10;2. Nhận một lô giao dịch&#10;3. Xem giao dịch trong khung giờ&#10;4. Đo bản cũ và bản mới&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. 08:00:05 | QR1003 | 150000 đ&#10;2. 08:00:05 | QR1007 | 89000 đ&#10;3. 08:02:40 | QR1001 | 1200000 đ&#10;4. 08:05:00 | QR1002 | 45000 đ&#10;5. 08:09:30 | QR1005 | 320000 đ&#10;Tổng 5 giao dịch, 1804000 đ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Lô (mã giờ tiền; ...): qr1010 08:01:00 50000; QR1004 08:00:05 70000&#10;Đã nhận 2 giao dịch&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Lô (mã giờ tiền; ...): QR1011 10:00:00 5000; QR1003 10:00:01 5000&#10;Lỗi: Giao dịch thứ 2: mã đã có: QR1003&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Lô (mã giờ tiền; ...): QR1012 10:00:00 500&#10;Lỗi: Giao dịch thứ 1: số tiền phải là số nguyên từ 1000 đến 500000000&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 4 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | bản cũ (ms) | bản mới (ms)&#10;500 | 125.3 | 1.7&#10;1000 | 335.2 | 2.1&#10;2000 | 1063.8 | 3.3&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cùng giờ.</strong> <code>QR1004</code> đến sau nhưng đứng giữa <code>QR1003</code> và <code>QR1007</code> cùng 08:00:05 (mã nhỏ trước).</p>
+<p><strong>Bẫy 2 — Cùng kết quả và lỗi.</strong> 100 chuỗi lô ngẫu nhiên (cả lô hỏng, mã trùng trong lô, lô rỗng) cho đúng như <code>SlowBook</code>.</p>
+<p><strong>Bẫy 3 — Lô hỏng.</strong> Một giao dịch sai làm hỏng cả lô; sổ không đổi.</p>
+<p><strong>Bẫy 4 — Dữ liệu lớn.</strong> <code>Book</code> nhận 40 lô × 200 giao dịch trong 3 giây; không dùng <code>sort()</code>, <code>sorted()</code>, không gọi <code>SlowBook</code>.</p>
+<p><strong>Bẫy 5 — Khung giờ.</strong> Khung giờ ngược, khung giờ không có giao dịch, khung giờ chỉ một giây.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đọc <code>SlowBook.add_batch</code>: số phép so sánh của một lô khi sổ có n giao dịch; vì sao chậm.</li>
+<li>Thiết kế <code>Book</code>: lưu gì, mỗi thao tác làm gì, Big-O O(n + b log b) cho một lô b giao dịch; vì sao kết quả chắc chắn giống bản cũ.</li>
+<li>Bảng số đo chức năng 4 trên máy bạn (ghi phiên bản Python): n gấp đôi thì mỗi bản tăng mấy lần?</li>
+<li><strong>Nghiên cứu mở rộng (AI-1):</strong> tìm hiểu vì sao <code>sorted()</code> của Python (Timsort) chạy rất nhanh trên dữ liệu gồm vài đoạn đã xếp (khái niệm <em>run</em>); tạo thêm tệp <code>nghien_cuu.py</code> (nộp cùng bài) đo cách "nối lô vào sổ rồi gọi <code>sorted</code>" so với <code>Book</code>; ghi nguồn đã đọc.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>so_giao_dich.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session18_TH09</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-09</a> rồi chép các tệp vào kho: <code>so_giao_dich.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 cho phần sửa và viết mã; AI-1 cho phần nghiên cứu mở rộng (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

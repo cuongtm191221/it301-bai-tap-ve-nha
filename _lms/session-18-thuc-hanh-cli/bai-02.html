@@ -1,0 +1,38 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên Co.opmart kiểm tra bảng giá khuyến mãi trên màn hình" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-18-thuc-hanh-cli/bai-02/minh_hoa.png" /></p>
+<p><em>Nhân viên Co.opmart kiểm tra bảng giá khuyến mãi trên màn hình</em></p>
+<p>Mỗi cuối tuần, các ngành hàng của siêu thị <strong>Co.opmart</strong> gửi giá khuyến mãi lên hệ thống theo thứ tự ngành hàng. Màn hình ở lối vào phải hiện <strong>giá từ thấp đến cao</strong>, cùng giá thì theo tên để lần xem nào cũng như nhau. Bảng gốc phải giữ thứ tự ngành hàng gửi để bộ phận đối soát dùng.</p>
+<p>Bản cũ dùng Selection sort trên chính list gốc: chậm với các đợt khuyến mãi lớn (hàng chục nghìn mã hàng) và làm mất thứ tự gửi. Đội kỹ thuật yêu cầu <strong>tự viết Merge sort</strong> (Session 17): kết quả là <strong>list mới</strong>, cắt tại <code>len // 2</code>, kể cả khi chỉ có một sản phẩm cũng phải trả bản sao.</p>
+<p>Bạn xây dựng module <strong>"Co.opmart Promo Board CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_items()</code> có 6 sản phẩm, mỗi sản phẩm là <code>(tên, giá)</code>. Tên không phân biệt hoa thường, bỏ khoảng trắng hai đầu. Giá hợp lệ: số nguyên từ 1.000 đến 5.000.000 đồng.</p>
+<p><strong>Chức năng 1 — Xem bảng giá</strong> tăng dần. <strong>Chức năng 2 — Thêm sản phẩm.</strong> <strong>Chức năng 3 — Đổi giá</strong> (in <code>Đã đổi giá &lt;tên&gt;: &lt;cũ&gt; -&gt; &lt;mới&gt;</code>). <strong>Chức năng 4 — Xem k sản phẩm rẻ nhất</strong> (k từ 1 đến số sản phẩm). <strong>Chức năng 5 — Thoát</strong> (in số sản phẩm).</p>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giá phải là số nguyên từ 1000 đến 5000000</code>, <code>Tên sản phẩm không được để trống</code>, <code>Sản phẩm đã có: &lt;tên&gt;</code>, <code>Không có sản phẩm &lt;tên&gt;</code>, <code>Số sản phẩm phải từ 1 đến &lt;n&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== CO.OPMART - KHUYẾN MÃI CUỐI TUẦN =====&#10;1. Xem bảng giá (thấp đến cao)&#10;2. Thêm sản phẩm&#10;3. Đổi giá&#10;4. Xem k sản phẩm rẻ nhất&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. Sữa tươi 1L - 32000 đ&#10;2. Bánh quy - 39000 đ&#10;3. Nước mắm 500ml - 39000 đ&#10;4. Dầu ăn 1L - 52000 đ&#10;5. Mì gói thùng - 105000 đ&#10;6. Gạo ST25 5kg - 165000 đ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Tên sản phẩm:  Trứng gà 10 quả&#10;Giá (đồng): 29000&#10;Đã thêm Trứng gà 10 quả&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Tên sản phẩm: bánh quy&#10;Giá (đồng): 30000&#10;Lỗi: Sản phẩm đã có: bánh quy&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Tên sản phẩm: Muối&#10;Giá (đồng): 500&#10;Lỗi: Giá phải là số nguyên từ 1000 đến 5000000&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cùng giá.</strong> <code>Bánh quy</code> và <code>Nước mắm 500ml</code> cùng 39.000 đồng: <code>Bánh quy</code> trước; sau khi đổi giá, sản phẩm cùng giá vẫn theo tên.</p>
+<p><strong>Bẫy 2 — Giá sai.</strong> Dưới 1.000, trên 5.000.000, số thập phân, số âm, chữ, chuỗi rỗng; lỗi không làm đổi bảng.</p>
+<p><strong>Bẫy 3 — Một sản phẩm.</strong> <code>merge_sort_items</code> với list một phần tử trả list mới chứ không phải chính list truyền vào.</p>
+<p><strong>Bẫy 4 — Không sửa bảng gốc.</strong> Xem bảng giá xong, list gốc vẫn theo thứ tự ngành hàng gửi.</p>
+<p><strong>Bẫy 5 — Đợt khuyến mãi lớn.</strong> Xếp 50.000 sản phẩm trong 3 giây; không dùng <code>sort()</code>, <code>sorted()</code>; hàm phải tự gọi đệ quy.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Giải thuật Merge sort từng bước (B1 cơ sở, B2 chia, B3, B4 xếp hai nửa, B5 trộn) và lưu đồ; vẽ cây chia và các lần trộn trên 6 sản phẩm mẫu.</li>
+<li>Ba câu hỏi kiểm tra đệ quy của Session 17 áp dụng cho <code>merge_sort_items</code>; điều gì xảy ra nếu cơ sở viết <code>len(items) == 1</code>.</li>
+<li>Big-O thời gian và bộ nhớ phụ; vì sao 50.000 sản phẩm Merge sort xong nhanh còn Selection sort thì không.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>khuyen_mai.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session18_TH02</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-18-thuc-hanh-cli/bai-02</a> rồi chép các tệp vào kho: <code>khuyen_mai.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
