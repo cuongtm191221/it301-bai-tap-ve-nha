@@ -16,9 +16,17 @@ Bạn xây dựng module **"Co.opmart Checkout Lanes CLI"**.
 
 Siêu thị mẫu: `make_store()`. Lớp `Node`, `Lane` (có `add_last`, `remove_first`, `to_text`), `Store` có sẵn.
 
-**Chức năng 1 — Xem hai quầy.** **Chức năng 2 — Khách vào quầy** (cấp số tiếp theo). **Chức năng 3 — Đóng quầy 2** (menu phụ chọn giải pháp), in `Đã chuyển <k> khách sang quầy 1.`
+**Chức năng 1 — Xem hai quầy.**
 
-**Chức năng 4 — Phục vụ khách** ở một quầy. **Chức năng 5 — Đo** hai giải pháp với n = 500, 1.000, 2.000 khách mỗi quầy. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Khách vào quầy** (cấp số tiếp theo).
+
+**Chức năng 3 — Đóng quầy 2** (menu phụ chọn giải pháp), in `Đã chuyển <k> khách sang quầy 1.`
+
+**Chức năng 4 — Phục vụ khách** ở một quầy.
+
+**Chức năng 5 — Đo** hai giải pháp với n = 500, 1.000, 2.000 khách mỗi quầy.
+
+**Chức năng 6 — Thoát.**
 
 `merge_v1`, `merge_v2` cho **cùng kết quả**, **khác nhau về cách làm**, chuyển node (không tạo node, không dùng list, không `sorted`); quầy 2 rỗng sau khi gộp; giải pháp 2 gộp hai quầy 100.000 khách trong 1 giây.
 

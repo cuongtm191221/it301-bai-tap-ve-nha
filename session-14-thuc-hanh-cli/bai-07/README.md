@@ -16,7 +16,15 @@ Bạn xây dựng module **"Vexere Route Search CLI"**.
 
 Quầy mẫu `make_station()` có 6 chuyến; `route_key`, `Station`, `make_station`, `workload` có sẵn. Tên điểm không phân biệt hoa thường, bỏ khoảng trắng hai đầu.
 
-**Chức năng 1 — Tìm chuyến còn chỗ** theo thứ tự chuyến. **Chức năng 2 — Giữ chỗ** (1 đến 5 vé). **Chức năng 3 — Chọn giải pháp** (menu phụ), giữ nguyên chuyến và số chỗ. **Chức năng 4 — Đo** với n = 2.000, 4.000, 8.000. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Tìm chuyến còn chỗ** theo thứ tự chuyến.
+
+**Chức năng 2 — Giữ chỗ** (1 đến 5 vé).
+
+**Chức năng 3 — Chọn giải pháp** (menu phụ), giữ nguyên chuyến và số chỗ.
+
+**Chức năng 4 — Đo** với n = 2.000, 4.000, 8.000.
+
+**Chức năng 5 — Thoát.**
 
 Giao diện: `find(origin, dest)`, `book(trip_id, qty)`, `snapshot()` (thông báo lỗi trong docstring `SearchV1`). Không tìm thấy chuyến còn chỗ in `Không có chuyến còn chỗ từ <đi> đến <đến>`.
 

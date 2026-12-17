@@ -22,7 +22,9 @@ Dữ liệu mẫu: `make_txs()` trả về 5 giao dịch; `make_big_txs(n)` tạ
 
 **Chức năng 3 — Quan sát dung lượng list.** Nhập n (1–100); `capacity_steps(n)` thêm lần lượt n phần tử vào list rỗng và trả về các mốc `(số phần tử, getsizeof)` mỗi khi dung lượng đổi.
 
-**Chức năng 4 — Đo** `statement_slow` và `latest_first` với n = 20.000, 40.000, 80.000. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Đo** `statement_slow` và `latest_first` với n = 20.000, 40.000, 80.000.
+
+**Chức năng 5 — Thoát.**
 
 `latest_first` không dùng `insert`, `reverse()`, `[::-1]`, `reversed()`; không làm đổi lịch sử.
 

@@ -16,7 +16,17 @@ Bạn xây dựng module **"WinMart Member Points CLI"**.
 
 Dữ liệu mẫu `make_members()` có 4 thành viên; `normalize_phone` (bỏ khoảng trắng, dấu chấm) có sẵn. Số điện thoại hợp lệ: 10 chữ số, bắt đầu bằng 0.
 
-**Chức năng 1 — Tra điểm.** **Chức năng 2 — Đăng ký** (0 điểm). **Chức năng 3 — Tích điểm** theo số tiền hóa đơn (số nguyên từ 1.000; điểm = số tiền chia lấy phần nguyên cho 1.000). **Chức năng 4 — Đổi điểm** (số nguyên dương, không quá số điểm đang có). **Chức năng 5 — Hủy thẻ.** **Chức năng 6 — Thoát** (in số thành viên).
+**Chức năng 1 — Tra điểm.**
+
+**Chức năng 2 — Đăng ký** (0 điểm).
+
+**Chức năng 3 — Tích điểm** theo số tiền hóa đơn (số nguyên từ 1.000; điểm = số tiền chia lấy phần nguyên cho 1.000).
+
+**Chức năng 4 — Đổi điểm** (số nguyên dương, không quá số điểm đang có).
+
+**Chức năng 5 — Hủy thẻ.**
+
+**Chức năng 6 — Thoát** (in số thành viên).
 
 Thông báo lỗi (in sau `Lỗi: `): `Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0`, `Không có thành viên <số>`, `Số điện thoại đã là thành viên`, `Số tiền phải là số nguyên từ 1000 trở lên`, `Số điểm đổi phải là số nguyên dương`, `Không đủ điểm (hiện có <điểm>)`.
 

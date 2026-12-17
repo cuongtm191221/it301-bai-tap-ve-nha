@@ -16,9 +16,15 @@ Bạn xây dựng module **"Petrolimex Shift Report CLI"**.
 
 Nhật ký mẫu: `make_log()` có 6 lần bơm. Lớp `PumpLog`, các hàm `liters_text`, `parse_liters`, `report_slow` có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem nhật ký bơm.** **Chức năng 2 — Ghi lần bơm** (nhiên liệu, số lít). **Chức năng 3 — Báo cáo ca** bằng `report_fast` với ngưỡng người dùng nhập.
+**Chức năng 1 — Xem nhật ký bơm.**
 
-**Chức năng 4 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Ghi lần bơm** (nhiên liệu, số lít).
+
+**Chức năng 3 — Báo cáo ca** bằng `report_fast` với ngưỡng người dùng nhập.
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

@@ -16,7 +16,13 @@ Bạn xây dựng module **"Lotte Cinema Ticket Gate CLI"**.
 
 Suất chiếu mẫu `make_show()` có sẵn: 8 vé `LT1001` đến `LT1008`. Mã vé không phân biệt hoa thường, bỏ khoảng trắng hai đầu.
 
-**Chức năng 1 — Quét vé.** **Chức năng 2 — Hoàn vé** (chỉ vé chưa quét; ghế được mở bán lại, vé không còn thuộc suất chiếu). **Chức năng 3 — Thống kê** (menu phụ): `1` dòng `Đã vào k/n khách`; `2` vé chưa vào theo thứ tự bán. **Chức năng 4 — Thoát** (in số khách đã vào).
+**Chức năng 1 — Quét vé.**
+
+**Chức năng 2 — Hoàn vé** (chỉ vé chưa quét; ghế được mở bán lại, vé không còn thuộc suất chiếu).
+
+**Chức năng 3 — Thống kê** (menu phụ): `1` dòng `Đã vào k/n khách`; `2` vé chưa vào theo thứ tự bán.
+
+**Chức năng 4 — Thoát** (in số khách đã vào).
 
 Thông báo lỗi: `Vé không thuộc suất chiếu này: <MÃ>`, `Vé <MÃ> đã quét, ghế <ghế>`, `Vé đã quét, không hoàn được`.
 

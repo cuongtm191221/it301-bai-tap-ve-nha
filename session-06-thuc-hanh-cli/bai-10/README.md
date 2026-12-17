@@ -16,9 +16,15 @@ Bạn xây dựng module **"KiotViet Shift Closing CLI"**.
 
 Dữ liệu mẫu: `make_catalog()` có 5 mặt hàng, `make_sales()` có 7 giao dịch (xem `chot_ca.py`); `close_slow` là hàm Có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem danh mục đầu ca.** **Chức năng 2 — Ghi giao dịch bán** (mã, số lượng). **Chức năng 3 — Chốt ca** bằng `close_fast`: in tồn cuối ca từng mặt hàng và `Giao dịch bị từ chối: <các số thứ tự>` (hoặc `không có`).
+**Chức năng 1 — Xem danh mục đầu ca.**
 
-**Chức năng 4 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000 (n mặt hàng, n giao dịch). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Ghi giao dịch bán** (mã, số lượng).
+
+**Chức năng 3 — Chốt ca** bằng `close_fast`: in tồn cuối ca từng mặt hàng và `Giao dịch bị từ chối: <các số thứ tự>` (hoặc `không có`).
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000 (n mặt hàng, n giao dịch).
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

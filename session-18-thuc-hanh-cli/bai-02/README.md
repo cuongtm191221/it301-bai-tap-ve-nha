@@ -16,7 +16,15 @@ Bạn xây dựng module **"Co.opmart Promo Board CLI"**.
 
 Dữ liệu mẫu `make_items()` có 6 sản phẩm, mỗi sản phẩm là `(tên, giá)`. Tên không phân biệt hoa thường, bỏ khoảng trắng hai đầu. Giá hợp lệ: số nguyên từ 1.000 đến 5.000.000 đồng.
 
-**Chức năng 1 — Xem bảng giá** tăng dần. **Chức năng 2 — Thêm sản phẩm.** **Chức năng 3 — Đổi giá** (in `Đã đổi giá <tên>: <cũ> -> <mới>`). **Chức năng 4 — Xem k sản phẩm rẻ nhất** (k từ 1 đến số sản phẩm). **Chức năng 5 — Thoát** (in số sản phẩm).
+**Chức năng 1 — Xem bảng giá** tăng dần.
+
+**Chức năng 2 — Thêm sản phẩm.**
+
+**Chức năng 3 — Đổi giá** (in `Đã đổi giá <tên>: <cũ> -> <mới>`).
+
+**Chức năng 4 — Xem k sản phẩm rẻ nhất** (k từ 1 đến số sản phẩm).
+
+**Chức năng 5 — Thoát** (in số sản phẩm).
 
 Thông báo lỗi (in sau `Lỗi: `): `Giá phải là số nguyên từ 1000 đến 5000000`, `Tên sản phẩm không được để trống`, `Sản phẩm đã có: <tên>`, `Không có sản phẩm <tên>`, `Số sản phẩm phải từ 1 đến <n>`.
 

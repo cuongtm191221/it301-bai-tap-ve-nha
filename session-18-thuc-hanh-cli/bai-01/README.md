@@ -16,7 +16,15 @@ Bạn xây dựng module **"Long Châu Delivery Merge CLI"**.
 
 Dữ liệu mẫu `make_sources()` cho hai kho, mỗi đơn là cặp `(giờ giao, mã đơn)`. Mã đơn dạng `LC` và 4 chữ số, không phân biệt hoa thường, không trùng giữa hai kho. Giờ giao `HH:MM` từ 06:00 đến 22:00 (`check_time` có sẵn).
 
-**Chức năng 1 — Xem đơn của hai kho.** **Chức năng 2 — Thêm đơn** vào kho A hoặc B (in `Đã thêm <mã> vào kho <A/B>`); giờ mới không được sớm hơn đơn cuối của kho để kho luôn đã xếp. **Chức năng 3 — Xem lịch giao chung** và dòng `Tổng <n> đơn, <c> phép so sánh`. **Chức năng 4 — Xem k đơn sớm nhất** (k từ 1 đến tổng số đơn). **Chức năng 5 — Thoát** (in tổng số đơn).
+**Chức năng 1 — Xem đơn của hai kho.**
+
+**Chức năng 2 — Thêm đơn** vào kho A hoặc B (in `Đã thêm <mã> vào kho <A/B>`); giờ mới không được sớm hơn đơn cuối của kho để kho luôn đã xếp.
+
+**Chức năng 3 — Xem lịch giao chung** và dòng `Tổng <n> đơn, <c> phép so sánh`.
+
+**Chức năng 4 — Xem k đơn sớm nhất** (k từ 1 đến tổng số đơn).
+
+**Chức năng 5 — Thoát** (in tổng số đơn).
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã đơn phải có dạng LC và 4 chữ số`, `Mã đơn đã có: <mã>`, `Giờ giao phải có dạng HH:MM từ 06:00 đến 22:00`, `Giờ giao không được sớm hơn đơn cuối của kho (<giờ>)`, `Kho phải là A hoặc B`, `Số đơn phải từ 1 đến <n>`.
 

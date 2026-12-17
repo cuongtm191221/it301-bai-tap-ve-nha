@@ -16,7 +16,15 @@ Bạn xây dựng module **"Pharmacity Expiry CLI"**.
 
 Dữ liệu mẫu `make_lots()` có 4 lô `[mã lô, tên thuốc, hạn dùng]`. Mã lô viết hoa, bỏ khoảng trắng; ngày hợp lệ: dạng `YYYY-MM-DD`, năm 2020 đến 2040, tháng 01–12, ngày 01–31.
 
-**Chức năng 1 — Xem lô theo hạn dùng** (sớm trước; cùng hạn theo mã). **Chức năng 2 — Nhập lô mới.** **Chức năng 3 — Xuất lô hết hạn trước** (lấy lô ra khỏi kho). **Chức năng 4 — Lô đã hết hạn** tính đến một ngày (hạn dùng **trước** ngày đó). **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem lô theo hạn dùng** (sớm trước; cùng hạn theo mã).
+
+**Chức năng 2 — Nhập lô mới.**
+
+**Chức năng 3 — Xuất lô hết hạn trước** (lấy lô ra khỏi kho).
+
+**Chức năng 4 — Lô đã hết hạn** tính đến một ngày (hạn dùng **trước** ngày đó).
+
+**Chức năng 5 — Thoát.**
 
 Thông báo (lỗi in sau `Lỗi: `): `Ngày phải có dạng YYYY-MM-DD hợp lệ`, `Mã lô không được để trống`, `Mã lô đã có: <mã>`, `Tên thuốc không được để trống`, `Kho trống`; không có lô hết hạn thì in `Không có lô hết hạn`.
 

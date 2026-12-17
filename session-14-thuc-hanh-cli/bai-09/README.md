@@ -16,7 +16,15 @@ Bạn xây dựng module **"VPBank Frequent Customer Report CLI"**.
 
 `make_transactions()`, `report_slow`, `workload` có sẵn. Ngưỡng `k` là số nguyên từ 1; sai báo `Ngưỡng phải là số nguyên từ 1 trở lên`.
 
-**Chức năng 1 — Xem số giao dịch.** **Chức năng 2 — Thêm giao dịch** (mã `KH` và 2 đến 6 chữ số, không phân biệt hoa thường; số tiền nguyên dương). **Chức năng 3 — Báo cáo** bằng bản mới: mỗi khách một dòng `<mã>: <số> giao dịch, <tiền>đ`, hoặc `Không có khách nào đạt ngưỡng.` **Chức năng 4 — Đo** bản cũ và bản mới với n = 2.000, 4.000, 8.000. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem số giao dịch.**
+
+**Chức năng 2 — Thêm giao dịch** (mã `KH` và 2 đến 6 chữ số, không phân biệt hoa thường; số tiền nguyên dương).
+
+**Chức năng 3 — Báo cáo** bằng bản mới: mỗi khách một dòng `<mã>: <số> giao dịch, <tiền>đ`, hoặc `Không có khách nào đạt ngưỡng.`
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 2.000, 4.000, 8.000.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi khác: `Mã khách phải là KH và 2 đến 6 chữ số`, `Số tiền phải là số nguyên dương`.
 

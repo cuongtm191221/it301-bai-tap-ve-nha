@@ -16,9 +16,17 @@ Bạn xây dựng module **"Vinpearl Cable Car Queue CLI"**.
 
 Ga mẫu: `make_station()` sức chứa 12, có 8 khách. `Station`, `make_station`, `workload` có sẵn.
 
-**Chức năng 1 — Xem hàng chờ**: các vé, `Đang chờ <k>/<sức chứa> khách` (thêm ` (đầy)` khi đầy). **Chức năng 2 — Khách xếp hàng** (nhóm 1 đến 10). **Chức năng 3 — Cabin rời ga.**
+**Chức năng 1 — Xem hàng chờ**: các vé, `Đang chờ <k>/<sức chứa> khách` (thêm ` (đầy)` khi đầy).
 
-**Chức năng 4 — Chọn giải pháp** (menu phụ), giữ nguyên khách và thứ tự. **Chức năng 5 — Đo** với n = 20.000, 40.000, 80.000. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Khách xếp hàng** (nhóm 1 đến 10).
+
+**Chức năng 3 — Cabin rời ga.**
+
+**Chức năng 4 — Chọn giải pháp** (menu phụ), giữ nguyên khách và thứ tự.
+
+**Chức năng 5 — Đo** với n = 20.000, 40.000, 80.000.
+
+**Chức năng 6 — Thoát.**
 
 Giao diện hàng đợi: `enqueue`, `dequeue`, `peek`, `size`, `is_full`, `items` (thông báo lỗi trong docstring `QueueV1`). Giải pháp 2: khu chờ 100.000 chỗ, hai vòng thêm đầy rồi lấy hết trong 1 giây; không dùng `deque`.
 

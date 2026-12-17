@@ -16,7 +16,17 @@ Bạn xây dựng module **"Hasaki Cart Merge CLI"**.
 
 Giỏ ban đầu có `SRM0101 x2`, `TONER22 x1`. Dòng sản phẩm dạng `SKU xSỐ`: SKU 4 đến 10 chữ cái hoặc chữ số (không phân biệt hoa thường), số lượng 1 đến 50.
 
-**Chức năng 1 — Xem giỏ.** **Chức năng 2 — Thêm sản phẩm** (trùng thì cộng dồn, giữ vị trí cũ; tổng vượt 50 bị từ chối). **Chức năng 3 — Bỏ sản phẩm.** **Chức năng 4 — Dán nhiều dòng** cách nhau dấu chấm phẩy: kiểm tra hết, có dòng lỗi thì **giỏ không đổi**. **Chức năng 5 — Đo bộ nhớ** với n = 1.000, 10.000, 100.000. **Chức năng 6 — Thoát.**
+**Chức năng 1 — Xem giỏ.**
+
+**Chức năng 2 — Thêm sản phẩm** (trùng thì cộng dồn, giữ vị trí cũ; tổng vượt 50 bị từ chối).
+
+**Chức năng 3 — Bỏ sản phẩm.**
+
+**Chức năng 4 — Dán nhiều dòng** cách nhau dấu chấm phẩy: kiểm tra hết, có dòng lỗi thì **giỏ không đổi**.
+
+**Chức năng 5 — Đo bộ nhớ** với n = 1.000, 10.000, 100.000.
+
+**Chức năng 6 — Thoát.**
 
 Thông báo lỗi: `Dòng sản phẩm sai dạng: <dòng>`, `Mỗi sản phẩm tối đa 50 cái: <SKU>`, `Giỏ không có <SKU>`.
 

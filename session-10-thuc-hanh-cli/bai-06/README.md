@@ -16,9 +16,15 @@ Bạn xây dựng module **"Jollibee Kitchen Display CLI"**.
 
 Màn hình mẫu: `make_board()` có 5 đơn. `Board` (`orders` là `deque(maxlen=6)`), `keep_last_del`, `keep_last_slice` có sẵn.
 
-**Chức năng 1 — Xem màn hình** và `Đang hiện <k>/6 đơn`. **Chức năng 2 — Thêm đơn**: đơn bị đẩy ra thì in `<mã> rời màn hình.` **Chức năng 3 — Bếp làm xong đơn.**
+**Chức năng 1 — Xem màn hình** và `Đang hiện <k>/6 đơn`.
 
-**Chức năng 4 — Đo** ba cách giữ N phần tử gần nhất khi thêm 20.000 phần tử (N = 1.000, 2.000, 4.000). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Thêm đơn**: đơn bị đẩy ra thì in `<mã> rời màn hình.`
+
+**Chức năng 3 — Bếp làm xong đơn.**
+
+**Chức năng 4 — Đo** ba cách giữ N phần tử gần nhất khi thêm 20.000 phần tử (N = 1.000, 2.000, 4.000).
+
+**Chức năng 5 — Thoát.**
 
 `keep_last_deque` dùng `maxlen`, không tự xóa phần tử.
 

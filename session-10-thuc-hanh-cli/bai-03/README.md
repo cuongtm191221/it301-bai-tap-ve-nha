@@ -16,9 +16,13 @@ Bạn xây dựng module **"Sapo Print Template CLI"**.
 
 Mẫu đang dùng: `make_templates()`. Lớp `Node`, hàm `clean` có sẵn. Vị trí đếm từ 1 theo ký tự của mẫu (sau khi bỏ khoảng trắng hai đầu).
 
-**Chức năng 1 — Xem các mẫu in.** **Chức năng 2 — Thêm mẫu in**: chỉ thêm khi hợp lệ, không thì in thông báo lỗi.
+**Chức năng 1 — Xem các mẫu in.**
 
-**Chức năng 3 — Kiểm tra một mẫu** (menu phụ): chỉ báo `Hợp lệ` / `Không hợp lệ`, hoặc chi tiết lỗi. **Chức năng 4 — Thoát.**
+**Chức năng 2 — Thêm mẫu in**: chỉ thêm khi hợp lệ, không thì in thông báo lỗi.
+
+**Chức năng 3 — Kiểm tra một mẫu** (menu phụ): chỉ báo `Hợp lệ` / `Không hợp lệ`, hoặc chi tiết lỗi.
+
+**Chức năng 4 — Thoát.**
 
 Bốn dạng thông báo lỗi (xem docstring `check_template`): ngoặc đóng không có ngoặc mở; ngoặc đóng không khớp (kèm vị trí ngoặc mở); nháy kép chưa đóng; ngoặc chưa đóng (ngoặc mở gần cuối nhất).
 

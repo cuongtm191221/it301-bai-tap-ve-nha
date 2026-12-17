@@ -16,7 +16,17 @@ Bạn xây dựng module **"Shopee Flash Sale Merge CLI"**.
 
 Dữ liệu mẫu `make_servers()` cho hai máy chủ, mỗi đơn là `(thời điểm, mã đơn, số lượng)`. Hai hàm trả `(list mới, số phép so sánh)`; mỗi lần so thời điểm của hai đơn tính 1 phép.
 
-**Chức năng 1 — Xem đơn của hai máy chủ.** **Chức năng 2 — Chọn giải pháp** (menu phụ; chương trình bắt đầu với giải pháp 2). **Chức năng 3 — Xem danh sách hợp nhất** và dòng `Giải pháp <g>: <n> đơn, <c> phép so sánh`. **Chức năng 4 — Phân bổ hàng**: nhập số hàng trong kho; mỗi đơn theo thứ tự nhận `min(số lượng, hàng còn lại)`, in `<mã> nhận <k> sp` và `Giao cho <n> đơn`. **Chức năng 5 — Đo** n = 2.000, 4.000, 8.000 đơn: thời gian và số phép so sánh của hai giải pháp. **Chức năng 6 — Thoát.**
+**Chức năng 1 — Xem đơn của hai máy chủ.**
+
+**Chức năng 2 — Chọn giải pháp** (menu phụ; chương trình bắt đầu với giải pháp 2).
+
+**Chức năng 3 — Xem danh sách hợp nhất** và dòng `Giải pháp <g>: <n> đơn, <c> phép so sánh`.
+
+**Chức năng 4 — Phân bổ hàng**: nhập số hàng trong kho; mỗi đơn theo thứ tự nhận `min(số lượng, hàng còn lại)`, in `<mã> nhận <k> sp` và `Giao cho <n> đơn`.
+
+**Chức năng 5 — Đo** n = 2.000, 4.000, 8.000 đơn: thời gian và số phép so sánh của hai giải pháp.
+
+**Chức năng 6 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Giải pháp phải là 1 hoặc 2`, `Số hàng phải là số nguyên từ 1 đến 100000`.
 

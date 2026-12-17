@@ -16,7 +16,15 @@ Bạn xây dựng module **"VietinBank Account Watchlist CLI"**.
 
 Danh sách mẫu `make_blacklist()` và `money` có sẵn. Số tài khoản: bỏ dấu cách, dấu gạch; hợp lệ khi gồm 9 đến 14 chữ số.
 
-**Chức năng 1 — Kiểm tra giao dịch**: tài khoản nhận, số tiền (số nguyên từ 10.000). **Chức năng 2 — Thêm tài khoản cảnh báo.** **Chức năng 3 — Kiểm tra một lô** (các số cách nhau dấu phẩy; in số bị chặn trên tổng, và các số bị chặn theo thứ tự nhập). **Chức năng 4 — Đo**: n = 10.000, 20.000, 40.000 tài khoản, mỗi cách tra 2.000 số. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Kiểm tra giao dịch**: tài khoản nhận, số tiền (số nguyên từ 10.000).
+
+**Chức năng 2 — Thêm tài khoản cảnh báo.**
+
+**Chức năng 3 — Kiểm tra một lô** (các số cách nhau dấu phẩy; in số bị chặn trên tổng, và các số bị chặn theo thứ tự nhập).
+
+**Chức năng 4 — Đo**: n = 10.000, 20.000, 40.000 tài khoản, mỗi cách tra 2.000 số.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo: `CHẶN: tài khoản <số> nằm trong danh sách cảnh báo`, `Cho phép chuyển <tiền>đ tới <số>`; lỗi `Số tài khoản phải gồm 9 đến 14 chữ số`, `Số tiền phải là số nguyên từ 10000 trở lên`, `Tài khoản đã có trong danh sách cảnh báo`.
 

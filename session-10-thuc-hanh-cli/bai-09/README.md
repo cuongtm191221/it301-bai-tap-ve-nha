@@ -16,9 +16,21 @@ Bạn xây dựng module **"VNPT Smart Office Undo CLI"**.
 
 Văn bản mẫu: `make_editor(FastEditor)` có 3 dòng. `check_text`, `check_index`, `SlowEditor`, `make_editor`, `workload` có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem văn bản.** **Chức năng 2 — Thêm dòng.** **Chức năng 3 — Sửa dòng.** **Chức năng 4 — Xóa dòng.**
+**Chức năng 1 — Xem văn bản.**
 
-**Chức năng 5 — Hoàn tác.** **Chức năng 6 — Làm lại.** **Chức năng 7 — Đo** `workload` trên hai lớp với n = 500, 1.000, 2.000. **Chức năng 8 — Thoát.**
+**Chức năng 2 — Thêm dòng.**
+
+**Chức năng 3 — Sửa dòng.**
+
+**Chức năng 4 — Xóa dòng.**
+
+**Chức năng 5 — Hoàn tác.**
+
+**Chức năng 6 — Làm lại.**
+
+**Chức năng 7 — Đo** `workload` trên hai lớp với n = 500, 1.000, 2.000.
+
+**Chức năng 8 — Thoát.**
 
 Mỗi thao tác trả về mô tả (`thêm dòng 4`, `sửa dòng 2`, `xóa dòng 1`); hoàn tác, làm lại trả về mô tả của thao tác tương ứng. `workload(FastEditor, 50000)` trong 1 giây.
 

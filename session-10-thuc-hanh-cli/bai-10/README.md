@@ -16,9 +16,15 @@ Bạn xây dựng module **"Be Surge Pricing CLI"**.
 
 Dữ liệu mẫu: `make_counts()` 15 phút, cửa sổ ban đầu k = 5. `check_window`, `peaks_slow`, `surge`, `make_counts`, `make_big_counts` có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem 10 phút gần nhất**: số cuốc, đỉnh, hệ số. **Chức năng 2 — Ghi số cuốc phút mới.** **Chức năng 3 — Đổi cửa sổ** (1 đến 1.440 phút).
+**Chức năng 1 — Xem 10 phút gần nhất**: số cuốc, đỉnh, hệ số.
 
-**Chức năng 4 — Đo** bản cũ và bản mới trên 20.000 phút với k = 100, 200, 400. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Ghi số cuốc phút mới.**
+
+**Chức năng 3 — Đổi cửa sổ** (1 đến 1.440 phút).
+
+**Chức năng 4 — Đo** bản cũ và bản mới trên 20.000 phút với k = 100, 200, 400.
+
+**Chức năng 5 — Thoát.**
 
 `peaks_fast` không gọi bản cũ, không dùng `max()`, không cắt lát; 200.000 phút với k = 1.000 trong 1 giây.
 

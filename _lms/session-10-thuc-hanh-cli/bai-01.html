@@ -6,8 +6,8 @@
 <p>Bạn xây dựng module <strong>"Zalo Draft Undo CLI"</strong>.</p>
 <h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
 <p>Lớp <code>Draft</code> có sẵn; chương trình bắt đầu với tin nhắn đã gõ <code>Chào anh Hùng</code>.</p>
-<p><strong>Chức năng 1 — Xem tin nhắn.</strong> <strong>Chức năng 2 — Gõ một từ</strong> (1 đến 20 ký tự, không có khoảng trắng). <strong>Chức năng 3 — Xóa từ cuối.</strong></p>
-<p><strong>Chức năng 4 — Hoàn tác</strong> thao tác gần nhất. <strong>Chức năng 5 — Làm lại</strong> thao tác vừa hoàn tác. <strong>Chức năng 6 — Thoát.</strong></p>
+<p><strong>Chức năng 1 — Xem tin nhắn.</strong></p><p><strong>Chức năng 2 — Gõ một từ</strong> (1 đến 20 ký tự, không có khoảng trắng).</p><p><strong>Chức năng 3 — Xóa từ cuối.</strong></p>
+<p><strong>Chức năng 4 — Hoàn tác</strong> thao tác gần nhất.</p><p><strong>Chức năng 5 — Làm lại</strong> thao tác vừa hoàn tác.</p><p><strong>Chức năng 6 — Thoát.</strong></p>
 <p>Thao tác gõ hoặc xóa mới làm mất các thao tác đang chờ làm lại. <code>ArrayStack</code> có <code>push</code>, <code>pop</code>, <code>peek</code>, <code>is_empty</code>, <code>size</code>; lấy khi rỗng báo <code>IndexError("ngăn xếp rỗng")</code>.</p>
 <p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
 <pre><code>===== ZALO - SOẠN TIN NHẮN =====&#10;1. Xem tin nhắn&#10;2. Gõ một từ&#10;3. Xóa từ cuối&#10;4. Hoàn tác&#10;5. Làm lại&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;Tin nhắn: Chào anh Hùng&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Đã xóa &quot;Hùng&quot;. Tin nhắn: Chào anh&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Từ: Lan&#10;Tin nhắn: Chào anh Lan&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 4&#10;Đã hoàn tác (gõ &quot;Lan&quot;). Tin nhắn: Chào anh&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>

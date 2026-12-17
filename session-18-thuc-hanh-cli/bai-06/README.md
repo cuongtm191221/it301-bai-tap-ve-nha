@@ -16,7 +16,13 @@ Bạn xây dựng module **"Vietnam Airlines Upgrade Waitlist CLI"**.
 
 Dữ liệu mẫu `make_waitlist()` có 7 hành khách `(mã, tên, hạng thẻ, điểm, giờ check-in)`; `TIERS`, `TIER_RANK` có sẵn. Mã dạng `VN` và 4 chữ số; hạng thẻ không phân biệt hoa thường; điểm nguyên 0 đến 10.000.000; giờ `HH:MM`.
 
-**Chức năng 1 — Xem danh sách ưu tiên.** **Chức năng 2 — Thêm hành khách chờ** (lỗi kiểm tra theo thứ tự: mã, trùng mã, tên, hạng, điểm, giờ). **Chức năng 3 — Cấp ghế Thương gia**: nhập số ghế trống k, cấp cho k người đầu danh sách ưu tiên, xóa họ khỏi danh sách chờ (người còn lại giữ thứ tự đăng ký), in `Còn <n> hành khách chờ`. **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem danh sách ưu tiên.**
+
+**Chức năng 2 — Thêm hành khách chờ** (lỗi kiểm tra theo thứ tự: mã, trùng mã, tên, hạng, điểm, giờ).
+
+**Chức năng 3 — Cấp ghế Thương gia**: nhập số ghế trống k, cấp cho k người đầu danh sách ưu tiên, xóa họ khỏi danh sách chờ (người còn lại giữ thứ tự đăng ký), in `Còn <n> hành khách chờ`.
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã hành khách phải có dạng VN và 4 chữ số`, `Hành khách đã trong danh sách chờ: <mã>`, `Tên hành khách không được để trống`, `Hạng thẻ phải là một trong: Bạch kim, Vàng, Titan, Bạc, Thường`, `Điểm tích lũy phải là số nguyên từ 0 đến 10000000`, `Giờ check-in phải có dạng HH:MM`, `Số ghế phải từ 1 đến <n>`, `Danh sách chờ đang trống`.
 

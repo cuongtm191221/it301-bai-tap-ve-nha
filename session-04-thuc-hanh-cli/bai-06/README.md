@@ -24,7 +24,9 @@ Bạn xây dựng module **"Vinamilk Pallet Planner CLI"**.
 
 **Chức năng 3 — Liệt kê các cách xếp** (1–8 m): `layouts`, cách bắt đầu bằng pallet 1 mét trước.
 
-**Chức năng 4 — Đo** `ways_naive` và `ways_cached` (xóa cache trước mỗi lần) với n = 20, 24, 28. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Đo** `ways_naive` và `ways_cached` (xóa cache trước mỗi lần) với n = 20, 24, 28.
+
+**Chức năng 5 — Thoát.**
 
 `ways_naive`, `count_calls` viết bằng đệ quy, không vòng lặp; `ways_cached` dùng `functools.lru_cache`.
 

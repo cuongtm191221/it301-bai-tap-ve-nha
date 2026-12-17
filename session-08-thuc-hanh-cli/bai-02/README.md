@@ -20,7 +20,11 @@ Danh sách mẫu: `make_list()` có 4 chương trình. Lớp `Node` và hàm `to
 
 **Chức năng 2 — Mở một chương trình**: đưa lên đầu; vượt 5 chương trình thì bỏ chương trình ở cuối và in `Đã bỏ chương trình cũ nhất: <tên>.`
 
-**Chức năng 3 — Xem tiếp**: chương trình ở đầu. **Chức năng 4 — Đánh dấu đã xem xong.** **Chức năng 5 — Thoát.**
+**Chức năng 3 — Xem tiếp**: chương trình ở đầu.
+
+**Chức năng 4 — Đánh dấu đã xem xong.**
+
+**Chức năng 5 — Thoát.**
 
 Các phương thức của `ContinueList` không dùng list Python để lưu.
 

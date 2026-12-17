@@ -22,7 +22,9 @@ Dữ liệu mẫu: `make_route()` trả về 5 điểm dừng; `check_name` có 
 
 **Chức năng 3 — Xóa điểm dừng** (vị trí 1 đến n): in `Đã xóa <tên> (dịch <k> điểm).`
 
-**Chức năng 4 — Sắp lại lộ trình** (menu phụ): `1` đảo ngược; `2` bắt đầu từ điểm thứ k; in số lần đổi chỗ. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Sắp lại lộ trình** (menu phụ): `1` đảo ngược; `2` bắt đầu từ điểm thứ k; in số lần đổi chỗ.
+
+**Chức năng 5 — Thoát.**
 
 Các hàm `insert_stop`, `remove_stop`, `reverse_range`, `reverse_route`, `rotate_route` tự dịch, đổi chỗ bằng chỉ số; không dùng `insert`, `pop(i)`, `reverse()`, `[::-1]`, `reversed()`, cắt lát. `rotate_route` dùng ba lần đảo đoạn (gợi ý trong docstring).
 

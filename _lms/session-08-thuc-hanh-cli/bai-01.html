@@ -7,8 +7,8 @@
 <h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
 <p>Hàng chờ mẫu: <code>make_line()</code> đã cấp <code>VP001</code> đến <code>VP004</code>. Lớp <code>Node</code> và hàm <code>to_text</code> có sẵn.</p>
 <p><strong>Chức năng 1 — Xem hàng chờ</strong>: chuỗi <code>to_text()</code> và <code>Đang chờ: &lt;n&gt; khách</code>.</p>
-<p><strong>Chức năng 2 — Lấy số</strong>: số mới là <code>VP</code> + số lượt đã cấp (không dùng lại số cũ). <strong>Chức năng 3 — Gọi khách tiếp theo</strong>: hàng trống in <code>Không còn khách trong hàng chờ.</code></p>
-<p><strong>Chức năng 4 — Tra vị trí</strong> (đếm từ 1). <strong>Chức năng 5 — Khách bỏ về.</strong> <strong>Chức năng 6 — Thoát.</strong></p>
+<p><strong>Chức năng 2 — Lấy số</strong>: số mới là <code>VP</code> + số lượt đã cấp (không dùng lại số cũ).</p><p><strong>Chức năng 3 — Gọi khách tiếp theo</strong>: hàng trống in <code>Không còn khách trong hàng chờ.</code></p>
+<p><strong>Chức năng 4 — Tra vị trí</strong> (đếm từ 1).</p><p><strong>Chức năng 5 — Khách bỏ về.</strong></p><p><strong>Chức năng 6 — Thoát.</strong></p>
 <p>Các phương thức của <code>WaitingLine</code> không dùng list Python để lưu.</p>
 <p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
 <pre><code>===== VIETTEL POST - HÀNG CHỜ NHẬN HÀNG =====&#10;1. Xem hàng chờ&#10;2. Lấy số&#10;3. Gọi khách tiếp theo&#10;4. Tra vị trí&#10;5. Khách bỏ về&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;VP001 -&gt; VP002 -&gt; VP003 -&gt; VP004 -&gt; None&#10;Đang chờ: 4 khách&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Mời khách số VP001 đến quầy.&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Đã cấp số VP005. Phía trước có 3 khách.&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 4&#10;Số thứ tự: vp003&#10;VP003 đang ở vị trí 2, còn 1 khách phía trước.&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>

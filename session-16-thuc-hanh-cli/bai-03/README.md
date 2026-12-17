@@ -16,7 +16,13 @@ Bạn xây dựng module **"Galaxy Showtimes CLI"**.
 
 Dữ liệu mẫu `make_shows()` có 5 suất `[mã, tên phim, giờ, số ghế trống]`. Mã suất không phân biệt hoa thường.
 
-**Chức năng 1 — Xem suất chiếu**, menu phụ: `1. Theo giờ chiếu` (giờ tăng dần), `2. Theo ghế trống` (giảm dần); cùng khóa thì theo mã. Suất 0 ghế in `Hết vé`. Cuối danh sách in `(xếp xong sau <k> lượt)`. **Chức năng 2 — Thêm suất** (giờ `HH:MM` từ 08:00 đến 23:59; ghế 0 đến 200). **Chức năng 3 — Đặt vé** (1 đến 10 vé). **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem suất chiếu**, menu phụ: `1. Theo giờ chiếu` (giờ tăng dần), `2. Theo ghế trống` (giảm dần); cùng khóa thì theo mã. Suất 0 ghế in `Hết vé`. Cuối danh sách in `(xếp xong sau <k> lượt)`.
+
+**Chức năng 2 — Thêm suất** (giờ `HH:MM` từ 08:00 đến 23:59; ghế 0 đến 200).
+
+**Chức năng 3 — Đặt vé** (1 đến 10 vé).
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Giờ chiếu phải có dạng HH:MM từ 08:00 đến 23:59`, `Mã suất trống hoặc đã có: <mã>`, `Tên phim không được để trống`, `Số ghế phải là số nguyên từ 0 đến 200`, `Số vé phải từ 1 đến 10`, `Suất <mã> chỉ còn <k> ghế`, `Không có suất <mã>`. Menu phụ sai: `Lựa chọn không hợp lệ, vui lòng nhập 1 hoặc 2.`
 

@@ -16,9 +16,15 @@ Bạn xây dựng module **"Agribank Pending Transfers CLI"**.
 
 Danh sách mẫu: `make_line()` có 4 lệnh. Lớp `Node` và hàm `money` có sẵn.
 
-**Chức năng 1 — Xem lệnh chờ**: từng lệnh và `Tổng: <n> lệnh, <tổng tiền>`. **Chức năng 2 — Nhập lệnh.** **Chức năng 3 — Xử lý k lệnh** theo thứ tự (k lớn hơn số lệnh thì xử lý hết).
+**Chức năng 1 — Xem lệnh chờ**: từng lệnh và `Tổng: <n> lệnh, <tổng tiền>`.
 
-**Chức năng 4 — Đo**: lấy hết n phần tử từ đầu bằng `pop(0)` và bằng `remove_first` (n = 10.000, 20.000, 40.000), rồi bộ nhớ mỗi phần tử. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Nhập lệnh.**
+
+**Chức năng 3 — Xử lý k lệnh** theo thứ tự (k lớn hơn số lệnh thì xử lý hết).
+
+**Chức năng 4 — Đo**: lấy hết n phần tử từ đầu bằng `pop(0)` và bằng `remove_first` (n = 10.000, 20.000, 40.000), rồi bộ nhớ mỗi phần tử.
+
+**Chức năng 5 — Thoát.**
 
 `add_last`, `remove_first` không duyệt danh sách, không dùng list Python; mã lệnh không dùng lại sau khi xử lý.
 

@@ -16,7 +16,17 @@ Bạn xây dựng module **"Lazada Return Queue CLI"**.
 
 Dữ liệu mẫu `make_queue()` có 6 yêu cầu `(mã, VIP, số ngày chờ, giá trị nghìn đồng)`. `rank_v1` (Merge sort tự viết dùng `comes_first`, so từng tiêu chí bằng `if`) và `rank_v2` (một lần `sorted` với khóa tuple, không `reverse`) trả list mới cùng thứ tự.
 
-**Chức năng 1 — Xem hàng chờ theo ưu tiên** (giải pháp đang dùng). **Chức năng 2 — Thêm yêu cầu** (kiểm tra theo thứ tự: mã, trùng mã, VIP `c`/`k`, số ngày 0–60, giá trị 1–100.000). **Chức năng 3 — Xử lý k yêu cầu**: lấy k yêu cầu đầu theo ưu tiên, xóa khỏi hàng chờ (còn lại giữ thứ tự gửi), in `Còn <n> yêu cầu`. **Chức năng 4 — Chọn giải pháp** (bắt đầu với giải pháp 1). **Chức năng 5 — Đo** n = 5.000, 10.000, 20.000. **Chức năng 6 — Thoát.**
+**Chức năng 1 — Xem hàng chờ theo ưu tiên** (giải pháp đang dùng).
+
+**Chức năng 2 — Thêm yêu cầu** (kiểm tra theo thứ tự: mã, trùng mã, VIP `c`/`k`, số ngày 0–60, giá trị 1–100.000).
+
+**Chức năng 3 — Xử lý k yêu cầu**: lấy k yêu cầu đầu theo ưu tiên, xóa khỏi hàng chờ (còn lại giữ thứ tự gửi), in `Còn <n> yêu cầu`.
+
+**Chức năng 4 — Chọn giải pháp** (bắt đầu với giải pháp 1).
+
+**Chức năng 5 — Đo** n = 5.000, 10.000, 20.000.
+
+**Chức năng 6 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã yêu cầu phải có dạng RT và 4 chữ số`, `Mã yêu cầu đã có: <mã>`, `Khách VIP phải nhập c hoặc k`, `Số ngày chờ phải từ 0 đến 60`, `Giá trị đơn phải từ 1 đến 100000 (nghìn đồng)`, `Số yêu cầu phải từ 1 đến <n>`, `Không còn yêu cầu nào`, `Giải pháp phải là 1 hoặc 2`.
 

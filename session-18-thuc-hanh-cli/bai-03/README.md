@@ -16,7 +16,13 @@ Bạn xây dựng module **"CGV Showtimes CLI"**.
 
 Dữ liệu mẫu `make_shows()` có 6 suất, mỗi suất là `[mã, phim, giờ, phòng, ghế trống]`. Mã suất không phân biệt hoa thường.
 
-**Chức năng 1 — Xem lịch theo tiêu chí** (menu phụ): 1 — giờ tăng, cùng giờ phòng tăng; 2 — ghế trống giảm, cùng ghế giờ tăng rồi phòng tăng; 3 — tên phim A-Z, cùng phim giờ tăng. **Chức năng 2 — Đặt vé** (in `Đã đặt vé suất <mã>, còn <n> ghế`). **Chức năng 3 — Xem suất còn vé** (theo tiêu chí 1). **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem lịch theo tiêu chí** (menu phụ): 1 — giờ tăng, cùng giờ phòng tăng; 2 — ghế trống giảm, cùng ghế giờ tăng rồi phòng tăng; 3 — tên phim A-Z, cùng phim giờ tăng.
+
+**Chức năng 2 — Đặt vé** (in `Đã đặt vé suất <mã>, còn <n> ghế`).
+
+**Chức năng 3 — Xem suất còn vé** (theo tiêu chí 1).
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Tiêu chí phải là 1, 2 hoặc 3`, `Không có suất <mã>`, `Suất <mã> đã hết vé`, `Số vé phải từ 1 đến <ghế trống>`.
 

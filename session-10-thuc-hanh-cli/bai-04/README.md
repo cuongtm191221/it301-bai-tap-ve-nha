@@ -16,9 +16,17 @@ Bạn xây dựng module **"VnExpress Back Forward CLI"**.
 
 Lớp `Reader` (bắt đầu ở `A100`, `back` là `deque(maxlen=5)`, `forward` là list) và hàm `check_code` có sẵn.
 
-**Chức năng 1 — Xem bài đang đọc.** **Chức năng 2 — Mở bài**: không mở lại đúng bài đang đọc. **Chức năng 3 — Quay lại.** **Chức năng 4 — Tiến tới.**
+**Chức năng 1 — Xem bài đang đọc.**
 
-**Chức năng 5 — Xem lịch sử** (menu phụ): danh sách quay lại được hoặc tiến tới được, bài sẽ tới trước đứng trước; không có thì `(trống)`. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Mở bài**: không mở lại đúng bài đang đọc.
+
+**Chức năng 3 — Quay lại.**
+
+**Chức năng 4 — Tiến tới.**
+
+**Chức năng 5 — Xem lịch sử** (menu phụ): danh sách quay lại được hoặc tiến tới được, bài sẽ tới trước đứng trước; không có thì `(trống)`.
+
+**Chức năng 6 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

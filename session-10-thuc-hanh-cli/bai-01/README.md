@@ -16,9 +16,17 @@ Bạn xây dựng module **"Zalo Draft Undo CLI"**.
 
 Lớp `Draft` có sẵn; chương trình bắt đầu với tin nhắn đã gõ `Chào anh Hùng`.
 
-**Chức năng 1 — Xem tin nhắn.** **Chức năng 2 — Gõ một từ** (1 đến 20 ký tự, không có khoảng trắng). **Chức năng 3 — Xóa từ cuối.**
+**Chức năng 1 — Xem tin nhắn.**
 
-**Chức năng 4 — Hoàn tác** thao tác gần nhất. **Chức năng 5 — Làm lại** thao tác vừa hoàn tác. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Gõ một từ** (1 đến 20 ký tự, không có khoảng trắng).
+
+**Chức năng 3 — Xóa từ cuối.**
+
+**Chức năng 4 — Hoàn tác** thao tác gần nhất.
+
+**Chức năng 5 — Làm lại** thao tác vừa hoàn tác.
+
+**Chức năng 6 — Thoát.**
 
 Thao tác gõ hoặc xóa mới làm mất các thao tác đang chờ làm lại. `ArrayStack` có `push`, `pop`, `peek`, `is_empty`, `size`; lấy khi rỗng báo `IndexError("ngăn xếp rỗng")`.
 

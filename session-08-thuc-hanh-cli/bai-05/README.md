@@ -16,9 +16,15 @@ Bạn xây dựng module **"Tiki Order Notices CLI"**.
 
 Bảng mẫu: `make_feed()` có 5 thông báo. Lớp `Node` và hàm `parse_count` có sẵn.
 
-**Chức năng 1 — Xem k thông báo mới nhất** (k lớn hơn số thông báo thì in tất cả). **Chức năng 2 — Thêm thông báo** (1 đến 60 ký tự). **Chức năng 3 — Xem thông báo thứ i** (mới nhất là 1).
+**Chức năng 1 — Xem k thông báo mới nhất** (k lớn hơn số thông báo thì in tất cả).
 
-**Chức năng 4 — Đo so sánh với list** (menu phụ): thêm n phần tử vào đầu (n = 10.000, 20.000, 40.000), hoặc đọc 200 vị trí rải đều (n = 2.000, 4.000, 8.000). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Thêm thông báo** (1 đến 60 ký tự).
+
+**Chức năng 3 — Xem thông báo thứ i** (mới nhất là 1).
+
+**Chức năng 4 — Đo so sánh với list** (menu phụ): thêm n phần tử vào đầu (n = 10.000, 20.000, 40.000), hoặc đọc 200 vị trí rải đều (n = 2.000, 4.000, 8.000).
+
+**Chức năng 5 — Thoát.**
 
 `NoticeFeed` không dùng list Python để lưu; `add_first` không duyệt danh sách.
 

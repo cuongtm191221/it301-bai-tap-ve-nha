@@ -22,7 +22,9 @@ Dữ liệu mẫu: `make_days()` trả về 9 ngày mua trong tháng 11/2026 (xe
 
 **Chức năng 3 — Báo cáo** bằng `report_fast`: `Chuỗi dài nhất: <a> ngày | Chuỗi hiện tại: <b> ngày | Điểm thưởng: <c>`.
 
-**Chức năng 4 — Đo** bản cũ và bản mới với n = 200, 400, 800, và cho biết bản cũ với 3.000 ngày có gặp `RecursionError` không. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 200, 400, 800, và cho biết bản cũ với 3.000 ngày có gặp `RecursionError` không.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

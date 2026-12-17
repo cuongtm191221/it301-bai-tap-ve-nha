@@ -14,7 +14,13 @@ Bạn xây dựng module **"Điện Máy Xanh Price Sort CLI"**: cùng một hà
 
 Dữ liệu mẫu `make_products()` có 5 sản phẩm `[mã, tên, giá]`. Thứ tự xếp: giá tăng dần, cùng giá thì mã nhỏ hơn trước. Mã dạng `DMX` và 3 chữ số (không phân biệt hoa thường); giá nguyên từ 10 đến 100.000 (nghìn đồng).
 
-**Chức năng 1 — Xem sản phẩm theo giá**, menu phụ chọn `1. Selection sort`, `2. Bubble sort` (có cờ dừng sớm), `3. Insertion sort`; in danh sách rồi `Số phép so sánh: <k>` (đếm mỗi lần so hai sản phẩm, kể cả lần so làm vòng dừng). **Chức năng 2 — Thêm sản phẩm.** **Chức năng 3 — Đo thời gian** ba thuật toán với n = 500, 1.000, 2.000 sản phẩm ngẫu nhiên (`random.Random(5)`, dựng dữ liệu ngoài phần tính giờ). **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem sản phẩm theo giá**, menu phụ chọn `1. Selection sort`, `2. Bubble sort` (có cờ dừng sớm), `3. Insertion sort`; in danh sách rồi `Số phép so sánh: <k>` (đếm mỗi lần so hai sản phẩm, kể cả lần so làm vòng dừng).
+
+**Chức năng 2 — Thêm sản phẩm.**
+
+**Chức năng 3 — Đo thời gian** ba thuật toán với n = 500, 1.000, 2.000 sản phẩm ngẫu nhiên (`random.Random(5)`, dựng dữ liệu ngoài phần tính giờ).
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã phải có dạng DMX và 3 chữ số`, `Mã đã có: <mã>`, `Tên sản phẩm không được để trống`, `Giá phải là số nguyên từ 10 đến 100000`. Menu phụ sai: `Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 3.`
 

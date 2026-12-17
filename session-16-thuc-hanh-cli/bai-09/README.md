@@ -16,7 +16,15 @@ Bạn xây dựng module **"MB Bank Large Transactions CLI"**.
 
 `check_tx`, `SlowLedger`, `make_ledger` có sẵn (đọc kỹ `SlowLedger` để biết chính xác kết quả và lỗi). Giao diện: `add(code, amount, time)` trả hạng; `top(k)` trả k giao dịch đầu bảng; `remove(code)` trả số tiền.
 
-**Chức năng 1 — Ghi giao dịch** (`Đã ghi, đứng hạng <k>`). **Chức năng 2 — Xem k giao dịch lớn nhất** (`1. GD0002 | 980000000 đ | 09:16:30`). **Chức năng 3 — Hủy giao dịch** (`Đã hủy, số tiền <tiền> đ`). **Chức năng 4 — Đo** bản cũ và bản mới khi ghi n = 100, 200, 400 giao dịch. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Ghi giao dịch** (`Đã ghi, đứng hạng <k>`).
+
+**Chức năng 2 — Xem k giao dịch lớn nhất** (`1. GD0002 | 980000000 đ | 09:16:30`).
+
+**Chức năng 3 — Hủy giao dịch** (`Đã hủy, số tiền <tiền> đ`).
+
+**Chức năng 4 — Đo** bản cũ và bản mới khi ghi n = 100, 200, 400 giao dịch.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): đúng như `SlowLedger` và `check_tx`.
 

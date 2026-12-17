@@ -16,7 +16,15 @@ Bạn xây dựng module **"Phúc Long Shift Sales CLI"**.
 
 Thực đơn `make_menu()` có sẵn: mã món -> (tên, giá). Dict đếm `sales` bắt đầu rỗng mỗi ca.
 
-**Chức năng 1 — Xem thực đơn.** **Chức năng 2 — Bán món**: mã món (không phân biệt hoa thường), số ly từ 1 đến 20. **Chức năng 3 — Thống kê ca**: mỗi món đã bán một dòng theo thứ tự thực đơn, rồi dòng tổng doanh thu. **Chức năng 4 — Món bán chạy nhất**: nhiều món bằng nhau thì liệt kê hết. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem thực đơn.**
+
+**Chức năng 2 — Bán món**: mã món (không phân biệt hoa thường), số ly từ 1 đến 20.
+
+**Chức năng 3 — Thống kê ca**: mỗi món đã bán một dòng theo thứ tự thực đơn, rồi dòng tổng doanh thu.
+
+**Chức năng 4 — Món bán chạy nhất**: nhiều món bằng nhau thì liệt kê hết.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi: `Không có món <MÃ>`, `Số ly phải từ 1 đến 20`, `Ca này chưa bán món nào`.
 

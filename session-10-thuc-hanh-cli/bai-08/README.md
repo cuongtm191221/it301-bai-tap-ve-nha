@@ -16,9 +16,15 @@ Bạn xây dựng module **"Haravan Promo Formula CLI"**.
 
 `Shop` (3 sản phẩm, công thức ban đầu `gia`), `to_tokens`, `apply`, `money` có sẵn.
 
-**Chức năng 1 — Xem giá khuyến mãi** theo công thức hiện tại. **Chức năng 2 — Đổi công thức**: phải tính được cho mọi sản phẩm và không ra giá âm, không thì giữ công thức cũ.
+**Chức năng 1 — Xem giá khuyến mãi** theo công thức hiện tại.
 
-**Chức năng 3 — Thử công thức với một giá** (menu phụ chọn giải pháp). **Chức năng 4 — Đo** với công thức n toán tử (n = 1.000, 2.000, 4.000). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Đổi công thức**: phải tính được cho mọi sản phẩm và không ra giá âm, không thì giữ công thức cũ.
+
+**Chức năng 3 — Thử công thức với một giá** (menu phụ chọn giải pháp).
+
+**Chức năng 4 — Đo** với công thức n toán tử (n = 1.000, 2.000, 4.000).
+
+**Chức năng 5 — Thoát.**
 
 `eval_v1`, `eval_v2` cho cùng kết quả, cùng lỗi (`Biểu thức không hợp lệ`, `Không chia được cho 0`), khác nhau về cách làm; giải pháp 2 tính công thức 200.001 phần trong 1 giây.
 

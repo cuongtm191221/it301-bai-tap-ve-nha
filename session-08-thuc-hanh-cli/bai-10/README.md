@@ -16,9 +16,17 @@ Bạn xây dựng module **"MISA Journal Undo CLI"**.
 
 Nhật ký mẫu: `make_journal(FastJournal)` có 4 bút toán. `Node`, `DNode`, `SlowJournal`, `money`, `make_journal`, `workload` có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem k bút toán gần nhất.** **Chức năng 2 — Ghi bút toán.** **Chức năng 3 — Hoàn tác bút toán cuối** (mã không dùng lại). **Chức năng 4 — Xem số dư.**
+**Chức năng 1 — Xem k bút toán gần nhất.**
 
-**Chức năng 5 — Đo** `workload` trên hai lớp với n = 500, 1.000, 2.000. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Ghi bút toán.**
+
+**Chức năng 3 — Hoàn tác bút toán cuối** (mã không dùng lại).
+
+**Chức năng 4 — Xem số dư.**
+
+**Chức năng 5 — Đo** `workload` trên hai lớp với n = 500, 1.000, 2.000.
+
+**Chức năng 6 — Thoát.**
 
 `FastJournal`: `add_last`, `remove_last`, `size`, `balance` không duyệt danh sách; `recent(k)` đi qua tối đa k node; `workload(FastJournal, 100000)` trong 1 giây.
 

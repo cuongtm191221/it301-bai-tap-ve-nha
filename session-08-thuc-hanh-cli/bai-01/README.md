@@ -18,9 +18,15 @@ Hàng chờ mẫu: `make_line()` đã cấp `VP001` đến `VP004`. Lớp `Node`
 
 **Chức năng 1 — Xem hàng chờ**: chuỗi `to_text()` và `Đang chờ: <n> khách`.
 
-**Chức năng 2 — Lấy số**: số mới là `VP` + số lượt đã cấp (không dùng lại số cũ). **Chức năng 3 — Gọi khách tiếp theo**: hàng trống in `Không còn khách trong hàng chờ.`
+**Chức năng 2 — Lấy số**: số mới là `VP` + số lượt đã cấp (không dùng lại số cũ).
 
-**Chức năng 4 — Tra vị trí** (đếm từ 1). **Chức năng 5 — Khách bỏ về.** **Chức năng 6 — Thoát.**
+**Chức năng 3 — Gọi khách tiếp theo**: hàng trống in `Không còn khách trong hàng chờ.`
+
+**Chức năng 4 — Tra vị trí** (đếm từ 1).
+
+**Chức năng 5 — Khách bỏ về.**
+
+**Chức năng 6 — Thoát.**
 
 Các phương thức của `WaitingLine` không dùng list Python để lưu.
 

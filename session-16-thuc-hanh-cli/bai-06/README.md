@@ -14,7 +14,15 @@ Bạn xây dựng module **"The Coffee House Barista Queue CLI"**.
 
 Dữ liệu mẫu `make_orders()` có 5 đơn `(mã, giờ đặt, món)`. Thứ tự pha: giờ đặt tăng dần, cùng giờ thì mã nhỏ hơn trước. Mã dạng `CH` và 3 chữ số (không phân biệt hoa thường); giờ `HH:MM` từ 07:00 đến 22:00.
 
-**Chức năng 1 — Xem hàng chờ** (`1. 08:05 | CH101 | Cà phê sữa đá`; trống thì `Không có đơn chờ`). **Chức năng 2 — Nhận đơn.** **Chức năng 3 — Pha xong đơn sớm nhất** (lấy ra khỏi hàng, in `Mời nhận <mã>: <món> (đặt lúc <giờ>)`). **Chức năng 4 — Đo hai cách xếp** với n = 1.000, 2.000, 4.000 đơn gần xếp xong: thời gian Insertion, Selection (`timeit`) và số byte của list chép (`sys.getsizeof`). **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem hàng chờ** (`1. 08:05 | CH101 | Cà phê sữa đá`; trống thì `Không có đơn chờ`).
+
+**Chức năng 2 — Nhận đơn.**
+
+**Chức năng 3 — Pha xong đơn sớm nhất** (lấy ra khỏi hàng, in `Mời nhận <mã>: <món> (đặt lúc <giờ>)`).
+
+**Chức năng 4 — Đo hai cách xếp** với n = 1.000, 2.000, 4.000 đơn gần xếp xong: thời gian Insertion, Selection (`timeit`) và số byte của list chép (`sys.getsizeof`).
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã đơn phải có dạng CH và 3 chữ số`, `Mã đơn đã có: <mã>`, `Giờ đặt phải có dạng HH:MM từ 07:00 đến 22:00`, `Tên món không được để trống`, `Không có đơn chờ`.
 

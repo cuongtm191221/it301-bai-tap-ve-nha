@@ -16,7 +16,15 @@ Bạn xây dựng module **"Bao Viet Duplicate Claim CLI"**.
 
 `make_claims()`, `duplicates_slow`, `workload` có sẵn. Hồ sơ là bộ `(mã, CCCD, ngày khám, số tiền)`.
 
-**Chức năng 1 — Xem số hồ sơ.** **Chức năng 2 — Nhận hồ sơ mới** từ dòng `CCCD;ngày;số tiền`: CCCD 12 chữ số; ngày dạng `YYYY-MM-DD` (tháng 1–12, ngày 1–31); số tiền nguyên dương; mã hồ sơ `HS` và 4 chữ số, tăng dần. **Chức năng 3 — Danh sách hồ sơ trùng** (`<mã> trùng <mã gốc>`, hoặc `Không có hồ sơ trùng.`). **Chức năng 4 — Đo** bản cũ và bản mới với n = 1.000, 2.000, 4.000. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem số hồ sơ.**
+
+**Chức năng 2 — Nhận hồ sơ mới** từ dòng `CCCD;ngày;số tiền`: CCCD 12 chữ số; ngày dạng `YYYY-MM-DD` (tháng 1–12, ngày 1–31); số tiền nguyên dương; mã hồ sơ `HS` và 4 chữ số, tăng dần.
+
+**Chức năng 3 — Danh sách hồ sơ trùng** (`<mã> trùng <mã gốc>`, hoặc `Không có hồ sơ trùng.`).
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 1.000, 2.000, 4.000.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi: `Hồ sơ phải có dạng CCCD;ngày;số tiền`, `CCCD phải gồm 12 chữ số`, `Ngày khám phải có dạng YYYY-MM-DD`, `Số tiền phải là số nguyên dương`.
 

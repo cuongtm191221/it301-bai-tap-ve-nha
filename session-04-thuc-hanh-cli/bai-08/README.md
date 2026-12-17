@@ -22,7 +22,9 @@ Dữ liệu mẫu: `make_menu()` trả về 7 món (xem `combo.py`).
 
 **Chức năng 3 — Đếm số combo trong ngân sách** (menu phụ chọn giải pháp). `count_combos_v1`, `count_combos_v2` cho **cùng kết quả**, **khác nhau về cách làm**; giải pháp 2 tính 40 món, ngân sách 200.000đ trong 1 giây; không làm đổi list giá.
 
-**Chức năng 4 — Đo** hai giải pháp với thực đơn giả lập 16, 18, 20 món, ngân sách 150.000đ. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Đo** hai giải pháp với thực đơn giả lập 16, 18, 20 món, ngân sách 150.000đ.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

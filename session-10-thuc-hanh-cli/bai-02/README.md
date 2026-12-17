@@ -16,9 +16,15 @@ Bạn xây dựng module **"Mobifone Call Queue CLI"**.
 
 Hàng chờ mẫu: `make_queue()` có 3 cuộc gọi. Lớp `Node`, hàm `waiting` có sẵn.
 
-**Chức năng 1 — Xem hàng chờ** và `Đang chờ: <n> cuộc gọi`. **Chức năng 2 — Có cuộc gọi đến** (số 10 chữ số, bắt đầu bằng 0). **Chức năng 3 — Nhận cuộc gọi** đầu hàng.
+**Chức năng 1 — Xem hàng chờ** và `Đang chờ: <n> cuộc gọi`.
 
-**Chức năng 4 — Xem cuộc gọi tiếp theo** (không lấy ra). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Có cuộc gọi đến** (số 10 chữ số, bắt đầu bằng 0).
+
+**Chức năng 3 — Nhận cuộc gọi** đầu hàng.
+
+**Chức năng 4 — Xem cuộc gọi tiếp theo** (không lấy ra).
+
+**Chức năng 5 — Thoát.**
 
 `LinkedQueue` có `enqueue`, `dequeue`, `peek`, `is_empty`, `size`; lấy khi rỗng báo `IndexError("hàng đợi rỗng")`; không duyệt, không dùng list Python.
 

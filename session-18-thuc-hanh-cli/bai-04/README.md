@@ -16,7 +16,15 @@ Bạn xây dựng module **"Viettel Post Manifest CLI"**.
 
 Dữ liệu mẫu `make_offices()` có 3 bưu cục; mỗi bưu phẩm là `(giờ nhận, mã)`. Mã dạng `VP` và 4 chữ số, không phân biệt hoa thường, không trùng ở mọi bưu cục. Giờ `HH:MM` từ 06:00 đến 21:00 (`check_time` có sẵn).
 
-**Chức năng 1 — Xem các bưu cục** (số bưu phẩm). **Chức năng 2 — Nhận bưu phẩm** vào một bưu cục; giờ không được sớm hơn bưu phẩm cuối của bưu cục đó. **Chức năng 3 — Xem bảng kê chung** và dòng `Tổng <n> bưu phẩm, <c> phép so sánh`. **Chức năng 4 — Xem bưu phẩm trong khung giờ** (tính cả hai đầu; không có thì in `Không có bưu phẩm trong khung giờ này`). **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem các bưu cục** (số bưu phẩm).
+
+**Chức năng 2 — Nhận bưu phẩm** vào một bưu cục; giờ không được sớm hơn bưu phẩm cuối của bưu cục đó.
+
+**Chức năng 3 — Xem bảng kê chung** và dòng `Tổng <n> bưu phẩm, <c> phép so sánh`.
+
+**Chức năng 4 — Xem bưu phẩm trong khung giờ** (tính cả hai đầu; không có thì in `Không có bưu phẩm trong khung giờ này`).
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `), kiểm tra theo đúng thứ tự: `Bưu cục phải từ 1 đến <k>`, `Mã bưu phẩm phải có dạng VP và 4 chữ số`, `Mã bưu phẩm đã có: <mã>`, `Giờ phải có dạng HH:MM từ 06:00 đến 21:00`, `Giờ nhận không được sớm hơn bưu phẩm cuối của bưu cục (<giờ>)`; khung giờ ngược: `Giờ bắt đầu không được muộn hơn giờ kết thúc`.
 

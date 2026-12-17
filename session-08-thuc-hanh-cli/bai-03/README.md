@@ -18,7 +18,13 @@ Danh sách mẫu: `make_list()` có `KH101` đến `KH105`. Lớp `Node` và hà
 
 **Chức năng 1 — Xem danh sách** (menu phụ): toàn bộ (`to_text` và `Tổng: <n> khách`) hoặc một trang 3 khách từ vị trí người dùng nhập.
 
-**Chức năng 2 — Khách đặt cọc** (thêm cuối). **Chức năng 3 — Chèn khách ưu tiên** vào vị trí 1 đến n + 1. **Chức năng 4 — Hủy suất theo vị trí.** **Chức năng 5 — Thoát.**
+**Chức năng 2 — Khách đặt cọc** (thêm cuối).
+
+**Chức năng 3 — Chèn khách ưu tiên** vào vị trí 1 đến n + 1.
+
+**Chức năng 4 — Hủy suất theo vị trí.**
+
+**Chức năng 5 — Thoát.**
 
 Các phương thức của `PreorderList` không dùng list Python để lưu.
 

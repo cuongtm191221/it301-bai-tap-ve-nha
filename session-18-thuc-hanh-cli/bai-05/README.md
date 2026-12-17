@@ -16,7 +16,13 @@ Bạn xây dựng module **"Tiki Sort Filter CLI"**.
 
 Dữ liệu mẫu `make_products()` có 6 sản phẩm `[mã, tên, giá (nghìn đồng), đánh giá, đã bán]`. Các tiêu chí hợp lệ: `giá tăng`, `giá giảm`, `đánh giá giảm`, `đã bán giảm`, `tên tăng`.
 
-**Chức năng 1 — Xem sản phẩm** theo thứ tự đăng bán. **Chức năng 2 — Sắp xếp theo tiêu chí**: khách gõ các tiêu chí cách nhau bằng dấu phẩy (không phân biệt hoa thường, bỏ khoảng trắng thừa, bỏ phần rỗng); in `Sắp xếp theo: <tc1> > <tc2>` rồi danh sách. **Chức năng 3 — Đăng bán sản phẩm** (mã tự sinh `TK07`, `TK08`, …). **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem sản phẩm** theo thứ tự đăng bán.
+
+**Chức năng 2 — Sắp xếp theo tiêu chí**: khách gõ các tiêu chí cách nhau bằng dấu phẩy (không phân biệt hoa thường, bỏ khoảng trắng thừa, bỏ phần rỗng); in `Sắp xếp theo: <tc1> > <tc2>` rồi danh sách.
+
+**Chức năng 3 — Đăng bán sản phẩm** (mã tự sinh `TK07`, `TK08`, …).
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Tiêu chí không hợp lệ: <tc>`, `Tiêu chí bị lặp: <tc>`, `Tiêu chí mâu thuẫn: <tc>` (hai chiều của cùng một trường), `Cần ít nhất một tiêu chí` (kiểm tra theo thứ tự xuất hiện trong chuỗi); `Tên sản phẩm không được để trống`, `Giá phải là số nguyên từ 1 đến 100000 (nghìn đồng)`, `Đánh giá phải có dạng X.Y từ 1.0 đến 5.0`, `Số đã bán phải là số nguyên không âm`.
 

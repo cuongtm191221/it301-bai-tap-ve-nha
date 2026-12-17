@@ -16,7 +16,15 @@ Bạn xây dựng module **"Ahamove Nearest Drivers CLI"**.
 
 Dữ liệu mẫu `make_drivers()` có 6 tài xế `[mã, khoảng cách (m)]`; `check_k` có sẵn. Kết quả: gần trước; cùng khoảng cách thì mã nhỏ hơn trước. Mã dạng `AH` và 3 chữ số; khoảng cách nguyên từ 0 đến 20.000.
 
-**Chức năng 1 — Tìm k tài xế gần nhất** (`Giải pháp 2: AH205 (120 m), AH202 (650 m)`). **Chức năng 2 — Thêm tài xế đang rảnh.** **Chức năng 3 — Chọn giải pháp** (menu phụ). **Chức năng 4 — Đo** với n = 1.000, 2.000, 4.000 tài xế, k = 5. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Tìm k tài xế gần nhất** (`Giải pháp 2: AH205 (120 m), AH202 (650 m)`).
+
+**Chức năng 2 — Thêm tài xế đang rảnh.**
+
+**Chức năng 3 — Chọn giải pháp** (menu phụ).
+
+**Chức năng 4 — Đo** với n = 1.000, 2.000, 4.000 tài xế, k = 5.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã tài xế phải có dạng AH và 3 chữ số`, `Tài xế đã có: <mã>`, `Khoảng cách phải là số nguyên từ 0 đến 20000`, `Số tài xế phải từ 1 đến <m>` (m = min(10, số tài xế)), `Giải pháp phải là 1 hoặc 2`.
 

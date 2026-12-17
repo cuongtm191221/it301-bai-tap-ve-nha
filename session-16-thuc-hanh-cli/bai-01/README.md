@@ -16,7 +16,15 @@ Bạn xây dựng module **"Bách Hóa Xanh Price Board CLI"**.
 
 Dữ liệu mẫu `make_items()` có 5 mặt hàng, mỗi mặt hàng là `[tên, giá]`. Tên không phân biệt hoa thường, bỏ khoảng trắng hai đầu. Giá hợp lệ: số nguyên từ 1.000 đến 500.000 (đồng/kg).
 
-**Chức năng 1 — Xem bảng giá** tăng dần. **Chức năng 2 — Thêm mặt hàng.** **Chức năng 3 — Đổi giá.** **Chức năng 4 — Xem k món rẻ nhất** (k từ 1 đến số mặt hàng). **Chức năng 5 — Thoát** (in số mặt hàng).
+**Chức năng 1 — Xem bảng giá** tăng dần.
+
+**Chức năng 2 — Thêm mặt hàng.**
+
+**Chức năng 3 — Đổi giá.**
+
+**Chức năng 4 — Xem k món rẻ nhất** (k từ 1 đến số mặt hàng).
+
+**Chức năng 5 — Thoát** (in số mặt hàng).
 
 Thông báo lỗi (in sau `Lỗi: `): `Giá phải là số nguyên từ 1000 đến 500000`, `Tên mặt hàng không được để trống`, `Mặt hàng đã có: <tên>`, `Không có mặt hàng <tên>`, `Số mặt hàng phải từ 1 đến <n>`.
 

@@ -16,9 +16,15 @@ Bạn xây dựng module **"Vietnam Airlines Return Route CLI"**.
 
 Hành trình mẫu: `make_route()`. Lớp `Node`, `Route` (có `add_last`, `to_text`) có sẵn.
 
-**Chức năng 1 — Xem hành trình.** **Chức năng 2 — Thêm sân bay** vào cuối (3 chữ cái, không trùng điểm cuối). **Chức năng 3 — Đảo chiều** (menu phụ chọn giải pháp), in `Chiều về: ...`.
+**Chức năng 1 — Xem hành trình.**
 
-**Chức năng 4 — Đo** hai giải pháp với n = 1.000, 2.000, 4.000. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Thêm sân bay** vào cuối (3 chữ cái, không trùng điểm cuối).
+
+**Chức năng 3 — Đảo chiều** (menu phụ chọn giải pháp), in `Chiều về: ...`.
+
+**Chức năng 4 — Đo** hai giải pháp với n = 1.000, 2.000, 4.000.
+
+**Chức năng 5 — Thoát.**
 
 `reverse_v1`, `reverse_v2` cho **cùng kết quả**, **khác nhau về cách làm**, đảo ngay trên hành trình (không tạo node, không dùng list); giải pháp 2 đảo 200.000 điểm trong 1 giây.
 

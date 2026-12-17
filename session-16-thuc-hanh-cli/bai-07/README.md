@@ -16,7 +16,17 @@ Bạn xây dựng module **"Vinmec Appointments CLI"**.
 
 Lịch mẫu `make_schedule()` có 4 lịch hẹn; `check_code`, `check_time`, `make_schedule` có sẵn. Mã hẹn dạng `VM` và 4 chữ số; giờ khám `HH:MM` từ 07:00 đến 17:00.
 
-**Chức năng 1 — Xem lịch** (`1. 07:45 | VM1002`). **Chức năng 2 — Thêm lịch hẹn** (in `Đã thêm, đứng thứ <k> trong lịch`). **Chức năng 3 — Gọi bệnh nhân tiếp theo** (lấy ra lịch sớm nhất). **Chức năng 4 — Chọn giải pháp** (menu phụ; giữ nguyên lịch hiện có). **Chức năng 5 — Đo** thời gian thêm n = 100, 200, 400 lịch hẹn. **Chức năng 6 — Thoát.**
+**Chức năng 1 — Xem lịch** (`1. 07:45 | VM1002`).
+
+**Chức năng 2 — Thêm lịch hẹn** (in `Đã thêm, đứng thứ <k> trong lịch`).
+
+**Chức năng 3 — Gọi bệnh nhân tiếp theo** (lấy ra lịch sớm nhất).
+
+**Chức năng 4 — Chọn giải pháp** (menu phụ; giữ nguyên lịch hiện có).
+
+**Chức năng 5 — Đo** thời gian thêm n = 100, 200, 400 lịch hẹn.
+
+**Chức năng 6 — Thoát.**
 
 Giao diện: `add(code, time)`, `pop_next()`, `snapshot()` (thông báo lỗi trong docstring `ScheduleV1`), và hàm `switch(schedule, which)` (`Giải pháp phải là 1 hoặc 2`).
 

@@ -18,7 +18,13 @@ Lịch sử mẫu: `make_history()` có 4 mục. Lớp `DNode` và hàm `to_text
 
 **Chức năng 1 — Xem lịch sử** (menu phụ): mới nhất trước (`to_text_backward`) hoặc cũ nhất trước (`to_text`), rồi `<n> mục`.
 
-**Chức năng 2 — Xem một phim**: ghi vào cuối; vượt 6 mục thì bỏ mục cũ nhất. **Chức năng 3 — Xóa mục vừa xem.** **Chức năng 4 — Nhập mục cũ** vào đầu. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Xem một phim**: ghi vào cuối; vượt 6 mục thì bỏ mục cũ nhất.
+
+**Chức năng 3 — Xóa mục vừa xem.**
+
+**Chức năng 4 — Nhập mục cũ** vào đầu.
+
+**Chức năng 5 — Thoát.**
 
 `add_first`, `add_last`, `remove_first`, `remove_last` không duyệt danh sách và cập nhật `size`; không dùng list Python để lưu.
 

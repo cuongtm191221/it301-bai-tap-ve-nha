@@ -16,7 +16,13 @@ Dữ liệu mẫu: `make_keywords()` trả về 18 từ khóa (xem `tach_tu_khoa
 
 **Chức năng 1 — Tách chuỗi tìm kiếm.** In `Có <k> cách tách. Gợi ý: <từ> <từ> ...` hoặc `Không tách được: có đoạn chưa có trong từ điển.` Gợi ý là cách ít từ nhất; cùng số từ thì lấy cách nhỏ nhất khi so hai list theo thứ tự chữ cái.
 
-**Chức năng 2 — Thêm từ khóa** (2–20 chữ cái a-z, chưa có). **Chức năng 3 — Xem từ điển** (xếp theo chữ cái). **Chức năng 4 — Đo** bản cũ và bản mới với chuỗi `sacduphong` lặp 6, 8, 10 lần. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Thêm từ khóa** (2–20 chữ cái a-z, chưa có).
+
+**Chức năng 3 — Xem từ điển** (xếp theo chữ cái).
+
+**Chức năng 4 — Đo** bản cũ và bản mới với chuỗi `sacduphong` lặp 6, 8, 10 lần.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

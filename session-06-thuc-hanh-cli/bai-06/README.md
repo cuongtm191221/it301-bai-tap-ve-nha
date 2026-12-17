@@ -16,11 +16,15 @@ Bạn xây dựng module **"SSI Price Lab CLI"**.
 
 Dữ liệu mẫu: `make_prices()` trả về giá 10 phiên của FPT (xem `gia_co_phieu.py`).
 
-**Chức năng 1 — Thêm giá phiên mới** (1.000–10.000.000đ). **Chức năng 2 — Xem k phiên gần nhất** và `Trung bình <k> phiên: <giá>` (làm tròn xuống).
+**Chức năng 1 — Thêm giá phiên mới** (1.000–10.000.000đ).
+
+**Chức năng 2 — Xem k phiên gần nhất** và `Trung bình <k> phiên: <giá>` (làm tròn xuống).
 
 **Chức năng 3 — Thời điểm mua bán tốt nhất trong quá khứ.** `best_trade`: in `Mua phiên <a>, bán phiên <b>: lãi <tiền> mỗi cổ phiếu.` hoặc `Không có cách mua bán nào có lãi.` Nhiều cách cùng lãi thì chọn phiên bán sớm nhất, rồi phiên mua sớm nhất. Một lượt duyệt, bộ nhớ phụ O(1).
 
-**Chức năng 4 — Đo hiệu năng.** `benchmark` đo bằng `timeit` thời gian `best_trade` và lấy `sys.getsizeof` của list giá với n = 50.000, 100.000, 200.000. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Đo hiệu năng.** `benchmark` đo bằng `timeit` thời gian `best_trade` và lấy `sys.getsizeof` của list giá với n = 50.000, 100.000, 200.000.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

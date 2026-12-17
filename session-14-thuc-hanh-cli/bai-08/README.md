@@ -16,7 +16,17 @@ Bạn xây dựng module **"Coolmate Stock Ledger CLI"**.
 
 Kho mẫu `make_store()` có 6 mã; `Store`, `make_store`, `workload` có sẵn. Dòng hàng dạng `SKU xSỐ`: SKU 3 đến 15 ký tự chữ, số, gạch ngang (không phân biệt hoa thường), số lượng 1 đến 10.000.
 
-**Chức năng 1 — Tra tồn.** **Chức năng 2 — Nhập kho** (mã mới thì tạo). **Chức năng 3 — Xuất kho.** **Chức năng 4 — Chọn giải pháp** (menu phụ), giữ nguyên mã và tồn. **Chức năng 5 — Đo** với n = 2.000, 4.000, 8.000. **Chức năng 6 — Thoát.**
+**Chức năng 1 — Tra tồn.**
+
+**Chức năng 2 — Nhập kho** (mã mới thì tạo).
+
+**Chức năng 3 — Xuất kho.**
+
+**Chức năng 4 — Chọn giải pháp** (menu phụ), giữ nguyên mã và tồn.
+
+**Chức năng 5 — Đo** với n = 2.000, 4.000, 8.000.
+
+**Chức năng 6 — Thoát.**
 
 Giao diện: `add(sku, qty)`, `take(sku, qty)`, `qty(sku)`, `size()`, `pairs()` (thông báo lỗi trong docstring `StockV1`); dòng hàng sai báo `Dòng hàng sai dạng: <dòng>`.
 

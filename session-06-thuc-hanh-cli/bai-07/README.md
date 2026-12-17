@@ -16,9 +16,15 @@ Bạn xây dựng module **"Shopee Shake Players CLI"**.
 
 Dữ liệu mẫu: `make_turns()` trả về 8 lượt (xem `lac_xu.py`).
 
-**Chức năng 1 — Ghi lượt tham gia** (mã 0–999999). **Chức năng 2 — Danh sách người chơi** (menu phụ chọn giải pháp): in `<k> người chơi: ...` (10 mã đầu, mã in đủ 6 chữ số). **Chức năng 3 — Số lượt của một người.**
+**Chức năng 1 — Ghi lượt tham gia** (mã 0–999999).
 
-**Chức năng 4 — Đo** hai giải pháp với n = 2.000, 4.000, 8.000. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Danh sách người chơi** (menu phụ chọn giải pháp): in `<k> người chơi: ...` (10 mã đầu, mã in đủ 6 chữ số).
+
+**Chức năng 3 — Số lượt của một người.**
+
+**Chức năng 4 — Đo** hai giải pháp với n = 2.000, 4.000, 8.000.
+
+**Chức năng 5 — Thoát.**
 
 `unique_v1`, `unique_v2` cho **cùng kết quả**, **khác nhau về cách làm**, không dùng `dict`, `set`; giải pháp 2 xử lý 300.000 lượt trong 1 giây; không làm đổi danh sách lượt.
 

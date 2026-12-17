@@ -6,8 +6,8 @@
 <p>Bạn xây dựng module <strong>"VNPT Smart Office Undo CLI"</strong>.</p>
 <h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
 <p>Văn bản mẫu: <code>make_editor(FastEditor)</code> có 3 dòng. <code>check_text</code>, <code>check_index</code>, <code>SlowEditor</code>, <code>make_editor</code>, <code>workload</code> có sẵn, <strong>không sửa</strong>.</p>
-<p><strong>Chức năng 1 — Xem văn bản.</strong> <strong>Chức năng 2 — Thêm dòng.</strong> <strong>Chức năng 3 — Sửa dòng.</strong> <strong>Chức năng 4 — Xóa dòng.</strong></p>
-<p><strong>Chức năng 5 — Hoàn tác.</strong> <strong>Chức năng 6 — Làm lại.</strong> <strong>Chức năng 7 — Đo</strong> <code>workload</code> trên hai lớp với n = 500, 1.000, 2.000. <strong>Chức năng 8 — Thoát.</strong></p>
+<p><strong>Chức năng 1 — Xem văn bản.</strong></p><p><strong>Chức năng 2 — Thêm dòng.</strong></p><p><strong>Chức năng 3 — Sửa dòng.</strong></p><p><strong>Chức năng 4 — Xóa dòng.</strong></p>
+<p><strong>Chức năng 5 — Hoàn tác.</strong></p><p><strong>Chức năng 6 — Làm lại.</strong></p><p><strong>Chức năng 7 — Đo</strong> <code>workload</code> trên hai lớp với n = 500, 1.000, 2.000.</p><p><strong>Chức năng 8 — Thoát.</strong></p>
 <p>Mỗi thao tác trả về mô tả (<code>thêm dòng 4</code>, <code>sửa dòng 2</code>, <code>xóa dòng 1</code>); hoàn tác, làm lại trả về mô tả của thao tác tương ứng. <code>workload(FastEditor, 50000)</code> trong 1 giây.</p>
 <p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
 <pre><code>===== VNPT SMART OFFICE - SOẠN VĂN BẢN =====&#10;1. Xem văn bản&#10;2. Thêm dòng&#10;3. Sửa dòng&#10;4. Xóa dòng&#10;5. Hoàn tác&#10;6. Làm lại&#10;7. Đo bản cũ và bản mới&#10;8. Thoát&#10;Chọn chức năng (1-8): 1&#10;1| CÔNG VĂN SỐ 125/VNPT&#10;2| Kính gửi: Phòng Kế hoạch&#10;3| V/v: Lịch bảo trì hệ thống tháng 12&#10;&#10;[menu chính]&#10;Chọn chức năng (1-8): 3&#10;Dòng số: 2&#10;Nội dung mới: Kính gửi: Phòng Kỹ thuật&#10;Đã sửa dòng 2.&#10;&#10;[menu chính]&#10;Chọn chức năng (1-8): 4&#10;Dòng số: 1&#10;Đã xóa dòng 1.&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>

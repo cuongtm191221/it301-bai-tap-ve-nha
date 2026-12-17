@@ -16,7 +16,15 @@ Bạn xây dựng module **"TGDD Store Ranking CLI"**.
 
 `make_stores`, `make_fake_stores`, `parse_criteria`, `SlowReport` có sẵn. Mỗi cửa hàng là `[mã, tỉnh, doanh thu (triệu đồng), số đơn, điểm hài lòng]`. Tiêu chí hợp lệ: `doanh thu giảm`, `số đơn giảm`, `hài lòng giảm`, `tỉnh tăng` (tỉnh so như chuỗi, giống `sorted` mặc định).
 
-**Chức năng 1 — Xếp hạng theo tiêu chí.** **Chức năng 2 — Xem k cửa hàng dẫn đầu** (kiểm tra tiêu chí trước, k sau). **Chức năng 3 — Cập nhật số liệu** (doanh thu, số đơn) của một cửa hàng. **Chức năng 4 — Đo** bản cũ và bản mới với n = 250, 500, 1.000 cửa hàng. **Chức năng 5 — Thoát.** Kết quả xếp hạng là **bản chép**: sửa kết quả không làm đổi dữ liệu.
+**Chức năng 1 — Xếp hạng theo tiêu chí.**
+
+**Chức năng 2 — Xem k cửa hàng dẫn đầu** (kiểm tra tiêu chí trước, k sau).
+
+**Chức năng 3 — Cập nhật số liệu** (doanh thu, số đơn) của một cửa hàng.
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 250, 500, 1.000 cửa hàng.
+
+**Chức năng 5 — Thoát.** Kết quả xếp hạng là **bản chép**: sửa kết quả không làm đổi dữ liệu.
 
 Thông báo lỗi (in sau `Lỗi: `): `Tiêu chí không hợp lệ: <tc>`, `Tiêu chí bị lặp: <tc>`, `Cần ít nhất một tiêu chí`, `Số cửa hàng phải từ 1 đến <n>`, `Không có cửa hàng <mã>`, `Doanh thu phải là số nguyên từ 0 đến 100000 (triệu đồng)`, `Số đơn phải là số nguyên từ 0 đến 100000`.
 

@@ -16,7 +16,15 @@ Bạn xây dựng module **"VNPAY QR Ledger CLI"**.
 
 `check_tx`, `parse_batch`, `SlowBook`, `make_rows` có sẵn. Một lô là chuỗi `mã giờ tiền; mã giờ tiền; ...` (bỏ phần rỗng). Mã dạng `QR` và 4 chữ số, không trùng với sổ và trong lô; giờ `HH:MM:SS`; số tiền 1.000 đến 500.000.000. Lỗi đầu tiên làm hỏng cả lô (không thêm giao dịch nào).
 
-**Chức năng 1 — Xem sổ** và dòng `Tổng <n> giao dịch, <tiền> đ`. **Chức năng 2 — Nhận một lô** (in `Đã nhận <k> giao dịch`). **Chức năng 3 — Xem giao dịch trong khung giờ** (tính cả hai đầu; rỗng thì in `Không có giao dịch trong khung giờ này`). **Chức năng 4 — Đo** bản cũ và bản mới: sổ n = 500, 1.000, 2.000 giao dịch, thêm 5 lô 100 giao dịch. **Chức năng 5 — Thoát.**
+**Chức năng 1 — Xem sổ** và dòng `Tổng <n> giao dịch, <tiền> đ`.
+
+**Chức năng 2 — Nhận một lô** (in `Đã nhận <k> giao dịch`).
+
+**Chức năng 3 — Xem giao dịch trong khung giờ** (tính cả hai đầu; rỗng thì in `Không có giao dịch trong khung giờ này`).
+
+**Chức năng 4 — Đo** bản cũ và bản mới: sổ n = 500, 1.000, 2.000 giao dịch, thêm 5 lô 100 giao dịch.
+
+**Chức năng 5 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Giao dịch thứ <k>: <lỗi>` với `<lỗi>` là `phải gồm mã, giờ và số tiền`, `mã phải có dạng QR và 4 chữ số`, `giờ phải có dạng HH:MM:SS`, `số tiền phải là số nguyên từ 1000 đến 500000000`, `mã đã có: <mã>`; `Lô không có giao dịch nào`; `Giờ bắt đầu không được muộn hơn giờ kết thúc`.
 

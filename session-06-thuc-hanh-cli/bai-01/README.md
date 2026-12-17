@@ -22,7 +22,9 @@ Dữ liệu mẫu: `make_shelf()` trả về quầy có 3 thuốc `LC101`, `LC10
 
 **Chức năng 3 — Tra cứu thuốc.** In `Vị trí <i>: <tên>, còn <n> hộp (so sánh <k> mã).` hoặc `Không có thuốc này (so sánh <k> mã).`
 
-**Chức năng 4 — Bán thuốc.** Không bán quá số hộp đang có. **Chức năng 5 — Thoát.**
+**Chức năng 4 — Bán thuốc.** Không bán quá số hộp đang có.
+
+**Chức năng 5 — Thoát.**
 
 Trong `DrugArray`, bạn viết `append` (kèm hàm phụ đổi vùng lưu trữ), `find`, `items`. Vùng lưu trữ chỉ được đọc, gán theo chỉ số: **không** dùng `append`, `insert` trên `_data`.
 

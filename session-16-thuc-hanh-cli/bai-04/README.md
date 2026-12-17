@@ -14,7 +14,13 @@ Bạn xây dựng module **"Vietjet Boarding CLI"**.
 
 Dữ liệu mẫu `make_passengers()` có 6 khách `[mã vé, nhóm, ghế]`. Mã vé dạng `VJ` và 4 chữ số; nhóm không phân biệt hoa thường; ghế gồm hàng 1 đến 40 và chữ A đến F (`31F`), không phân biệt hoa thường.
 
-**Chức năng 1 — Xem thứ tự lên máy bay** (`1. VJ1004 | Hỗ trợ đặc biệt | ghế 18B`; không còn ai thì `Không còn khách chờ`). **Chức năng 2 — Check-in.** **Chức năng 3 — Mời k khách** đầu danh sách lên máy bay (xóa khỏi danh sách chờ, in `Mời lên máy bay: <mã>, <mã>`). **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem thứ tự lên máy bay** (`1. VJ1004 | Hỗ trợ đặc biệt | ghế 18B`; không còn ai thì `Không còn khách chờ`).
+
+**Chức năng 2 — Check-in.**
+
+**Chức năng 3 — Mời k khách** đầu danh sách lên máy bay (xóa khỏi danh sách chờ, in `Mời lên máy bay: <mã>, <mã>`).
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi (in sau `Lỗi: `): `Mã vé phải có dạng VJ và 4 chữ số`, `Hành khách đã check-in: <mã>`, `Nhóm phải là một trong: Hỗ trợ đặc biệt, SkyBoss, Thường`, `Ghế phải gồm hàng 1-40 và chữ A-F, ví dụ 31F`, `Ghế <ghế> đã có người`, `Số khách phải từ 1 đến <n>`.
 

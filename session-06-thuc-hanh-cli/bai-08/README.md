@@ -16,9 +16,17 @@ Bạn xây dựng module **"Vinmec Appointment Cleaner CLI"**.
 
 Dữ liệu mẫu: `make_appointments()` trả về 6 lịch (xem `lich_hen.py`).
 
-**Chức năng 1 — Đặt lịch**: mã mới là số lớn nhất đang có cộng 1. **Chức năng 2 — Hủy lịch.** **Chức năng 3 — Dọn lịch đã hủy** (menu phụ chọn giải pháp). **Chức năng 4 — Xem lịch hẹn.**
+**Chức năng 1 — Đặt lịch**: mã mới là số lớn nhất đang có cộng 1.
 
-**Chức năng 5 — Đo** hai giải pháp với n = 10.000, 20.000, 40.000. **Chức năng 6 — Thoát.**
+**Chức năng 2 — Hủy lịch.**
+
+**Chức năng 3 — Dọn lịch đã hủy** (menu phụ chọn giải pháp).
+
+**Chức năng 4 — Xem lịch hẹn.**
+
+**Chức năng 5 — Đo** hai giải pháp với n = 10.000, 20.000, 40.000.
+
+**Chức năng 6 — Thoát.**
 
 `clean_v1`, `clean_v2` sửa **ngay trên list** được truyền vào, giữ thứ tự lịch còn lại, trả về số lịch đã xóa; cho **cùng kết quả**, **khác nhau về cách làm**; giải pháp 2 dọn 200.000 lịch trong 1 giây.
 

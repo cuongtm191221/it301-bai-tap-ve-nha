@@ -18,7 +18,11 @@ Sổ mẫu `make_book()` có sẵn: 3 đơn `DT0001` đến `DT0003` của hai k
 
 **Chức năng 1 — Tạo đơn.** Số điện thoại 10 chữ số, bắt đầu bằng 0 (bỏ khoảng trắng); dòng thuốc cách nhau dấu phẩy; mã thuốc 2 đến 8 chữ cái hoặc chữ số (không phân biệt hoa thường), số lượng 1 đến 10; một thuốc không được lặp trong đơn. Đơn lỗi không được lấy mã đơn.
 
-**Chức năng 2 — Tra cứu theo khách** (menu phụ): `1` danh sách mã đơn theo thứ tự tạo; `2` thuốc khách mua nhiều nhất (cộng số lượng qua mọi đơn; bằng nhau lấy thuốc xuất hiện trước). **Chức năng 3 — Hủy đơn.** **Chức năng 4 — Thoát.**
+**Chức năng 2 — Tra cứu theo khách** (menu phụ): `1` danh sách mã đơn theo thứ tự tạo; `2` thuốc khách mua nhiều nhất (cộng số lượng qua mọi đơn; bằng nhau lấy thuốc xuất hiện trước).
+
+**Chức năng 3 — Hủy đơn.**
+
+**Chức năng 4 — Thoát.**
 
 Thông báo lỗi: `Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0`, `Dòng thuốc sai dạng: <phần sai>`, `Thuốc lặp trong đơn: <MÃ>`, `Khách <số> chưa có đơn`, `Không có đơn <MÃ>`.
 

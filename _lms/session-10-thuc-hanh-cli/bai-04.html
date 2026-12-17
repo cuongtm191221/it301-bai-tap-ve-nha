@@ -6,8 +6,8 @@
 <p>Bạn xây dựng module <strong>"VnExpress Back Forward CLI"</strong>.</p>
 <h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
 <p>Lớp <code>Reader</code> (bắt đầu ở <code>A100</code>, <code>back</code> là <code>deque(maxlen=5)</code>, <code>forward</code> là list) và hàm <code>check_code</code> có sẵn.</p>
-<p><strong>Chức năng 1 — Xem bài đang đọc.</strong> <strong>Chức năng 2 — Mở bài</strong>: không mở lại đúng bài đang đọc. <strong>Chức năng 3 — Quay lại.</strong> <strong>Chức năng 4 — Tiến tới.</strong></p>
-<p><strong>Chức năng 5 — Xem lịch sử</strong> (menu phụ): danh sách quay lại được hoặc tiến tới được, bài sẽ tới trước đứng trước; không có thì <code>(trống)</code>. <strong>Chức năng 6 — Thoát.</strong></p>
+<p><strong>Chức năng 1 — Xem bài đang đọc.</strong></p><p><strong>Chức năng 2 — Mở bài</strong>: không mở lại đúng bài đang đọc.</p><p><strong>Chức năng 3 — Quay lại.</strong></p><p><strong>Chức năng 4 — Tiến tới.</strong></p>
+<p><strong>Chức năng 5 — Xem lịch sử</strong> (menu phụ): danh sách quay lại được hoặc tiến tới được, bài sẽ tới trước đứng trước; không có thì <code>(trống)</code>.</p><p><strong>Chức năng 6 — Thoát.</strong></p>
 <p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
 <pre><code>===== VNEXPRESS - ĐỌC BÁO =====&#10;1. Xem bài đang đọc&#10;2. Mở bài&#10;3. Quay lại&#10;4. Tiến tới&#10;5. Xem lịch sử&#10;6. Thoát&#10;Chọn chức năng (1-6): 3&#10;Lỗi: Không có bài để quay lại&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Mã bài: a201&#10;Đang đọc: A201&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Mã bài: A202&#10;Đang đọc: A202&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Mã bài: A202&#10;Lỗi: Bạn đang đọc bài A202&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
 <h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>

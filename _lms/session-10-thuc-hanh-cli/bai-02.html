@@ -6,8 +6,8 @@
 <p>Bạn xây dựng module <strong>"Mobifone Call Queue CLI"</strong>.</p>
 <h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
 <p>Hàng chờ mẫu: <code>make_queue()</code> có 3 cuộc gọi. Lớp <code>Node</code>, hàm <code>waiting</code> có sẵn.</p>
-<p><strong>Chức năng 1 — Xem hàng chờ</strong> và <code>Đang chờ: &lt;n&gt; cuộc gọi</code>. <strong>Chức năng 2 — Có cuộc gọi đến</strong> (số 10 chữ số, bắt đầu bằng 0). <strong>Chức năng 3 — Nhận cuộc gọi</strong> đầu hàng.</p>
-<p><strong>Chức năng 4 — Xem cuộc gọi tiếp theo</strong> (không lấy ra). <strong>Chức năng 5 — Thoát.</strong></p>
+<p><strong>Chức năng 1 — Xem hàng chờ</strong> và <code>Đang chờ: &lt;n&gt; cuộc gọi</code>.</p><p><strong>Chức năng 2 — Có cuộc gọi đến</strong> (số 10 chữ số, bắt đầu bằng 0).</p><p><strong>Chức năng 3 — Nhận cuộc gọi</strong> đầu hàng.</p>
+<p><strong>Chức năng 4 — Xem cuộc gọi tiếp theo</strong> (không lấy ra).</p><p><strong>Chức năng 5 — Thoát.</strong></p>
 <p><code>LinkedQueue</code> có <code>enqueue</code>, <code>dequeue</code>, <code>peek</code>, <code>is_empty</code>, <code>size</code>; lấy khi rỗng báo <code>IndexError("hàng đợi rỗng")</code>; không duyệt, không dùng list Python.</p>
 <p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
 <pre><code>===== MOBIFONE - TỔNG ĐÀI 9090 =====&#10;1. Xem hàng chờ&#10;2. Có cuộc gọi đến&#10;3. Nhận cuộc gọi&#10;4. Xem cuộc gọi tiếp theo&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. CG001 | 0901234567&#10;2. CG002 | 0912000111&#10;3. CG003 | 0388765432&#10;Đang chờ: 3 cuộc gọi&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Đang nghe CG001 (0901234567).&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 4&#10;Tiếp theo: CG002 (0912000111)&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Số điện thoại: 0977555888&#10;Đã xếp CG004 (0977555888), vị trí 3.&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>

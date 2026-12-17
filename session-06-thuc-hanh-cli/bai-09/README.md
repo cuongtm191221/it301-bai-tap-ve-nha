@@ -16,9 +16,15 @@ Bạn xây dựng module **"Sendo Delivery Batching CLI"**.
 
 Dữ liệu mẫu: `make_orders()` trả về 8 đơn (xem `chia_chuyen.py`); `batch_slow` là hàm Có sẵn, **không sửa**.
 
-**Chức năng 1 — Xem đơn chờ giao.** **Chức năng 2 — Thêm đơn** (mã và giá trị). **Chức năng 3 — Chia chuyến** bằng `batch_fast`: in từng chuyến `Chuyến <i>: <các mã> | <tổng>` rồi `Tổng: <a> chuyến, <b> đơn.`
+**Chức năng 1 — Xem đơn chờ giao.**
 
-**Chức năng 4 — Đo** bản cũ và bản mới với n = 2.000, 4.000, 8.000 (50 đơn mỗi chuyến). **Chức năng 5 — Thoát.**
+**Chức năng 2 — Thêm đơn** (mã và giá trị).
+
+**Chức năng 3 — Chia chuyến** bằng `batch_fast`: in từng chuyến `Chuyến <i>: <các mã> | <tổng>` rồi `Tổng: <a> chuyến, <b> đơn.`
+
+**Chức năng 4 — Đo** bản cũ và bản mới với n = 2.000, 4.000, 8.000 (50 đơn mỗi chuyến).
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

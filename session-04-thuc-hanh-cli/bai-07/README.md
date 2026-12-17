@@ -18,7 +18,9 @@ Bạn xây dựng module **"Vietcombank Tet Exchange CLI"**.
 
 **Chức năng 2 — Số cách đổi** (menu phụ chọn giải pháp). `count_ways_v1` (đệ quy) và `count_ways_v2` cho **cùng kết quả**, **khác nhau về cách làm**; giải pháp 2 tính 3.000.000đ trong 1 giây. In `Có <k> cách đổi <tiền>.`
 
-**Chức năng 3 — Lịch sử đổi trong phiên. Chức năng 4 — Đo** hai giải pháp với 500.000đ, 1.000.000đ, 1.500.000đ. **Chức năng 5 — Thoát.**
+**Chức năng 3 — Lịch sử đổi trong phiên. Chức năng 4 — Đo** hai giải pháp với 500.000đ, 1.000.000đ, 1.500.000đ.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

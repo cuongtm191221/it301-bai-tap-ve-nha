@@ -16,9 +16,15 @@ Bạn xây dựng module **"MoMo Payment Queue CLI"**.
 
 Hàng đợi mẫu: `make_queue()` có 4 yêu cầu. `LinkedQueue`, `PaymentQueue` (có `requests` là `deque`), `money` có sẵn.
 
-**Chức năng 1 — Xem hàng đợi.** **Chức năng 2 — Gửi yêu cầu** (số điện thoại, số tiền 1.000 đến 50.000.000). **Chức năng 3 — Xử lý k yêu cầu** đầu hàng (lấy bằng `popleft`).
+**Chức năng 1 — Xem hàng đợi.**
 
-**Chức năng 4 — Đo**: lấy hết n phần tử bằng ba cách (n = 20.000, 40.000, 80.000), rồi số byte của list và deque 80.000 phần tử. **Chức năng 5 — Thoát.**
+**Chức năng 2 — Gửi yêu cầu** (số điện thoại, số tiền 1.000 đến 50.000.000).
+
+**Chức năng 3 — Xử lý k yêu cầu** đầu hàng (lấy bằng `popleft`).
+
+**Chức năng 4 — Đo**: lấy hết n phần tử bằng ba cách (n = 20.000, 40.000, 80.000), rồi số byte của list và deque 80.000 phần tử.
+
+**Chức năng 5 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 

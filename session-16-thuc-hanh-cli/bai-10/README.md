@@ -16,7 +16,13 @@ Bạn xây dựng module **"FPT Shop Best Sellers CLI"**.
 
 `make_sales`, `slow_report`, `add_sale` có sẵn; đọc kỹ `slow_report` để biết chính xác quy tắc (chuẩn hóa mã, số lượng hợp lệ, thứ tự dòng).
 
-**Chức năng 1 — Xem báo cáo** (`1. IP15-128: 3 máy`, rồi các dòng `Bỏ qua dòng <k>: ...`; không có dòng nào thì `Chưa có dòng bán`). **Chức năng 2 — Thêm dòng bán** (`Đã thêm dòng <k>`; báo cáo sẽ tự bỏ qua dòng sai). **Chức năng 3 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000 dòng của 50 mẫu máy. **Chức năng 4 — Thoát.**
+**Chức năng 1 — Xem báo cáo** (`1. IP15-128: 3 máy`, rồi các dòng `Bỏ qua dòng <k>: ...`; không có dòng nào thì `Chưa có dòng bán`).
+
+**Chức năng 2 — Thêm dòng bán** (`Đã thêm dòng <k>`; báo cáo sẽ tự bỏ qua dòng sai).
+
+**Chức năng 3 — Đo** bản cũ và bản mới với n = 500, 1.000, 2.000 dòng của 50 mẫu máy.
+
+**Chức năng 4 — Thoát.**
 
 Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
 
