@@ -18,7 +18,9 @@ Dữ liệu mẫu: `make_sample_hall()` tạo phòng 5 hàng × 10 ghế, đã �
 
 **Chức năng 1 — Xem sơ đồ ghế** và dòng `Còn trống <a>/<n> ghế`.
 
-**Chức năng 2 — Đặt ghế. Chức năng 3 — Hủy ghế.** Nhập tên ghế như `C5` (chữ thường được); in `Đã đặt ghế C5.` / `Đã hủy ghế C5.`
+**Chức năng 2 — Đặt ghế.**
+
+**Chức năng 3 — Hủy ghế.** Nhập tên ghế như `C5` (chữ thường được); in `Đã đặt ghế C5.` / `Đã hủy ghế C5.`
 
 **Chức năng 4 — Tìm ghế ngồi cùng nhau.** Nhập số người k (1–10); in `Gợi ý: <ghế đầu> đến <ghế cuối>` hoặc `Không còn đủ ghế liền nhau.` Mỗi hàng duyệt một lượt.
 

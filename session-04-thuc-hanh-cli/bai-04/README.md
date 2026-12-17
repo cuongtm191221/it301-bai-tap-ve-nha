@@ -24,7 +24,9 @@ Dữ liệu mẫu: `make_customers()` trả về 4 hộ `PE001` đến `PE004` (
 
 **Chức năng 2 — Ghi chỉ số mới.** Nhập mã khách hàng và chỉ số mới; in `Đã ghi <mã>: <kWh> kWh, <tiền>.`
 
-**Chức năng 3 — Tổng tiền cả tổ. Chức năng 4 — Hộ dùng nhiều điện nhất** (bằng nhau lấy hộ đứng trước, không dùng `max()`).
+**Chức năng 3 — Tổng tiền cả tổ.**
+
+**Chức năng 4 — Hộ dùng nhiều điện nhất** (bằng nhau lấy hộ đứng trước, không dùng `max()`).
 
 **Chức năng 5 — Thoát.**
 

@@ -28,7 +28,9 @@ Dữ liệu mẫu: `make_parcels()` trả về 3 đơn đã nhận (xem `van_don
 
 **Chức năng 3 — Kiểm tra lô mã của đối tác.** Nhập các mã cách nhau bởi dấu phẩy; in `Hợp lệ <a>/<n> mã.` và `Mã sai: ...` (giữ thứ tự).
 
-**Chức năng 4 — Xem đơn đã nhận. Chức năng 5 — Thoát.**
+**Chức năng 4 — Xem đơn đã nhận.**
+
+**Chức năng 5 — Thoát.**
 
 Các hàm `clean` (không dùng `replace`), `luhn_sum`, `invalid_codes` viết bằng đệ quy, không vòng lặp.
 

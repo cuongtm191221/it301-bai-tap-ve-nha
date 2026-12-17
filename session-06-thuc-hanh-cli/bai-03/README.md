@@ -16,7 +16,9 @@ Bạn xây dựng module **"Pharmacity Order Cleanup CLI"**.
 
 Dữ liệu mẫu: `make_orders()` trả về 9 đơn, có 2 đơn hủy và các đơn `PC1003`, `PC1005` bị gửi trùng liền nhau (xem `don_thuoc.py`).
 
-**Chức năng 1 — Xem danh sách đơn. Chức năng 2 — Nhận đơn** (mã `PC` + 4 chữ số, số tiền).
+**Chức năng 1 — Xem danh sách đơn.**
+
+**Chức năng 2 — Nhận đơn** (mã `PC` + 4 chữ số, số tiền).
 
 **Chức năng 3 — Hủy đơn** (mọi đơn mã đó đang "MOI" chuyển sang "HUY").
 
