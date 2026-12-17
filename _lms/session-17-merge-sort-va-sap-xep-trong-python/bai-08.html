@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Hàm kiểm tra báo sai bảng đúng, bỏ lọt bảng sai giờ, và làm ứng dụng dừng với tuyến một chuyến." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-08/minh_hoa.png" /></p>
+<p><em>Hàm kiểm tra báo sai bảng đúng, bỏ lọt bảng sai giờ, và làm ứng dụng dừng với tuyến một chuyến.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Màn hình "Giá thấp đến cao" nhận bảng chuyến đã xếp từ nhiều máy chủ (mỗi vùng một máy chủ). Sau một lần cập nhật, có máy chủ trả bảng sai thứ tự. Trước khi hiển thị, ứng dụng gọi <code>check_ranking(ranking)</code> để <strong>phát hiện bảng sai</strong> và ghi nhật ký máy chủ lỗi.</p>
+<p>Mỗi chuyến là tuple <code>(giờ khởi hành, giá, mã chuyến)</code>. Quy tắc của bảng: <strong>giá tăng dần; cùng giá thì giờ sớm trước</strong>. Hai chuyến cùng giá cùng giờ (hai xe chạy song song) được đứng theo thứ tự bất kỳ.</p>
+<p>Đặc tả <code>check_ranking(ranking)</code>:</p>
+<ul>
+<li>Xét <strong>từng cặp kề nhau</strong>; gặp cặp đầu tiên vi phạm quy tắc thì trả <code>Sai ở vị trí k: &lt;mã trước&gt; đứng trước &lt;mã sau&gt;</code>, với k là vị trí (đếm từ 1) của chuyến đứng trước trong cặp.</li>
+<li>Không có cặp vi phạm thì trả <code>Đúng thứ tự</code>. Bảng rỗng hoặc một chuyến luôn đúng thứ tự.</li>
+<li>Không sửa <code>ranking</code>, không xếp lại bảng.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): bảng của máy chủ A đúng; máy chủ B đặt chuyến 09:15 trước chuyến 05:30 cùng giá 250; máy chủ C đặt chuyến 290 nghìn trước chuyến 275 nghìn; và một tuyến chỉ có một chuyến.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Máy chủ A: Đúng thứ tự&#10;Máy chủ B: Sai ở vị trí 1: FT103 đứng trước FT101&#10;Máy chủ C: Sai ở vị trí 2: FT108 đứng trước FT110&#10;Tuyến một chuyến: Đúng thứ tự&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm vận hành phản ánh:</p>
+<ul>
+<li>Bảng đúng của máy chủ A bị báo sai ở hai chuyến cùng giá 250 nghìn.</li>
+<li>Một nhân viên thử sửa nhanh <code>&gt;=</code> thành <code>&gt;</code>: máy chủ A hết bị báo sai, nhưng bảng sai giờ của máy chủ B lại lọt qua.</li>
+<li>Tuyến chỉ có một chuyến làm ứng dụng dừng, và bảng đúng của máy chủ A cũng làm ứng dụng dừng nếu không có cặp nào bị báo sai trước đó.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Hai tiêu chí: tiêu chí chính (giá) quyết định trước; <strong>bằng nhau mới xét tiêu chí phụ</strong> (giờ). So hai tuple <code>(giá, giờ)</code> làm đúng việc này.</li>
+<li>n phần tử có n − 1 cặp kề nhau.</li>
+<li>Bằng nhau ở cả hai tiêu chí là hợp lệ; chỉ khi đứng trước <strong>lớn hơn</strong> đứng sau mới là sai.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>kiem_tra_xep_hang.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def check_ranking(ranking):&#10;    # Kiểm tra bảng (giờ, giá, mã) theo quy tắc giá tăng, cùng giá giờ sớm trước; trả thông báo.&#10;    for k in range(len(ranking)):&#10;        a, b = ranking[k], ranking[k + 1]&#10;        if a[1] &gt;= b[1]:&#10;            return &quot;Sai ở vị trí %d: %s đứng trước %s&quot; % (k + 1, a[2], b[2])&#10;    return &quot;Đúng thứ tự&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    # (giờ khởi hành, giá nghìn đồng, mã chuyến): bảng do các máy chủ khác nhau trả về&#10;    dung = [(&quot;05:30&quot;, 250, &quot;FT101&quot;), (&quot;09:15&quot;, 250, &quot;FT103&quot;), (&quot;10:00&quot;, 275, &quot;FT110&quot;), (&quot;06:30&quot;, 290, &quot;FT108&quot;)]&#10;    sai_gio = [(&quot;09:15&quot;, 250, &quot;FT103&quot;), (&quot;05:30&quot;, 250, &quot;FT101&quot;), (&quot;10:00&quot;, 275, &quot;FT110&quot;)]&#10;    sai_gia = [(&quot;05:30&quot;, 250, &quot;FT101&quot;), (&quot;06:30&quot;, 290, &quot;FT108&quot;), (&quot;10:00&quot;, 275, &quot;FT110&quot;)]&#10;    print(&quot;Máy chủ A:&quot;, check_ranking(dung))&#10;    print(&quot;Máy chủ B:&quot;, check_ranking(sai_gio))&#10;    print(&quot;Máy chủ C:&quot;, check_ranking(sai_gia))&#10;    print(&quot;Tuyến một chuyến:&quot;, check_ranking([(&quot;07:00&quot;, 310, &quot;FT102&quot;)]))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Máy chủ A: Sai ở vị trí 1: FT101 đứng trước FT103&#10;Máy chủ B: Sai ở vị trí 1: FT103 đứng trước FT101&#10;Máy chủ C: Sai ở vị trí 2: FT108 đứng trước FT110&#10;Traceback (most recent call last):&#10;  ...&#10;    a, b = ranking[k], ranking[k + 1]&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: máy chủ A bị báo sai ở hai chuyến cùng giá 250; máy chủ B cũng bị báo sai nhưng vì lý do sai (giá bằng nhau chứ không phải giờ sai thứ tự); máy chủ C đúng; tuyến một chuyến làm chương trình dừng với <code>IndexError</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại trên bảng của máy chủ A và tuyến một chuyến: ghi từng <code>k</code>, cặp được so và kết quả.</li>
+<li>Dòng nào làm bảng đúng của máy chủ A bị báo sai? Quy tắc nào của đặc tả bị hiểu sai?</li>
+<li>Dòng nào gây <code>IndexError</code>? Vì sao với máy chủ B, C hàm không báo lỗi Python dù cùng vòng lặp?</li>
+<li>Sau khi đổi <code>&gt;=</code> thành <code>&gt;</code>, máy chủ B có còn bị phát hiện không? Vì sao? Điều kiện nào còn thiếu?</li>
+<li>Viết điều kiện đúng bằng so sánh tuple và bằng <code>if</code> lồng nhau; chạy tay cả hai trên máy chủ B.</li>
+<li>Mỗi lỗi ảnh hưởng tới loại bảng nào: bảng đúng, bảng sai giờ, bảng sai giá, bảng rỗng, bảng một chuyến?</li>
+<li>Số phép so sánh cặp nhiều nhất với bảng n chuyến; độ phức tạp thời gian. So với cách "xếp lại bằng <code>sorted</code> rồi so hai list" về thời gian và bộ nhớ phụ.</li>
+<li>Ghi bốn bộ dữ liệu thử: bảng rỗng; hai chuyến trùng cả giá lẫn giờ; cặp sai ở cuối bảng; cặp sai ở đầu bảng. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>check_ranking</code> trong <code>kiem_tra_xep_hang.py</code> đúng đặc tả. Không đổi tên hàm, tham số, thông báo; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python kiem_tra_xep_hang.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex08</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-08</a> rồi chép các tệp vào kho: <code>kiem_tra_xep_hang.py</code>, <code>test_kiem_tra_xep_hang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>kiem_tra_xep_hang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,51 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Máy bán vé chỉ xếp được vài nghìn vé một lần nhưng phải in bảng 200.000 vé theo giá; xếp từng lô rồi trộn." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-19/minh_hoa.png" /></p>
+<p><em>Máy bán vé chỉ xếp được vài nghìn vé một lần nhưng phải in bảng 200.000 vé theo giá; xếp từng lô rồi trộn.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm thiết bị của FUTA Bus Lines (xe Phương Trang), phụ trách trọn tính năng <strong>xếp vé theo lô</strong> trên máy bán vé ở bến.</p>
+<p>Cuối ngày, máy bán vé phải in <strong>bảng vé theo giá tăng dần</strong> để đối soát tiền mặt; cùng giá thì giữ <strong>thứ tự bán</strong>. Mỗi vé là tuple <code>(mã vé, giá)</code>. Bến lớn bán tới 200.000 vé một ngày, nhưng máy bán vé đời cũ chỉ xếp được một <strong>lô</strong> tối đa vài nghìn vé một lần (bộ nhớ nhỏ); phần dữ liệu còn lại nằm trên thẻ nhớ. Đội thiết bị chọn cách làm của các hệ quản trị dữ liệu: <strong>chia vé thành các lô liên tiếp, xếp từng lô, rồi trộn các lô đã xếp</strong>, giống bước trộn của Merge sort (Lesson 01, 02). Trong bài này mọi thứ vẫn nằm trong list; số lô, số lần trộn và số vòng trộn là các con số đội thiết bị cần để ước lượng thời gian đọc ghi thẻ nhớ.</p>
+<p>Xếp một lô được dùng <code>sorted</code> (Lesson 04, ổn định). Hàm <code>merge_by</code> (có sẵn) trộn hai lô.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>split_batches(items, size)</code></strong>: chia vé thành các lô <strong>liên tiếp</strong>, mỗi lô tối đa <code>size</code> vé (lô cuối có thể ít hơn), mỗi lô đã xếp theo giá.</p>
+<p><strong>2.2. <code>merge_batches(batches)</code></strong>: trộn các lô theo <strong>vòng</strong>: mỗi vòng trộn từng cặp lô <strong>kề nhau</strong>, lô lẻ cuối vòng chuyển sang vòng sau. Trả <code>(list mới, số lần gọi trộn, số vòng)</code>.</p>
+<p><strong>2.3. <code>sort_tickets(tickets, size)</code></strong>: <code>size</code> phải là số nguyên dương; trả <code>(list vé đã xếp, dòng báo cáo)</code> hoặc thông báo lỗi:</p>
+<pre><code>Kích thước lô phải là số nguyên dương&#10;Số lô: 5 | Lần trộn: 4 | Vòng trộn: 3&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cùng giá ở các lô khác nhau.</strong> V02, V04, V08 cùng 250 nhưng nằm ở ba lô: kết quả vẫn V02, V04, V08 (thứ tự bán).</p>
+<p><strong>Bẫy 2 — Số lô lẻ.</strong> 9 vé, lô 2 vé: 5 lô, lô cuối 1 vé; không bỏ sót lô nào.</p>
+<p><strong>Bẫy 3 — Lô ở biên.</strong> Lô lớn hơn số vé: 1 lô, 0 lần trộn; lô 1 vé: 9 lô, 8 lần trộn, 4 vòng. Không có vé: <code>([], "Số lô: 0 | Lần trộn: 0 | Vòng trộn: 0")</code>.</p>
+<p><strong>Bẫy 4 — Kích thước lô sai.</strong> 0, số âm, số thực như 2.5: trả thông báo, không báo lỗi Python.</p>
+<p><strong>Bẫy 5 — Bến lớn.</strong> 200.000 vé, lô 5.000 vé: <code>Số lô: 40 | Lần trộn: 39 | Vòng trộn: 6</code>, xong trong 4 giây, kết quả đúng.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python xep_theo_lo.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Số lô: 5 | Lần trộn: 4 | Vòng trộn: 3&#10;V02, V04, V08, V07, V05, V01, V09, V03, V06&#10;Số lô: 1 | Lần trộn: 0 | Vòng trộn: 0 | Số lô: 9 | Lần trộn: 8 | Vòng trộn: 4&#10;([], 'Số lô: 0 | Lần trộn: 0 | Vòng trộn: 0') | Kích thước lô phải là số nguyên dương&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba hàm, trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>merge_batches</code> từng bước và lưu đồ. Chứng minh số lần trộn luôn bằng số lô trừ 1, và số vòng bằng số lần chia đôi số lô tới 1 (làm tròn lên). Kiểm tra với 5, 9, 40 lô.</li>
+<li>Giải thích vì sao kết quả giữ thứ tự bán khi cùng giá (gắn với <code>sorted</code> ổn định và quy tắc lấy bên trái của <code>merge_by</code>). Nếu trộn lô 1 với lô 3 trước thì sao?</li>
+<li>Chạy tay kịch bản lô 2 vé: các lô sau khi xếp, rồi list sau từng vòng.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo n vé và kích thước lô s: thời gian xếp các lô, thời gian trộn (mỗi vòng chép bao nhiêu vé), bộ nhớ phụ.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>xep_theo_lo.py</code>. Không đổi tên, tham số, thông báo; giữ nguyên <code>merge_by</code>; được thêm hàm phụ.</li>
+<li>Chỉ dùng <code>sorted</code> để xếp <strong>từng lô</strong>; không xếp lại toàn bộ list; không sửa list vé vào.</li>
+<li>Xử lý đủ 5 bẫy; <code>python xep_theo_lo.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ đếm lần trộn và vòng.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tìm hiểu thuật toán <strong>Timsort</strong> mà <code>sorted</code> của Python dùng: "đoạn đã xếp" (run) là gì, Timsort tận dụng chúng ra sao, và nó liên quan gì tới bước trộn bạn vừa viết.</li>
+<li>Tạo <code>nghien_cuu.py</code>: đo <code>sorted</code> trên 200.000 số trong ba trường hợp: xáo trộn, đã xếp, và 40 đoạn đã xếp nối nhau (giống đầu ra của bước xếp lô). Giải thích kết quả đo.</li>
+<li>Tìm hiểu "external sorting" trong các hệ quản trị cơ sở dữ liệu: điểm giống và khác với bài này. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex19</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-19">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-19</a> rồi chép các tệp vào kho: <code>xep_theo_lo.py</code>, <code>test_xep_theo_lo.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>xep_theo_lo.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

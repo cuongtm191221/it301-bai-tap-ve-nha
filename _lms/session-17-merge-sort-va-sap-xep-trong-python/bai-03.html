@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Báo cáo số phép so sánh thấp bất thường và tỉ lệ khi n gấp đôi nhảy lung tung; kỹ sư phải xem bộ đếm." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-03/minh_hoa.png" /></p>
+<p><em>Báo cáo số phép so sánh thấp bất thường và tỉ lệ khi n gấp đôi nhảy lung tung; kỹ sư phải xem bộ đếm.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hạ tầng của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Cuối năm, hệ thống phải xếp toàn bộ vé đã bán của từng tuyến để làm báo cáo. Trước khi chọn thuật toán, trưởng nhóm yêu cầu một <strong>báo cáo số phép so sánh</strong> của Merge sort trên dữ liệu thật, vì số đếm giống nhau trên mọi máy còn thời gian chạy thì không. Nhóm viết hai hàm có đếm (Lesson 03):</p>
+<ul>
+<li><code>merge_dem(left, right)</code>: trộn hai list đã xếp, trả về <code>(list mới, số phép so sánh)</code>. Quy ước: <strong>mỗi lần so <code>left[i]</code> với <code>right[j]</code> là một phép so sánh</strong>, dù sau đó lấy bên nào; phần nối đuôi không so gì nên không tính.</li>
+<li><code>merge_sort_dem(a)</code>: Merge sort có đếm; trường hợp cơ sở trả <code>(bản sao, 0)</code>; các trường hợp khác trả tổng của <strong>ba</strong> số: số của nửa trái, số của nửa phải và số của lần trộn cuối.</li>
+</ul>
+<p>Theo phân tích ở Lesson 03, cây chia có khoảng log n tầng, mỗi tầng không quá n phép so sánh, nên khi n gấp đôi thì số đếm gấp <strong>khoảng 2,2 lần</strong> (không phải 2, cũng không phải 4).</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): đếm trên 5 chuyến giá 290, 250, 310, 250, 275; rồi đếm trên dữ liệu ngẫu nhiên <code>random.Random(17).sample(range(10 * n), n)</code> với n = 1.000, 2.000, 4.000 và in tỉ lệ so với lần trước.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>5 chuyến: ([250, 250, 275, 290, 310], 8)&#10;n = 1000 | so sánh: 8711 | gấp: -&#10;n = 2000 | so sánh: 19406 | gấp: 2.23&#10;n = 4000 | so sánh: 42768 | gấp: 2.2&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Trưởng nhóm hạ tầng phản ánh:</p>
+<ul>
+<li>Báo cáo cho 4.000 vé chỉ khoảng 4.000 phép so sánh, như thể Merge sort chạy trong O(n).</li>
+<li>Khi n gấp đôi, số đếm chỉ gấp 2,01 lần, không khớp mức khoảng 2,2 mà Lesson 03 đã phân tích.</li>
+<li>Kết quả xếp vẫn đúng thứ tự, nên đợt kiểm thử trước (chỉ so list kết quả) không phát hiện gì.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 03):</p>
+<ul>
+<li>Bộ đếm tăng <strong>ngay trước</strong> mỗi phép so sánh hai phần tử dữ liệu, ở <strong>mọi</strong> vòng <code>while</code>.</li>
+<li>Số phép so sánh của Merge sort = tổng số của <strong>mọi</strong> lần trộn ở mọi tầng.</li>
+<li>Trộn <code>[10, 14, 29]</code> với <code>[13, 37]</code> tốn đúng 4 phép so sánh; Merge sort trên <code>[29, 10, 14, 37, 13]</code> tốn đúng 8.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>dem_so_sanh.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def merge_dem(left, right):&#10;    # Trộn hai list đã xếp; trả về (list mới đã xếp, số phép so sánh hai phần tử dữ liệu).&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    dem = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if left[i] &lt;= right[j]:&#10;            dem += 1&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            j += 1&#10;    result.extend(left[i:])&#10;    result.extend(right[j:])&#10;    return result, dem&#10;&#10;&#10;def merge_sort_dem(a):&#10;    # Merge sort có đếm; trả về (list mới đã xếp, tổng số phép so sánh của mọi lần trộn).&#10;    if len(a) &lt;= 1:&#10;        return a[:], 0&#10;    mid = len(a) // 2&#10;    left, dem_left = merge_sort_dem(a[:mid])&#10;    right, dem_right = merge_sort_dem(a[mid:])&#10;    merged, dem_merge = merge_dem(left, right)&#10;    return merged, dem_left + dem_merge&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    import random&#10;    prices = [290, 250, 310, 250, 275]&#10;    print(&quot;5 chuyến:&quot;, merge_sort_dem(prices))&#10;    prev = 0&#10;    for size in (1000, 2000, 4000):&#10;        data = random.Random(17).sample(range(10 * size), size)&#10;        dem = merge_sort_dem(data)[1]&#10;        ratio = round(dem / prev, 2) if prev else &quot;-&quot;&#10;        print(&quot;n =&quot;, size, &quot;| so sánh:&quot;, dem, &quot;| gấp:&quot;, ratio)&#10;        prev = dem&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>5 chuyến: ([250, 250, 275, 290, 310], 2)&#10;n = 1000 | so sánh: 988 | gấp: -&#10;n = 2000 | so sánh: 1987 | gấp: 2.01&#10;n = 4000 | so sánh: 3987 | gấp: 2.01&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: list xếp đúng, nhưng mọi số đếm đều thấp hơn thật nhiều lần (2 thay vì 8 với 5 chuyến) và tỉ lệ gấp 2,01 như một thuật toán O(n). Lỗi nằm ở chỗ đặt bộ đếm và chỗ cộng các số đếm.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>merge_dem</code> hiện tại trên <code>[10, 14, 29]</code> và <code>[13, 37]</code>: mỗi vòng ghi cặp so sánh, nhánh chạy và <code>dem</code>. Hàm trả về mấy, thật ra có mấy phép so sánh?</li>
+<li>Dòng nào làm số đếm thiếu? Phép so sánh nào bị bỏ sót không đếm? Sửa thế nào để đếm cả hai nhánh mà chỉ cần một dòng?</li>
+<li>Vẽ cây chia của 5 chuyến trong kịch bản, ghi số phép so sánh của từng lần trộn; đánh dấu các lần trộn mà mã hiện tại không cộng vào tổng.</li>
+<li>Dòng nào làm <code>merge_sort_dem</code> bỏ sót? Khi bỏ số của mọi nửa phải, những lần trộn nào còn được cộng, và vì sao tổng chỉ còn cỡ n (tỉ lệ 2,01)?</li>
+<li>Sau khi sửa, số đếm cho 5 chuyến là bao nhiêu? Đối chiếu với cây chia ở câu 3.</li>
+<li>Với n = 4.000, trần "số tầng × n" là bao nhiêu (số tầng là số lần chia đôi 4.000 tới 1)? Số đếm thật nằm dưới trần bao nhiêu?</li>
+<li>Vì sao phần nối đuôi không được tính, và nếu tính thì trên 5 chuyến số đếm thành mấy?</li>
+<li>Ghi bốn bộ dữ liệu thử cho <code>merge_dem</code>: một bên rỗng; bên trái hết trước; bên phải hết trước; có phần tử bằng nhau. Kèm số đếm mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>merge_dem</code> và <code>merge_sort_dem</code> trong <code>dem_so_sanh.py</code> đúng quy ước. Không đổi tên hàm, tham số, kiểu trả về; không dùng <code>sort()</code>, <code>sorted()</code> trong hai hàm.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python dem_so_sanh.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex03</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-03</a> rồi chép các tệp vào kho: <code>dem_so_sanh.py</code>, <code>test_dem_so_sanh.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>dem_so_sanh.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

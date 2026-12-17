@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Lỗi màn hình \"Tất cả chuyến\" gộp lịch hai nơi xuất phát của FUTA",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7445
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Lỗi nút \"Giá thấp đến cao\" làm mất chuyến trên ứng dụng FUTA",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7300
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Lỗi báo cáo số phép so sánh của Merge sort ở nhóm hạ tầng FUTA",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7552
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Lỗi hai nút sắp xếp chuyến trên ứng dụng FUTA",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7314
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Lỗi thứ tự gọi khách lên xe từ hai nguồn bán vé của FUTA",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6929
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Lỗi bảng điện tử gộp lịch nhiều bến của FUTA",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7234
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Lỗi ô \"Chuyến rẻ nhất\" trên ứng dụng FUTA",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7308
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Lỗi hàm kiểm tra bảng xếp hạng chuyến của FUTA",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7360
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Ô \"Sắp xếp theo\" trên màn hình tìm chuyến FUTA",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6679
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Bảng thi đua và danh bạ tài xế FUTA",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6612
+ },
+ {
+  "n": 11,
+  "t": "Bài 11: Phân trang kết quả tìm chuyến trên ứng dụng FUTA",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6325
+ },
+ {
+  "n": 12,
+  "t": "Bài 12: Hợp nhất nhật ký giao dịch vé từ hai máy chủ của FUTA",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6185
+ },
+ {
+  "n": 13,
+  "t": "Bài 13: Chỉ số \"chuyến vượt nhau\" cho báo cáo chất lượng FUTA",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6674
+ },
+ {
+  "n": 14,
+  "t": "Bài 14: Bảng giờ khởi hành toàn mạng FUTA từ hàng trăm bến",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6473
+ },
+ {
+  "n": 15,
+  "t": "Bài 15: Phản biện mã do AI viết: mục \"Được khách khen nhiều nhất\" của FUTA",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6985
+ },
+ {
+  "n": 16,
+  "t": "Bài 16: Giá trung vị của tuyến từ hai kênh bán vé FUTA",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6346
+ },
+ {
+  "n": 17,
+  "t": "Bài 17: Bộ lọc \"Sắp xếp theo\" nhiều tiêu chí trên ứng dụng FUTA",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7178
+ },
+ {
+  "n": 18,
+  "t": "Bài 18: Sổ lên xe điện tử từ nhiều máy quét vé của FUTA",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6612
+ },
+ {
+  "n": 19,
+  "t": "Bài 19: Xếp vé theo lô trên máy bán vé ít bộ nhớ của FUTA",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6538
+ },
+ {
+  "n": 20,
+  "t": "Bài 20: Bảng xếp hạng tài xế FUTA nhận điểm theo lô",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6651
+ }
+]

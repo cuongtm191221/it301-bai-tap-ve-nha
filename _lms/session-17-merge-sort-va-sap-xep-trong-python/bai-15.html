@@ -1,0 +1,57 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhóm nhận hàm xếp hạng chuyến do AI viết; ba test đều xanh nhưng chưa ai thử chuyến điểm cao mà giá đắt." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-15/minh_hoa.png" /></p>
+<p><em>Nhóm nhận hàm xếp hạng chuyến do AI viết; ba test đều xanh nhưng chưa ai thử chuyến điểm cao mà giá đắt.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng đặt vé của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Mục <strong>"Được khách khen nhiều nhất"</strong> trên trang tuyến hiện các chuyến theo quy tắc:</p>
+<ul>
+<li>Điểm đánh giá <strong>giảm dần</strong>.</li>
+<li>Cùng điểm: giá <strong>thấp</strong> trước.</li>
+<li>Cùng điểm, cùng giá: giữ <strong>thứ tự mở bán</strong> (thứ tự trong list vào).</li>
+<li>Hàm trả <strong>list mới</strong>; list vào giữ nguyên vì trang quản trị dùng tiếp.</li>
+</ul>
+<p>Mỗi chuyến là tuple <code>(mã chuyến, giờ khởi hành, giá, điểm đánh giá)</code>. Một bạn trong nhóm nhờ trợ lý AI viết <code>rank_trips(trips)</code> theo đúng đặc tả trên, bằng Merge sort (Lesson 02). Đây là bài <strong>phản biện mã do AI sinh</strong> (mức AI-2): mã chạy được, ba test đi kèm đều xanh, nhưng bạn phải tự tìm ra những dữ liệu làm lộ lỗi, sửa, rồi đề xuất một giải pháp thứ hai.</p>
+<h2><strong>2. Mã do AI sinh</strong></h2>
+<p>Tệp <code>xep_hang_chuyen.py</code> trong thư mục khởi đầu:</p>
+<pre><code>def comes_first(a, b):&#10;    &quot;&quot;&quot;True nếu chuyến a phải đứng trước chuyến b.&quot;&quot;&quot;&#10;    return a[3] &gt; b[3] or a[2] &lt; b[2]&#10;&#10;&#10;def rank_trips(trips):&#10;    &quot;&quot;&quot;Trả list mới: điểm đánh giá giảm dần, cùng điểm thì giá thấp trước, cùng nữa giữ thứ tự mở bán.&quot;&quot;&quot;&#10;    if len(trips) &lt;= 1:&#10;        return trips&#10;    mid = len(trips) // 2&#10;    left = rank_trips(trips[:mid])&#10;    right = rank_trips(trips[mid:])&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if comes_first(left[i], right[j]):&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            j += 1&#10;    result.extend(left[i:])&#10;    result.extend(right[j:])&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    trips = [(&quot;FT110&quot;, &quot;10:00&quot;, 275, 4.6), (&quot;FT108&quot;, &quot;06:30&quot;, 290, 4.9), (&quot;FT102&quot;, &quot;07:00&quot;, 310, 4.8)]&#10;    print([t[0] for t in rank_trips(trips)])&#10;</code></pre>
+<p>Lời giải thích AI gửi kèm: "Hàm <code>comes_first</code> gói cả hai tiêu chí trong một dòng nên gọn. Merge sort luôn ổn định, nên các chuyến cùng điểm cùng giá tự giữ thứ tự mở bán. Mọi nhánh đều tạo list mới. Ba test đã bao phủ mọi trường hợp."</p>
+<p>Ba test trong <code>test_xep_hang_chuyen.py</code>: list đã xếp sẵn; ba chuyến lộn xộn mà chuyến điểm cao hơn cũng rẻ hơn; list một chuyến. Kết quả <code>pytest -q</code>: <code>3 passed in 0.01s</code>. Chạy đoạn cuối tệp:</p>
+<pre><code>['FT110', 'FT108', 'FT102']&#10;</code></pre>
+<p>Đoạn cuối tệp in kết quả cho ba chuyến theo thứ tự mở bán FT110 (275 nghìn, 4.6 điểm), FT108 (290 nghìn, 4.9 điểm), FT102 (310 nghìn, 4.8 điểm). Hãy tự tính kết quả đúng trước khi tin dòng in ra.</p>
+<h2><strong>3. Các hướng cần kiểm chứng</strong></h2>
+<p>Đề không cho biết tình huống nào làm lộ lỗi; bạn phải tự chạy tay hoặc chạy thử để biết.</p>
+<p><strong>Hướng 1 — Điểm cao nhưng đắt hơn:</strong> chuyến 4.9 điểm giá 290 và chuyến 4.6 điểm giá 275. Chuyến nào lên trước?</p>
+<p><strong>Hướng 2 — Cùng điểm, cùng giá:</strong> ba chuyến 4.7 điểm, 250 nghìn, mở bán lần lượt. Thứ tự mở bán còn giữ không? "Merge sort luôn ổn định" có đúng với mọi cách viết không?</p>
+<p><strong>Hướng 3 — List một chuyến:</strong> thêm một phần tử vào kết quả rồi in lại list vào. "Mọi nhánh đều tạo list mới" có đúng không?</p>
+<p><strong>Hướng 4 — So với một cách làm khác:</strong> tự tạo kết quả mong đợi bằng một cách thật đơn giản, chạy 1.000 list ngẫu nhiên, đếm số list mà hàm của AI cho kết quả khác.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò người duyệt mã, bạn phải thực hiện đầy đủ bốn phần sau:</p>
+<p><strong>(1) Tìm dữ liệu làm lộ lỗi</strong></p>
+<ul>
+<li>Theo các hướng ở mục 3, tự nghĩ ra <strong>ít nhất 6 bộ dữ liệu thử</strong>. Với mỗi bộ: dự đoán kết quả đúng trước, rồi chạy mã của AI và ghi kết quả.</li>
+<li>Ghi vào bảng trong <code>PHAN_TICH.md</code>. Các bộ dữ liệu phải làm lộ <strong>cả 3 lỗi</strong> của mã AI.</li>
+</ul>
+<p><strong>(2) Phân tích (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Với mỗi lỗi: dòng lệnh gây lỗi, nguyên nhân (gắn với bước nào của giải thuật Merge sort hay quy tắc nào của đặc tả), và bảng chạy tay trên dữ liệu ngắn nhất làm lộ lỗi.</li>
+<li>Đánh giá từng câu trong lời giải thích của AI: câu nào đúng, câu nào sai, vì sao. Vì sao cả ba test đều xanh?</li>
+<li>Điền bảng <strong>"Nhật ký giữ – sửa – loại bỏ"</strong>: phần nào trong mã của AI bạn giữ, phần nào sửa, phần nào bỏ, kèm lý do.</li>
+<li>Đề xuất <strong>giải pháp thứ hai</strong> không tự viết thuật toán sắp xếp (gợi ý: công cụ có sẵn của Python ở Lesson 04). So sánh hai giải pháp theo 5 tiêu chí: thời gian (Big-O), bộ nhớ phụ, thời gian đo với 20.000 chuyến ngẫu nhiên bằng <code>timeit</code>, độ dễ đọc và bảo trì, mức phù hợp với trang tuyến. Nêu rõ bạn chọn giải pháp nào.</li>
+</ul>
+<p><strong>(3) Sửa mã và cài giải pháp thứ hai (trong <code>xep_hang_chuyen.py</code>)</strong></p>
+<ul>
+<li>Sửa <code>comes_first</code> và <code>rank_trips</code> để hết mọi lỗi bạn tìm được; không đổi tên hàm, tham số; vẫn là Merge sort tự viết.</li>
+<li>Viết thêm hàm <code>rank_trips_v2(trips)</code> theo giải pháp thứ hai, cùng kết quả trên mọi đầu vào.</li>
+</ul>
+<p><strong>(4) Kiểm chứng sau khi sửa</strong></p>
+<ul>
+<li>Chạy lại toàn bộ bộ dữ liệu thử ở phần (1) trên cả hai hàm, ghi vào cột "Sau khi sửa". Mọi dòng phải đúng.</li>
+<li><code>pytest -q</code> vẫn xanh cả 3 test của AI.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex15</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-15">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-15</a> rồi chép các tệp vào kho: <code>xep_hang_chuyen.py</code>, <code>test_xep_hang_chuyen.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã và viết thêm hàm trong <code>xep_hang_chuyen.py</code>.</li>
+<li>Mức AI của bài: AI-2 (được dùng AI để hỏi, giải thích; mọi kết luận phải tự kiểm chứng bằng chạy thật).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

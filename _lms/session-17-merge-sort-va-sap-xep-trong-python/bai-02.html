@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Tuyến có 7 chuyến nhưng màn hình giá chỉ hiện 6, tuyến chưa mở bán thì ứng dụng đóng; kỹ sư phải xem hàm Merge sort." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-02/minh_hoa.png" /></p>
+<p><em>Tuyến có 7 chuyến nhưng màn hình giá chỉ hiện 6, tuyến chưa mở bán thì ứng dụng đóng; kỹ sư phải xem hàm Merge sort.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng đặt vé của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Mỗi tuyến có list giá vé (nghìn đồng) của các chuyến trong ngày, <strong>theo thứ tự chuyến</strong>, chưa xếp. Nút <strong>"Giá thấp đến cao"</strong> cần list giá tăng dần; báo cáo doanh thu vẫn cần list theo thứ tự chuyến, nên hàm xếp phải <strong>trả list mới</strong> và <strong>không sửa</strong> list vào. Nhóm dùng <code>merge_sort(a)</code> (Lesson 02) và hàm <code>merge</code> (Lesson 01) đã kiểm thử kỹ.</p>
+<p>Đặc tả <code>merge_sort(a)</code>:</p>
+<ul>
+<li>Đầu vào: list giá <code>a</code>, có thể rỗng (tuyến chưa mở bán), có thể có giá trùng.</li>
+<li>Đầu ra: list mới gồm <strong>đúng các phần tử</strong> của <code>a</code>, tăng dần.</li>
+<li>Giải thuật: B1 list có không quá một phần tử thì trả về bản sao và dừng; B2 vị trí giữa <code>mid = len(a) // 2</code>; B3 nửa trái là các phần tử <strong>trước</strong> <code>mid</code>, nửa phải là các phần tử <strong>từ</strong> <code>mid</code> tới cuối; B4 sắp xếp từng nửa bằng chính giải thuật này; B5 trộn hai nửa đã xếp bằng <code>merge</code> và trả về kết quả.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): tuyến TP.HCM – Nha Trang có 7 chuyến giá 290, 250, 310, 250, 275, 330, 265; in list gốc, list xếp, giá thấp nhất và số chuyến; rồi in kết quả của một tuyến chưa mở bán (list rỗng).</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Giá theo thứ tự chuyến: [290, 250, 310, 250, 275, 330, 265]&#10;Giá thấp đến cao: [250, 250, 265, 275, 290, 310, 330]&#10;Giá thấp nhất: 250 | Số chuyến: 7&#10;Tuyến chưa mở bán: []&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Khách hàng và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Bấm "Giá thấp đến cao" trên tuyến Nha Trang chỉ thấy 4 chuyến, trong khi lịch có 7 chuyến; cả hai chuyến 250 nghìn, rẻ nhất tuyến, đều biến mất.</li>
+<li>Mở một tuyến chưa mở bán thì ứng dụng báo lỗi và đóng màn hình.</li>
+<li>Các tuyến chỉ có một chuyến thì vẫn hiện đúng.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02):</p>
+<ul>
+<li>Trường hợp cơ sở phải gồm <strong>cả list rỗng</strong> và list một phần tử.</li>
+<li>Hai nửa <code>a[:mid]</code> và <code>a[mid:]</code> cộng lại phải đủ mọi phần tử của <code>a</code>.</li>
+<li>Kiểm tra hàm đệ quy bằng ba câu hỏi: cơ sở đúng? ghép đúng? mỗi lời gọi tiến về cơ sở? Luôn thử cả đầu vào rỗng.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>gia_ve.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def merge(left, right):&#10;    # Trộn hai list đã xếp tăng dần thành list mới đã xếp (Lesson 01, đã kiểm thử).&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if left[i] &lt;= right[j]:&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            j += 1&#10;    result.extend(left[i:])&#10;    result.extend(right[j:])&#10;    return result&#10;&#10;&#10;def merge_sort(a):&#10;    # Trả về list mới gồm các giá của a xếp tăng dần; không sửa a.&#10;    if len(a) == 1:&#10;        return a[:]&#10;    mid = len(a) // 2&#10;    left = merge_sort(a[:mid])&#10;    right = merge_sort(a[mid + 1:])&#10;    return merge(left, right)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    prices = [290, 250, 310, 250, 275, 330, 265]&#10;    ranking = merge_sort(prices)&#10;    print(&quot;Giá theo thứ tự chuyến:&quot;, prices)&#10;    print(&quot;Giá thấp đến cao:&quot;, ranking)&#10;    print(&quot;Giá thấp nhất:&quot;, ranking[0], &quot;| Số chuyến:&quot;, len(ranking))&#10;    print(&quot;Tuyến chưa mở bán:&quot;, merge_sort([]))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Giá theo thứ tự chuyến: [290, 250, 310, 250, 275, 330, 265]&#10;Giá thấp đến cao: [265, 275, 290, 310]&#10;Giá thấp nhất: 265 | Số chuyến: 4&#10;Traceback (most recent call last):&#10;  ...&#10;  [Previous line repeated 996 more times]&#10;RecursionError: maximum recursion depth exceeded&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: list xếp chỉ còn 4 trong 7 chuyến, mất 250, 250 và 330, và lời gọi với tuyến chưa mở bán làm chương trình dừng với <code>RecursionError</code>. Hàm <code>merge</code> đã kiểm thử kỹ, nên lỗi nằm trong <code>merge_sort</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Vẽ cây chia của mã hiện tại cho list giá của kịch bản: mỗi nút ghi list được gọi, <code>mid</code> và hai nửa. Phần tử nào bị mất ở mỗi lần chia?</li>
+<li>Dòng nào làm mất phần tử? Lỗi này trái với bước nào (B1 đến B5)? Vì sao list một phần tử không bị ảnh hưởng?</li>
+<li>Với <code>merge_sort([])</code>, ghi ba lần gọi đầu tiên: <code>len(a)</code>, <code>mid</code>, hai nửa. Câu hỏi nào trong ba câu hỏi kiểm tra đệ quy trả lời "không"?</li>
+<li>Còn đầu vào nào khác (ngoài list rỗng) làm mã hiện tại gọi đệ quy mãi? Gợi ý: với nửa phải <code>a[mid + 1:]</code>, list hai phần tử chia ra sao?</li>
+<li>Sau khi sửa, vẽ lại cây chia và ghi các lần trộn kèm số phép so sánh của từng lần; tổng là bao nhiêu?</li>
+<li>Vì sao trường hợp cơ sở trả <code>a[:]</code> chứ không trả <code>a</code>? Viết một đoạn ngắn cho thấy khác biệt với list một phần tử.</li>
+<li>Độ sâu đệ quy nhiều nhất của hàm đúng khi n = 7 và khi n = 4.000 là bao nhiêu?</li>
+<li>Ghi bốn bộ dữ liệu thử: list rỗng; một phần tử; hai phần tử giảm dần; có giá trùng. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>merge_sort</code> trong <code>gia_ve.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không sửa <code>merge</code>; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python gia_ve.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex02</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-02</a> rồi chép các tệp vào kho: <code>gia_ve.py</code>, <code>test_gia_ve.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>gia_ve.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

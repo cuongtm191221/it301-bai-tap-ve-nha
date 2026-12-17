@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Khách bấm &quot;Giá thấp đến cao&quot; thấy chuyến 09:15 đứng trước 05:30, còn màn hình quản trị mất thứ tự mở bán." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-04/minh_hoa.png" /></p>
+<p><em>Khách bấm "Giá thấp đến cao" thấy chuyến 09:15 đứng trước 05:30, còn màn hình quản trị mất thứ tự mở bán.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tìm chuyến của ứng dụng FUTA Bus Lines (xe Phương Trang).</p>
+<p>Mỗi chuyến là một tuple <code>(mã chuyến, giờ khởi hành, giá, điểm đánh giá)</code>, ví dụ <code>("FT105", "13:00", 290, 4.6)</code>; giờ dạng <code>"HH:MM"</code> nên so sánh chuỗi cho đúng thứ tự thời gian. List chuyến của một tuyến được lưu <strong>theo thứ tự mở bán</strong>, và màn hình quản trị cần giữ đúng thứ tự này.</p>
+<p>Màn hình tìm chuyến có hai nút, nhóm viết bằng <code>sorted</code> của Python (Lesson 04):</p>
+<ul>
+<li><strong>"Giá thấp đến cao"</strong> → <code>by_price(trips)</code>: giá tăng dần; <strong>cùng giá thì giờ khởi hành sớm trước</strong>.</li>
+<li><strong>"Đánh giá cao nhất"</strong> → <code>by_rating(trips)</code>: điểm đánh giá giảm dần; <strong>cùng điểm thì giá thấp trước</strong>.</li>
+</ul>
+<p>Cả hai hàm trả <strong>list mới</strong> và <strong>không sửa</strong> list vào. Hàm <code>codes</code> (có sẵn) in mã chuyến nối bằng dấu phẩy.</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): tuyến TP.HCM – Đà Lạt có sáu chuyến theo thứ tự mở bán FT105 (13:00, 290, 4.6), FT103 (09:15, 250, 4.6), FT102 (07:00, 310, 4.8), FT108 (06:30, 290, 4.9), FT101 (05:30, 250, 4.8), FT110 (10:00, 275, 4.6). In kết quả hai nút, rồi in lại thứ tự mở bán.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Giá thấp đến cao: FT101, FT103, FT110, FT108, FT105, FT102&#10;Đánh giá cao nhất: FT108, FT101, FT102, FT103, FT110, FT105&#10;Thứ tự mở bán: FT105, FT103, FT102, FT108, FT101, FT110&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Khách hàng và nhân viên quản trị phản ánh:</p>
+<ul>
+<li>Bấm "Giá thấp đến cao": hai chuyến 250 nghìn hiện 09:15 trước 05:30.</li>
+<li>Bấm "Đánh giá cao nhất": trong nhóm 4.6 điểm, chuyến 290 nghìn lại đứng trước chuyến 250 nghìn.</li>
+<li>Sau khi khách bấm "Giá thấp đến cao", màn hình quản trị không còn đúng thứ tự mở bán.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li><code>sorted(a)</code> tạo list mới; <code>a.sort()</code> xếp tại chỗ và trả <code>None</code>.</li>
+<li>Khóa tuple: phần đầu là tiêu chí chính, phần sau là tiêu chí phụ. Cột số cần giảm dần thì <strong>đổi dấu</strong>; <code>reverse=True</code> đảo chiều <strong>cả tuple</strong>.</li>
+<li><code>sorted</code> ổn định: khóa bằng nhau thì giữ thứ tự trong list vào; nhưng thứ tự vào ở đây là thứ tự mở bán, không phải thứ tự giờ.</li>
+<li>Khi kiểm tra kết quả xếp nhiều tiêu chí, luôn nhìn vào <strong>nhóm bằng nhau</strong> ở tiêu chí chính.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>sap_xep_chuyen.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def by_price(trips):&#10;    # List: giá tăng dần, cùng giá thì giờ khởi hành sớm trước.&#10;    trips.sort(key=lambda t: t[2])&#10;    return trips&#10;&#10;&#10;def by_rating(trips):&#10;    # List mới: điểm đánh giá giảm dần, cùng điểm thì giá thấp trước.&#10;    return sorted(trips, key=lambda t: (t[3], t[2]), reverse=True)&#10;&#10;&#10;def codes(trips):&#10;    &quot;&quot;&quot;Có sẵn. Dòng hiển thị: mã chuyến nối bằng dấu phẩy.&quot;&quot;&quot;&#10;    return &quot;, &quot;.join(t[0] for t in trips)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    # (mã chuyến, giờ khởi hành, giá nghìn đồng, điểm đánh giá), theo thứ tự mở bán&#10;    trips = [(&quot;FT105&quot;, &quot;13:00&quot;, 290, 4.6), (&quot;FT103&quot;, &quot;09:15&quot;, 250, 4.6), (&quot;FT102&quot;, &quot;07:00&quot;, 310, 4.8),&#10;             (&quot;FT108&quot;, &quot;06:30&quot;, 290, 4.9), (&quot;FT101&quot;, &quot;05:30&quot;, 250, 4.8), (&quot;FT110&quot;, &quot;10:00&quot;, 275, 4.6)]&#10;    print(&quot;Giá thấp đến cao:&quot;, codes(by_price(trips)))&#10;    print(&quot;Đánh giá cao nhất:&quot;, codes(by_rating(trips)))&#10;    print(&quot;Thứ tự mở bán:&quot;, codes(trips))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Giá thấp đến cao: FT103, FT101, FT110, FT105, FT108, FT102&#10;Đánh giá cao nhất: FT108, FT102, FT101, FT105, FT110, FT103&#10;Thứ tự mở bán: FT103, FT101, FT110, FT105, FT108, FT102&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: cả ba dòng đều sai. Nhóm 250 nghìn ở dòng đầu sai thứ tự giờ; nhóm 4.8 và 4.6 điểm ở dòng hai xếp giá giảm dần; dòng cuối cho thấy list gốc đã bị đổi.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Với <code>by_price</code> hiện tại, ghi khóa của từng chuyến và kết quả; vì sao FT103 đứng trước FT101? Tính ổn định giải thích điều này thế nào?</li>
+<li>Dòng nào làm thứ tự mở bán bị mất? Vì sao <code>by_price</code> vẫn "trả về list đã xếp" mà dòng in cuối lại sai?</li>
+<li>Nếu chỉ sửa thành <code>return trips.sort(key=...)</code> thì <code>by_price</code> trả về gì và dòng in đầu báo lỗi gì?</li>
+<li>Với <code>by_rating</code> hiện tại, ghi khóa <code>(điểm, giá)</code> của sáu chuyến và thứ tự sau khi đảo; chỉ ra nhóm bằng điểm bị sai.</li>
+<li>Viết khóa đúng cho hai hàm và giải thích vì sao khóa của <code>by_rating</code> không cần <code>reverse</code>.</li>
+<li>Có cách nào viết <code>by_rating</code> bằng hai lượt <code>sorted</code> (tiêu chí phụ trước, chính sau)? Viết ra và tự chạy để so với khóa tuple.</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>sorted</code> trên n chuyến (Lesson 03, 04).</li>
+<li>Ghi bốn bộ dữ liệu thử: list rỗng; một chuyến; ba chuyến cùng giá khác giờ; ba chuyến cùng điểm khác giá. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>by_price</code> và <code>by_rating</code> trong <code>sap_xep_chuyen.py</code> đúng đặc tả, dùng <code>sorted</code>. Không đổi tên hàm, tham số; không sửa <code>codes</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python sap_xep_chuyen.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 4 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex04</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-04</a> rồi chép các tệp vào kho: <code>sap_xep_chuyen.py</code>, <code>test_sap_xep_chuyen.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>sap_xep_chuyen.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,50 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Phòng vận hành cần bảng thi đua nhiều tiêu chí và danh bạ tên giảm dần; dữ liệu nhập tay có bản ghi lỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-10/minh_hoa.png" /></p>
+<p><em>Phòng vận hành cần bảng thi đua nhiều tiêu chí và danh bạ tên giảm dần; dữ liệu nhập tay có bản ghi lỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm nhân sự vận hành của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Cuối mỗi tháng, phòng vận hành công bố <strong>bảng thi đua tài xế</strong> để trao thưởng, và in <strong>danh bạ tài xế</strong> dán ở phòng điều độ. Mỗi tài xế là tuple <code>(mã, tên gọi, số chuyến trong tháng, điểm hài lòng của khách)</code>; tên trong bài là tên giả định. Dữ liệu được nhập tay từ các bến nên có bản ghi lỗi (điểm ngoài 0–5, số chuyến âm), phải loại ra và báo lại cho bến. Năm ngoái, bảng thi đua in nhầm thứ tự hai tài xế bằng điểm vì nhóm dùng <code>reverse=True</code> cho cả khóa, và một tài xế đã khiếu nại vì mất suất thưởng của tháng.</p>
+<p>Hai quy tắc xếp:</p>
+<ul>
+<li><strong><code>thi đua</code></strong>: điểm hài lòng <strong>giảm dần</strong>; cùng điểm thì số chuyến <strong>giảm dần</strong>; cùng nữa thì mã <strong>tăng dần</strong>.</li>
+<li><strong><code>danh bạ</code></strong>: tên gọi <strong>giảm dần</strong> (Z về A, theo thứ tự so sánh chuỗi của Python); cùng tên thì mã <strong>tăng dần</strong>.</li>
+</ul>
+<p>Nhóm dùng <code>sorted</code> của Python (Lesson 04) thay vì tự viết thuật toán, nhưng phải chọn khóa đúng: một quy tắc làm được bằng <strong>một lượt</strong> khóa tuple, quy tắc còn lại thì không đổi dấu được chuỗi, phải dựa vào <strong>tính ổn định</strong> và xếp <strong>hai lượt</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>valid_drivers(drivers)</code></strong>: trả <code>(list hợp lệ, list thông báo)</code>; kiểm tra điểm trước, số chuyến sau; giữ thứ tự ban đầu ở cả hai list:</p>
+<pre><code>Bỏ qua TX999: điểm 5.5&#10;Bỏ qua TX888: số chuyến -2&#10;</code></pre>
+<p><strong>2.2. <code>rank_drivers(drivers, rule)</code></strong>: quy tắc qua <code>normalize</code> (có sẵn); trả list mã theo quy tắc, hoặc <code>Quy tắc không hợp lệ: doanh thu</code>.</p>
+<p><strong>2.3. <code>board(drivers, rule, k)</code></strong>: bỏ bản ghi lỗi, xếp theo quy tắc, lấy k dòng đầu dạng <code>1. TX098 Hưng 4.9 điểm, 61 chuyến</code>, rồi nối các dòng <code>Bỏ qua ...</code>. Quy tắc sai trả list một dòng thông báo. <code>k &lt;= 0</code> thì không có dòng xếp hạng; k lớn hơn số tài xế thì lấy hết.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Ba tầng bằng nhau.</strong> TX098 và TX117 cùng 4.9 điểm, cùng 61 chuyến: mã nhỏ trước. TX150 và TX204 cùng 4.8 điểm, 52 chuyến: TX150 trước dù TX204 đứng trước trong dữ liệu.</p>
+<p><strong>Bẫy 2 — Chiều giảm của chuỗi.</strong> Danh bạ tên giảm dần nhưng mã <strong>tăng dần</strong> trong cùng tên: hai tài xế tên Minh phải là TX150 rồi TX204. Dùng <code>reverse=True</code> cho cả khóa <code>(tên, mã)</code> sẽ đảo luôn mã.</p>
+<p><strong>Bẫy 3 — Bản ghi lỗi.</strong> Điểm 5.5, số chuyến âm: không vào bảng, xuất hiện ở các dòng <code>Bỏ qua</code> cuối bảng, theo thứ tự ban đầu.</p>
+<p><strong>Bẫy 4 — Quy tắc và k ở biên.</strong> Quy tắc viết hoa, thừa khoảng trắng vẫn nhận; quy tắc sai trả thông báo; <code>k = 0</code> và k = 99 đúng như mục 2.3.</p>
+<p><strong>Bẫy 5 — Không sửa dữ liệu, chạy nhanh.</strong> List tài xế không đổi sau mọi lời gọi; 5.000 tài xế, <code>rank_drivers</code> theo danh bạ xong trong 1 giây.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python thi_dua_tai_xe.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>1. TX098 Hưng 4.9 điểm, 61 chuyến&#10;2. TX117 Khang 4.9 điểm, 61 chuyến&#10;3. TX150 Minh 4.8 điểm, 52 chuyến&#10;4. TX204 Minh 4.8 điểm, 52 chuyến&#10;Bỏ qua TX999: điểm 5.5&#10;Danh bạ: ['TX221', 'TX150', 'TX204', 'TX309', 'TX117', 'TX098']&#10;['Quy tắc không hợp lệ: doanh thu']&#10;1 7&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế khóa cho quy tắc <code>thi đua</code> (một lượt) và giải thích vì sao đổi dấu được ở đây.</li>
+<li>Thiết kế <code>danh bạ</code> bằng hai lượt: lượt nào trước, lượt nào sau, vì sao; chạy tay hai lượt trên sáu tài xế hợp lệ của kịch bản. Chỉ ra kết quả sai nếu dùng <code>reverse=True</code> với khóa <code>(tên, mã)</code>.</li>
+<li>Giải thuật <code>board</code> từng bước (B1, B2, …) và lưu đồ.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>rank_drivers</code> hai quy tắc và của <code>board</code> theo n tài xế.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>thi_dua_tai_xe.py</code>. Không đổi tên, tham số, thông báo; hàm ghi "Có sẵn" và <code>RULES</code> giữ nguyên.</li>
+<li>Dùng <code>sorted</code> với <code>key</code>, <code>reverse</code> và tính ổn định; không tự viết thuật toán sắp xếp; không dùng <code>list.sort()</code> trên list của người gọi.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python thi_dua_tai_xe.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích giải thích từng khóa.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex10</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-10</a> rồi chép các tệp vào kho: <code>thi_dua_tai_xe.py</code>, <code>test_thi_dua_tai_xe.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>thi_dua_tai_xe.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

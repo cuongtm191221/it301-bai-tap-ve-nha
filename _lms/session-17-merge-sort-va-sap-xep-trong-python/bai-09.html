@@ -1,0 +1,46 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách đổi tiêu chí sắp xếp liên tục; các chuyến bằng nhau phải giữ thứ tự mở bán, kể cả với hàng nghìn chuyến." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-09/minh_hoa.png" /></p>
+<p><em>Khách đổi tiêu chí sắp xếp liên tục; các chuyến bằng nhau phải giữ thứ tự mở bán, kể cả với hàng nghìn chuyến.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tìm chuyến của ứng dụng FUTA Bus Lines (xe Phương Trang).</p>
+<p>Màn hình kết quả tìm chuyến có ô <strong>"Sắp xếp theo"</strong> với ba lựa chọn: giá tăng, giờ sớm, đánh giá cao. Mỗi chuyến là tuple <code>(mã chuyến, giờ khởi hành, giá, điểm đánh giá)</code>; list chuyến đến từ máy chủ <strong>theo thứ tự mở bán</strong>. Tuyến đông như TP.HCM – Đà Lạt có hàng nghìn chuyến trong mùa cao điểm, và đội nền tảng muốn kiểm soát từng bước xếp (chạy cả trên thiết bị bán vé ở bến), nên nhóm <strong>tự viết Merge sort</strong>, không dùng <code>sort()</code>, <code>sorted()</code>.</p>
+<p>Quy định hiển thị: các chuyến <strong>bằng nhau theo tiêu chí</strong> đang chọn giữ <strong>thứ tự mở bán</strong> (khách quen đã thấy thứ tự này ở màn hình trước). Vì vậy cách xếp phải <strong>ổn định</strong> (Lesson 04).</p>
+<p>Trước đây nhóm dùng Insertion sort. Ở tuyến 300 chuyến, ứng dụng vẫn nhanh; nhưng tuần cao điểm Tết, tuyến TP.HCM – Đà Lạt có hơn 20.000 lượt chuyến (gồm cả chuyến tăng cường của mọi bến) và màn hình kết quả treo vài giây mỗi lần khách đổi tiêu chí. Lesson 03 đã cho thấy Merge sort chỉ cần cỡ n log n phép so sánh, nên nhóm chuyển sang Merge sort. Kèm theo, nhóm muốn sửa một lỗi cũ: khi khách chọn "đánh giá cao", bản cũ xếp tăng rồi đảo ngược list, làm các chuyến bằng điểm hiện theo thứ tự ngược với thứ tự mở bán.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>merge_sort_by(items, key)</code></strong>: Merge sort theo hàm <code>key</code> (Lesson 02), trả list mới xếp tăng theo <code>key(phần tử)</code>, ổn định, không sửa <code>items</code>.</p>
+<p><strong>2.2. <code>sort_trips(trips, criterion)</code></strong>: tiêu chí qua <code>normalize</code> (có sẵn) rồi tra trong <code>CRITERIA</code> (có sẵn, tên tiêu chí → vị trí cột trong tuple). <code>giá tăng</code> và <code>giờ sớm</code> xếp tăng theo cột; <code>đánh giá cao</code> xếp <strong>giảm</strong> theo điểm. Trả list mới, hoặc thông báo:</p>
+<pre><code>Tiêu chí không hợp lệ: mới nhất&#10;</code></pre>
+<p><strong>2.3. <code>summary(trips, criterion)</code></strong>: dòng hiển thị <code>&lt;tiêu chí đã chuẩn hóa&gt;: &lt;mã&gt;, &lt;mã&gt;, ...</code>; tiêu chí sai trả đúng thông báo của 2.2; list rỗng trả <code>Không có chuyến</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Tiêu chí viết khác kiểu.</strong> <code>"  Giờ Sớm "</code> và <code>"giờ sớm"</code> là một tiêu chí; dòng hiển thị in tên đã chuẩn hóa. Thông báo lỗi cũng in tên đã chuẩn hóa: <code>" Rẻ "</code> → <code>Tiêu chí không hợp lệ: rẻ</code>.</p>
+<p><strong>Bẫy 2 — Bằng nhau giữ thứ tự mở bán.</strong> FT105 và FT108 cùng 290 nghìn, FT105 mở bán trước nên đứng trước. Ba chuyến cùng 4.6 điểm giữ thứ tự FT105, FT103, FT110. Chiều <strong>giảm</strong> của <code>đánh giá cao</code> cũng không được đảo thứ tự các chuyến bằng điểm.</p>
+<p><strong>Bẫy 3 — Không sửa dữ liệu.</strong> Sau mọi lời gọi, list chuyến giữ nguyên thứ tự mở bán; kết quả là list mới.</p>
+<p><strong>Bẫy 4 — Rỗng và một chuyến.</strong> List rỗng in <code>Không có chuyến</code>; list một chuyến trả list mới chứa đúng chuyến đó.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 20.000 chuyến, <code>sort_trips(trips, "giá tăng")</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bo_sap_xep.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>giá tăng: FT101, FT103, FT110, FT105, FT108, FT102&#10;giờ sớm: FT101, FT108, FT102, FT103, FT110, FT105&#10;đánh giá cao: FT108, FT101, FT102, FT105, FT103, FT110&#10;Tiêu chí không hợp lệ: mới nhất&#10;Không có chuyến&#10;List gốc: FT105, FT101, FT108, FT103, FT102, FT110&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>merge_sort_by</code> từng bước (B1, B2, …) và lưu đồ; chỉ ra dòng nào bảo đảm tính ổn định.</li>
+<li>Thiết kế chiều giảm cho <code>đánh giá cao</code> mà vẫn ổn định: so sánh cách đổi dấu khóa với cách xếp tăng rồi đảo ngược list kết quả (chạy tay trên ba chuyến 4.6 điểm).</li>
+<li>Vẽ cây chia và các lần trộn khi xếp sáu chuyến của kịch bản theo <code>giá tăng</code>.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>sort_trips</code> theo n chuyến; ước lượng số phép so sánh với n = 20.000 và so với Insertion sort ở trường hợp xấu nhất.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bo_sap_xep.py</code>. Không đổi tên, tham số, thông báo; hàm ghi "Có sẵn" và <code>CRITERIA</code> giữ nguyên; được thêm hàm phụ.</li>
+<li>Không dùng <code>sort()</code>, <code>sorted()</code>, <code>reverse()</code> hay lát cắt <code>[::-1]</code>.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python bo_sap_xep.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ bảo đảm tính ổn định.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex09</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-09</a> rồi chép các tệp vào kho: <code>bo_sap_xep.py</code>, <code>test_bo_sap_xep.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bo_sap_xep.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

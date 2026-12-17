@@ -1,0 +1,51 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách chọn &quot;giá tăng&quot; rồi &quot;giờ muộn&quot;; kết quả phải đúng cả hai tiêu chí, kể cả khi tiêu chí giảm dần là chuỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-17/minh_hoa.png" /></p>
+<p><em>Khách chọn "giá tăng" rồi "giờ muộn"; kết quả phải đúng cả hai tiêu chí, kể cả khi tiêu chí giảm dần là chuỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tìm chuyến của ứng dụng FUTA Bus Lines (xe Phương Trang), phụ trách trọn tính năng <strong>"Sắp xếp theo" nhiều tiêu chí</strong>.</p>
+<p>Khách được chọn một list tiêu chí theo thứ tự ưu tiên, ví dụ <code>["giá tăng", "giờ muộn"]</code>: xếp theo giá tăng dần, cùng giá thì chuyến <strong>muộn hơn</strong> trước (khách muốn đi sát giờ tan làm). Mỗi chuyến là một dict <code>{"code", "time", "price", "rating", "seats"}</code>; giờ dạng <code>"HH:MM"</code>. Sáu tiêu chí có trong <code>CRITERIA</code> (có sẵn): giá tăng, giá giảm, giờ sớm, giờ muộn, đánh giá cao, nhiều ghế trống. Bằng nhau ở <strong>mọi</strong> tiêu chí đã chọn thì mã chuyến tăng dần; không chọn tiêu chí nào thì xếp theo mã.</p>
+<p>Điểm khó: <code>giờ muộn</code> là <strong>chuỗi giảm dần</strong>, không đổi dấu được để ghép vào một khóa tuple. Nhóm dùng <code>sorted</code> (Lesson 04) và <strong>tính ổn định</strong> để xếp nhiều lượt. Dữ liệu từ nhiều nhà xe liên kết có chuyến thiếu trường, phải bỏ ra và báo lại.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>check_criteria(criteria)</code></strong>: chuẩn hóa từng tiêu chí bằng <code>normalize</code> (có sẵn); tiêu chí lặp lại đúng tên thì bỏ, giữ lần đầu; trả list tên chuẩn hóa, hoặc thông báo lỗi <strong>đầu tiên</strong> gặp phải:</p>
+<pre><code>Tiêu chí không hợp lệ: mới nhất&#10;Tiêu chí mâu thuẫn: giờ muộn&#10;</code></pre>
+<p>Hai tiêu chí cùng trường nhưng ngược chiều (giờ sớm và giờ muộn) là mâu thuẫn.</p>
+<p><strong>2.2. <code>sort_trips(trips, criteria)</code></strong>: tiêu chí lỗi thì trả đúng thông báo của 2.1. Ngược lại trả tuple <code>(list mã chuyến đã xếp, list dòng bỏ qua)</code>; chuyến thiếu trường bị loại, dòng bỏ qua ghi trường thiếu <strong>đầu tiên</strong> theo thứ tự <code>code, time, price, rating, seats</code>, mã thiếu thì in <code>?</code>:</p>
+<pre><code>Bỏ qua FT112: thiếu trường rating&#10;Bỏ qua ?: thiếu trường code&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Chiều giảm của chuỗi.</strong> <code>["giá tăng", "giờ muộn"]</code>: ba chuyến 250 nghìn phải là FT110 (10:00), FT103 (09:15), FT101 (05:30).</p>
+<p><strong>Bẫy 2 — Tiêu chí lặp, sai, mâu thuẫn.</strong> <code>[" GIÁ TĂNG", "giá tăng", "giờ sớm"]</code> thành <code>["giá tăng", "giờ sớm"]</code>; tiêu chí sai hoặc mâu thuẫn trả thông báo, không xếp gì.</p>
+<p><strong>Bẫy 3 — Bằng nhau ở mọi tiêu chí.</strong> Chỉ chọn <code>nhiều ghế trống</code>: ba chuyến 12 ghế xếp theo mã FT101, FT108, FT110. List tiêu chí rỗng: xếp theo mã.</p>
+<p><strong>Bẫy 4 — Thiếu trường.</strong> Chuyến thiếu trường không có trong kết quả, có dòng bỏ qua theo thứ tự xuất hiện; list chuyến vào không bị sửa.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 20.000 chuyến, ba tiêu chí, xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bo_loc_chuyen.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>['giá tăng', 'giờ muộn'] -&gt; (['FT110', 'FT103', 'FT101', 'FT105', 'FT108', 'FT102'], ['Bỏ qua FT112: thiếu trường rating'])&#10;[' Đánh giá cao', 'giá tăng'] -&gt; (['FT108', 'FT101', 'FT110', 'FT102', 'FT103', 'FT105'], ['Bỏ qua FT112: thiếu trường rating'])&#10;['nhiều ghế trống'] -&gt; (['FT102', 'FT101', 'FT108', 'FT110', 'FT105', 'FT103'], ['Bỏ qua FT112: thiếu trường rating'])&#10;[] -&gt; (['FT101', 'FT102', 'FT103', 'FT105', 'FT108', 'FT110'], ['Bỏ qua FT112: thiếu trường rating'])&#10;Tiêu chí mâu thuẫn: giá giảm | Tiêu chí không hợp lệ: rẻ&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của hai hàm, trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế cách xếp theo một list tiêu chí bất kỳ: thứ tự các lượt, lượt cuối cùng là tiêu chí nào, vì sao tính ổn định bảo đảm kết quả đúng. Vẽ lưu đồ.</li>
+<li>Chạy tay <code>["giá tăng", "giờ muộn"]</code> trên sáu chuyến hợp lệ của kịch bản: ghi list sau mỗi lượt.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo n chuyến và c tiêu chí: Big-O thời gian và bộ nhớ phụ.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>bo_loc_chuyen.py</code>. Không đổi tên, tham số, thông báo; <code>CRITERIA</code>, <code>FIELDS</code>, <code>normalize</code> giữ nguyên; được thêm hàm phụ.</li>
+<li>Dùng <code>sorted</code> (được dùng <code>key</code>, <code>reverse</code>); không tự viết thuật toán sắp xếp; không sửa list chuyến vào.</li>
+<li>Xử lý đủ 5 bẫy; <code>python bo_loc_chuyen.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ quyết định thứ tự các lượt.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tìm hiểu <code>functools.cmp_to_key</code> và <code>operator.itemgetter</code> (thư viện chuẩn Python): làm sao một <strong>hàm so sánh hai chuyến</strong> thay được nhiều lượt <code>sorted</code>, và <code>itemgetter</code> giúp gì khi khóa là các trường của dict?</li>
+<li>Tạo <code>nghien_cuu.py</code>: viết lại bộ lọc cho tiêu chí <code>["đánh giá cao", "giờ muộn", "giá tăng"]</code> bằng <strong>một</strong> lượt <code>sorted(key=cmp_to_key(...))</code>; kiểm tra cùng kết quả với hàm của bạn trên 20.000 chuyến; đo hai cách bằng <code>timeit</code>.</li>
+<li>Kết luận gửi nhóm: khi nào dùng nhiều lượt, khi nào dùng hàm so sánh. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex17</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-17">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-17</a> rồi chép các tệp vào kho: <code>bo_loc_chuyen.py</code>, <code>test_bo_loc_chuyen.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bo_loc_chuyen.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,49 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Phòng định giá cần giá trung vị của vé bán qua ứng dụng và đại lý, tính lại hàng nghìn lần mỗi giờ." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-16/minh_hoa.png" /></p>
+<p><em>Phòng định giá cần giá trung vị của vé bán qua ứng dụng và đại lý, tính lại hàng nghìn lần mỗi giờ.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm định giá của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Vé của một tuyến được bán qua hai kênh: <strong>ứng dụng</strong> và <strong>đại lý</strong>. Mỗi kênh trả về list giá (nghìn đồng) của các vé đã bán trong ngày, <strong>đã xếp tăng dần</strong>. Phòng định giá cần <strong>giá trung vị</strong> của mọi vé hai kênh cộng lại: giá đứng giữa khi xếp tất cả các vé theo giá. Tổng số vé lẻ thì trung vị là giá ở giữa; tổng số vé chẵn thì trung vị là trung bình cộng của hai giá ở giữa. Trung vị được chọn thay cho trung bình vì không bị vài vé giá đặc biệt (vé Tết, vé khuyến mãi) kéo lệch.</p>
+<p>Ví dụ: ứng dụng bán 250, 260, 290, 310; đại lý bán 240, 275, 280. Xếp chung: 240, 250, 260, <strong>275</strong>, 280, 290, 310; trung vị là 275. Đại lý bán thêm vé 300 thì có 8 vé, hai giá giữa là 275 và 280, trung vị là 277.5.</p>
+<p>Bảng điều khiển của phòng định giá tính lại trung vị mỗi khi có vé mới, hàng nghìn lần mỗi giờ. Nhóm cần <strong>hai giải pháp khác nhau</strong>, đếm, đo, so sánh, rồi chọn một giải pháp. Không dùng <code>sort()</code>, <code>sorted()</code>, <code>min()</code>, <code>max()</code>, và không nối hai list rồi xếp lại.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>median_v1(a, b)</code> và <code>median_v2(a, b)</code></strong>: trả giá trung vị của mọi giá trong hai list đã xếp (tổng số giá ít nhất 1). Hai hàm cho <strong>cùng kết quả</strong> nhưng <strong>khác nhau về cách làm</strong>; cả hai <strong>không sửa</strong> <code>a</code>, <code>b</code>.</p>
+<p><strong>2.2. <code>median_line(a, b)</code></strong>: dòng hiển thị, dùng giải pháp bạn chọn. Giá nguyên in không có phần thập phân, giá lẻ in một chữ số thập phân:</p>
+<pre><code>Không có dữ liệu giá&#10;Giá trung vị: 275 nghìn&#10;Giá trung vị: 277.5 nghìn&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Tổng số vé chẵn.</strong> Lấy trung bình hai giá giữa; hai giá giữa có thể nằm ở hai kênh khác nhau.</p>
+<p><strong>Bẫy 2 — Một kênh rỗng, một kênh hết sớm.</strong> <code>([], [270])</code> cho 270; <code>([1, 2, 3], [100, 200, 300, 400])</code>: kênh đầu hết trước khi tới giữa, trung vị là 100.</p>
+<p><strong>Bẫy 3 — Không có vé.</strong> Hai kênh đều rỗng: <code>Không có dữ liệu giá</code>, không báo lỗi Python.</p>
+<p><strong>Bẫy 4 — Không sửa dữ liệu.</strong> Hai list giá giữ nguyên sau mọi lời gọi.</p>
+<p><strong>Bẫy 5 — Gọi liên tục.</strong> Hai kênh mỗi kênh 3.000 vé, <code>median_line</code> gọi 1.000 lần liên tiếp phải xong trong <strong>3 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python gia_trung_vi.py</code> phải in ra đúng (dòng đầu in thêm kết quả của hai giải pháp để đối chiếu):</p>
+<pre><code>275 275 | Giá trung vị: 275 nghìn&#10;Giá trung vị: 277.5 nghìn&#10;Giá trung vị: 270 nghìn | Không có dữ liệu giá&#10;Dữ liệu gốc: [250, 260, 290, 310] [240, 275, 280]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Đề xuất và phân tích nhiều giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba hàm: kiểu dữ liệu đầu vào, giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất <strong>ít nhất hai giải pháp</strong> khác nhau, chỉ dùng kiến thức đã học. Với mỗi giải pháp: mô tả ý tưởng trong 2–3 câu, minh họa trên ví dụ ở mục 1, viết giải thuật từng bước (B1, B2, …). Gợi ý: có cần biết vị trí của mọi vé, hay chỉ cần đi tới giữa?</li>
+<li>Đếm số phép so sánh và số ô nhớ phụ của hai giải pháp bằng công thức theo n, m, rồi kiểm chứng bằng biến đếm với n = m = 1.000, 2.000, 4.000. Đo thêm thời gian bằng <code>timeit</code>; ghi phiên bản Python và máy đo.</li>
+<li>So sánh các giải pháp theo bảng 5 tiêu chí: thời gian (Big-O và hằng số), bộ nhớ phụ (Big-O), kết quả đo, độ dễ đọc và dễ bảo trì, mức phù hợp với bối cảnh (gọi hàng nghìn lần mỗi giờ).</li>
+<li>Chọn giải pháp cho <code>median_line</code> và nêu lý do. Khi nào giải pháp còn lại hợp hơn (gợi ý: khi cần cả list đã gộp cho báo cáo khác)?</li>
+</ul>
+<p><strong>(2) Chạy tay</strong></p>
+<ul>
+<li>Với mỗi giải pháp, chạy tay ví dụ 4 + 4 vé ở mục 1: ghi <code>i</code>, <code>j</code>, giá được lấy ở từng bước, tới khi có kết quả.</li>
+</ul>
+<p><strong>(3) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>gia_trung_vi.py</code>. Không đổi tên hàm, tham số, thông báo; được thêm hàm phụ.</li>
+<li>Hai hàm <code>_v1</code>, <code>_v2</code> cho cùng kết quả nhưng khác nhau về cách làm; <code>median_line</code> dùng giải pháp đã chọn.</li>
+<li>Không dùng <code>sort()</code>, <code>sorted()</code>, <code>min()</code>, <code>max()</code>; không nối hai list rồi xếp lại.</li>
+<li>Xử lý đủ 5 bẫy; <code>python gia_trung_vi.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 8 test có sẵn (các test về giải pháp chạy trên cả hai hàm <code>_v1</code>, <code>_v2</code>).</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích nêu ý tưởng và độ phức tạp ở đầu mỗi hàm.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex16</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-16">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-16</a> rồi chép các tệp vào kho: <code>gia_trung_vi.py</code>, <code>test_gia_trung_vi.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>gia_trung_vi.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

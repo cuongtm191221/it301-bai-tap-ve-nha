@@ -1,0 +1,49 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Trung tâm điều hành cần một bảng giờ chung cho khoảng 250 bến, mỗi bến đã có lịch xếp sẵn." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-14/minh_hoa.png" /></p>
+<p><em>Trung tâm điều hành cần một bảng giờ chung cho khoảng 250 bến, mỗi bến đã có lịch xếp sẵn.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm điều độ của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Trung tâm điều hành cần một <strong>bảng giờ khởi hành toàn mạng</strong>: mọi chuyến của mọi bến trong ngày, xếp theo giờ. Mỗi bến gửi lịch của mình là list tuple <code>(giờ "HH:MM", mã bến)</code>, <strong>đã xếp theo giờ</strong>. Danh sách các bến <code>schedules</code> có thứ tự cố định theo mã vùng; quy định: <strong>cùng giờ thì chuyến của bến đứng trước trong <code>schedules</code> đứng trước</strong>. Ví dụ ngày thường ở TP.HCM có ba bến Miền Đông (MĐ), Miền Tây (MT), An Sương (AS); toàn mạng có khoảng <strong>250 bến</strong>, mỗi bến khoảng 200 chuyến một ngày, và kế hoạch năm sau mở rộng lên khoảng 500 bến. Bảng được tính lại mỗi khi một bến đổi lịch, nhiều lần trong giờ cao điểm, nên phải chạy nhanh ngay cả với quy mô sau mở rộng.</p>
+<p>Hàm <code>merge</code> (có sẵn, Lesson 01) trộn hai lịch. Nhóm cần <strong>hai giải pháp khác nhau</strong> để gộp k lịch, đo, so sánh, rồi chọn một cho bảng toàn mạng. Không dùng <code>sort()</code>, <code>sorted()</code>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>merge_schedules_v1(schedules)</code> và <code>merge_schedules_v2(schedules)</code></strong>: trả <strong>list mới</strong> gồm mọi chuyến, xếp theo giờ, đúng quy định cùng giờ. Hai hàm cho <strong>cùng kết quả</strong> nhưng <strong>khác nhau về cách làm</strong>, cả hai dựa trên <code>merge</code>; không sửa <code>schedules</code>.</p>
+<p><strong>2.2. <code>network_board(schedules)</code></strong>: dòng tóm tắt, dùng giải pháp bạn chọn. Kiểm tra theo thứ tự:</p>
+<pre><code>Không có bến&#10;Không có chuyến&#10;Bảng toàn mạng: 8 chuyến, sớm nhất 05:30 (MĐ), muộn nhất 23:30 (AS)&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cùng giờ ở nhiều bến.</strong> 05:30 có ở MĐ và MT: MĐ trước. 22:00 có ở MĐ và AS: MĐ trước. Muộn nhất là chuyến đứng cuối bảng.</p>
+<p><strong>Bẫy 2 — Không bến, bến rỗng.</strong> <code>[]</code> in <code>Không có bến</code>; mọi bến đều rỗng in <code>Không có chuyến</code>.</p>
+<p><strong>Bẫy 3 — Một bến.</strong> Kết quả bằng lịch của bến đó nhưng là <strong>list mới</strong>: trung tâm thêm chuyến tăng cường vào bảng không được làm đổi lịch của bến.</p>
+<p><strong>Bẫy 4 — Số bến lẻ.</strong> 3, 5, 7 bến: không bỏ sót bến nào, không đổi quy định cùng giờ.</p>
+<p><strong>Bẫy 5 — Toàn mạng.</strong> 512 bến × 200 chuyến (dự kiến mở rộng mạng), <code>network_board</code> xong trong <strong>2 giây</strong>. Một trong hai giải pháp tự nhiên sẽ không đạt; đo để biết là giải pháp nào.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_toan_mang.py</code> phải in ra đúng (dòng đầu so kết quả hai giải pháp, rồi in bảng):</p>
+<pre><code>True | 05:30 MĐ, 05:30 MT, 07:00 AS, 09:15 MĐ, 13:00 MT, 22:00 MĐ, 22:00 AS, 23:30 AS&#10;Bảng toàn mạng: 8 chuyến, sớm nhất 05:30 (MĐ), muộn nhất 23:30 (AS)&#10;Không có bến | Không có chuyến&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Đề xuất và phân tích nhiều giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba hàm: kiểu dữ liệu đầu vào, giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất <strong>ít nhất hai giải pháp</strong> khác nhau, chỉ dùng kiến thức đã học. Với mỗi giải pháp: mô tả ý tưởng trong 2–3 câu, minh họa trên ba bến của kịch bản, viết giải thuật từng bước (B1, B2, …).</li>
+<li>Tính số phần tử được chép qua các lần <code>merge</code> của mỗi giải pháp với k bến, mỗi bến m chuyến (công thức theo k và m), rồi kiểm chứng bằng một biến đếm với k = 16, 64, 256, 512 và m = 200. Đo thêm thời gian bằng <code>timeit</code>; ghi phiên bản Python và máy đo.</li>
+<li>Chứng minh (bằng lời, trên ví dụ) rằng mỗi giải pháp giữ đúng quy định cùng giờ. Nếu trộn các cặp không kề nhau (bến 1 với bến 3) thì quy định còn đúng không?</li>
+<li>So sánh các giải pháp theo bảng 5 tiêu chí: thời gian (Big-O), bộ nhớ phụ (Big-O), kết quả đo, độ dễ đọc và dễ bảo trì, mức phù hợp với bối cảnh (ba bến của một thành phố, 512 bến khi mở rộng mạng).</li>
+<li>Chọn giải pháp cho <code>network_board</code> và nêu lý do. So thêm với cách nối mọi lịch rồi chạy Merge sort.</li>
+</ul>
+<p><strong>(2) Chạy tay</strong></p>
+<ul>
+<li>Với mỗi giải pháp, chạy tay ba bến của kịch bản: ghi các lần gọi <code>merge</code>, hai list đem trộn và kết quả.</li>
+</ul>
+<p><strong>(3) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>bang_toan_mang.py</code>. Không đổi tên hàm, tham số, thông báo; giữ nguyên <code>merge</code>; được thêm hàm phụ.</li>
+<li>Hai hàm <code>_v1</code>, <code>_v2</code> cho cùng kết quả nhưng khác nhau về cách làm; <code>network_board</code> dùng giải pháp đã chọn.</li>
+<li>Không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python bang_toan_mang.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 8 test có sẵn (các test về giải pháp chạy trên cả hai hàm <code>_v1</code>, <code>_v2</code>).</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích nêu ý tưởng và độ phức tạp ở đầu mỗi hàm.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex14</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-14">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-14</a> rồi chép các tệp vào kho: <code>bang_toan_mang.py</code>, <code>test_bang_toan_mang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_toan_mang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

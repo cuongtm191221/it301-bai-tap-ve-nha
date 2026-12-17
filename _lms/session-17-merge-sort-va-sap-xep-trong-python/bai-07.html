@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Hai chuyến cùng giá 250 nghìn hiện chuyến 09:15 trước chuyến 05:30, còn nhập -1 thì vẫn ra năm chuyến." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-07/minh_hoa.png" /></p>
+<p><em>Hai chuyến cùng giá 250 nghìn hiện chuyến 09:15 trước chuyến 05:30, còn nhập -1 thì vẫn ra năm chuyến.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng đặt vé của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Ô <strong>"Chuyến rẻ nhất"</strong> trên màn hình tìm vé hiện mã của k chuyến giá thấp nhất; khách tự chọn k. Mỗi chuyến là tuple <code>(giờ khởi hành, giá, mã chuyến)</code>, list chuyến <strong>luôn theo thứ tự giờ trong ngày</strong>. Quy định hiển thị: <strong>cùng giá thì chuyến sớm hơn đứng trước</strong>.</p>
+<p>Vì list đã theo thứ tự giờ, nhóm chỉ cần xếp theo giá bằng một cách xếp <strong>ổn định</strong>: các chuyến cùng giá giữ nguyên thứ tự giờ (Lesson 04). Nhóm tự viết <code>merge_sort_by(a, key)</code>: Merge sort theo hàm <code>key</code> (Lesson 02), dùng lại vòng trộn của Lesson 01, rồi <code>cheapest(trips, k)</code> lấy k chuyến đầu.</p>
+<p>Đặc tả <code>cheapest(trips, k)</code>:</p>
+<ul>
+<li>Trả list mã k chuyến rẻ nhất, cùng giá thì chuyến sớm trước.</li>
+<li>k lớn hơn số chuyến thì trả mọi chuyến; <strong>k &lt;= 0 trả về <code>[]</code></strong> (khách xóa ô nhập hoặc nhập số âm).</li>
+<li>Không sửa <code>trips</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): sáu chuyến FT101 (05:30, 250), FT108 (06:30, 290), FT102 (07:00, 310), FT103 (09:15, 250), FT110 (10:00, 275), FT105 (13:00, 290); khách chọn k = 3, k = 2, nhập -1 và nhập 10.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Ba chuyến rẻ nhất: ['FT101', 'FT103', 'FT110']&#10;Hai chuyến rẻ nhất: ['FT101', 'FT103']&#10;Khách nhập -1: []&#10;Khách nhập 10: 6 chuyến&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Khách hàng phản ánh:</p>
+<ul>
+<li>Chọn "2 chuyến rẻ nhất" thì thấy chuyến 09:15 trước chuyến 05:30, dù cùng giá 250 nghìn.</li>
+<li>Nhập -1 vào ô số chuyến, màn hình vẫn hiện năm chuyến thay vì báo trống.</li>
+<li>Với các tuyến mà mọi chuyến khác giá nhau, ô này luôn đúng.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01, 02, 04):</p>
+<ul>
+<li>Vòng trộn lấy bên trái khi <strong>bằng nhau</strong> (<code>&lt;=</code>); đó là điều làm Merge sort <strong>ổn định</strong>.</li>
+<li>Phép xếp ổn định giữ thứ tự ban đầu của các phần tử có khóa bằng nhau.</li>
+<li>Lát cắt <code>a[:k]</code> với k âm <strong>không</strong> cho list rỗng: <code>a[:-1]</code> là mọi phần tử trừ phần tử cuối.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>chuyen_re_nhat.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def merge_sort_by(a, key):&#10;    # Merge sort ổn định theo hàm key; trả list mới, không sửa a.&#10;    if len(a) &lt;= 1:&#10;        return a[:]&#10;    mid = len(a) // 2&#10;    left = merge_sort_by(a[:mid], key)&#10;    right = merge_sort_by(a[mid:], key)&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if key(left[i]) &lt; key(right[j]):&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            j += 1&#10;    result.extend(left[i:])&#10;    result.extend(right[j:])&#10;    return result&#10;&#10;&#10;def cheapest(trips, k):&#10;    # Mã của k chuyến rẻ nhất; cùng giá thì chuyến sớm trước; k &lt;= 0 trả về [].&#10;    ranked = merge_sort_by(trips, lambda t: t[1])&#10;    return [t[2] for t in ranked[:k]]&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    # (giờ khởi hành, giá nghìn đồng, mã chuyến), theo thứ tự giờ trong ngày&#10;    trips = [(&quot;05:30&quot;, 250, &quot;FT101&quot;), (&quot;06:30&quot;, 290, &quot;FT108&quot;), (&quot;07:00&quot;, 310, &quot;FT102&quot;),&#10;             (&quot;09:15&quot;, 250, &quot;FT103&quot;), (&quot;10:00&quot;, 275, &quot;FT110&quot;), (&quot;13:00&quot;, 290, &quot;FT105&quot;)]&#10;    print(&quot;Ba chuyến rẻ nhất:&quot;, cheapest(trips, 3))&#10;    print(&quot;Hai chuyến rẻ nhất:&quot;, cheapest(trips, 2))&#10;    print(&quot;Khách nhập -1:&quot;, cheapest(trips, -1))&#10;    print(&quot;Khách nhập 10:&quot;, len(cheapest(trips, 10)), &quot;chuyến&quot;)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Ba chuyến rẻ nhất: ['FT103', 'FT101', 'FT110']&#10;Hai chuyến rẻ nhất: ['FT103', 'FT101']&#10;Khách nhập -1: ['FT103', 'FT101', 'FT110', 'FT105', 'FT108']&#10;Khách nhập 10: 6 chuyến&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: FT103 (09:15) đứng trước FT101 (05:30) ở hai dòng đầu, và dòng thứ ba hiện năm mã thay vì <code>[]</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Vẽ cây chia của <code>merge_sort_by</code> trên sáu chuyến (theo giá), ghi từng lần trộn và kết quả của mã hiện tại.</li>
+<li>Ở lần trộn nào FT103 bị đưa lên trước FT101? Phép so sánh nào quyết định điều đó?</li>
+<li>Vì sao dấu <code>&lt;</code> làm mất tính ổn định? Phát biểu tính ổn định và chỉ ra nó cần ở bước nào của vòng trộn.</li>
+<li>Vì sao lỗi không lộ ra khi mọi chuyến khác giá nhau?</li>
+<li>Với <code>k = -1</code>, <code>ranked[:k]</code> cho list nào? Với <code>k = 0</code> thì sao? Sửa ở đâu để mọi k &lt;= 0 trả về <code>[]</code>?</li>
+<li>Nếu dùng <code>sorted(trips, key=lambda t: t[1])</code> thay cho <code>merge_sort_by</code>, kết quả có giữ quy định cùng giá thì chuyến sớm trước không? Vì sao?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>cheapest</code> theo n chuyến. Khi k rất nhỏ (k = 3) và n lớn, có cách nào ít việc hơn không (chỉ nêu ý tưởng)?</li>
+<li>Ghi bốn bộ dữ liệu thử: k = 0; k lớn hơn số chuyến; list rỗng; ba chuyến cùng giá. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>merge_sort_by</code> và <code>cheapest</code> trong <code>chuyen_re_nhat.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python chuyen_re_nhat.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex07</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-07</a> rồi chép các tệp vào kho: <code>chuyen_re_nhat.py</code>, <code>test_chuyen_re_nhat.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>chuyen_re_nhat.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Khách mở &quot;Tất cả chuyến&quot; thì thấy 06:00 lặp ba lần và mất chuyến đêm 22:00; kỹ sư phải xem hàm trộn hai lịch." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-01/minh_hoa.png" /></p>
+<p><em>Khách mở "Tất cả chuyến" thì thấy 06:00 lặp ba lần và mất chuyến đêm 22:00; kỹ sư phải xem hàm trộn hai lịch.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng đặt vé của FUTA Bus Lines (xe Phương Trang), hãng xe khách liên tỉnh.</p>
+<p>Tuyến TP.HCM – Đà Lạt có chuyến xuất phát từ hai nơi: <strong>Bến xe Miền Đông</strong> và <strong>văn phòng Quận 1</strong>. Hệ thống điều độ của mỗi nơi trả về list giờ khởi hành trong ngày, <strong>đã xếp tăng dần</strong>, dạng chuỗi <code>"HH:MM"</code> (hai chữ số giờ, hai chữ số phút, nên so sánh chuỗi cho đúng thứ tự thời gian). Màn hình <strong>"Tất cả chuyến"</strong> của ứng dụng phải gộp hai list thành một list tăng dần để khách chọn giờ đi.</p>
+<p>Hai list đã xếp sẵn nên nhóm không xếp lại từ đầu mà dùng hàm <code>merge(left, right)</code> (Lesson 01), theo đặc tả:</p>
+<ul>
+<li>Đầu vào: hai list giờ đã xếp tăng dần, có thể rỗng, có thể có giờ trùng nhau.</li>
+<li>Đầu ra: <strong>list mới</strong> chứa mọi chuyến của cả hai list, tăng dần; không sửa hai list vào. Cùng giờ thì chuyến của <code>left</code> (Bến xe Miền Đông) đứng trước.</li>
+<li>Giải thuật: B1 tạo kết quả rỗng, đánh dấu đầu hai list; B2 một list đã lấy hết thì sang B5; B3 so hai phần tử đầu phần chưa lấy, đưa phần tử nhỏ hơn vào cuối kết quả, bằng nhau lấy bên trái; B4 dời dấu của list vừa lấy sang phải một vị trí, quay lại B2; B5 nối phần chưa lấy của <strong>cả hai</strong> list vào cuối kết quả.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): Bến xe Miền Đông có chuyến 05:30, 07:00, 09:15, 13:00; văn phòng Quận 1 có 06:00, 07:00, 10:30, 22:00. In hai list gốc, list gộp và số chuyến.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Bến xe Miền Đông: ['05:30', '07:00', '09:15', '13:00']&#10;Văn phòng Quận 1: ['06:00', '07:00', '10:30', '22:00']&#10;Tất cả chuyến: ['05:30', '06:00', '07:00', '07:00', '09:15', '10:30', '13:00', '22:00']&#10;Số chuyến: 8&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Khách hàng và nhân viên bến xe phản ánh:</p>
+<ul>
+<li>Màn hình "Tất cả chuyến" mất chuyến 22:00, chuyến đêm đông khách nhất.</li>
+<li>Chuyến 06:00 của Quận 1 hiện liền ba lần, trong khi chuyến 07:00 và 09:15 của Miền Đông biến mất.</li>
+<li>Đợt kiểm thử trước chạy vào ngày văn phòng Quận 1 tạm nghỉ (list của Quận 1 rỗng) và màn hình hiện đúng, nên lỗi lọt ra bản phát hành.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Lấy phần tử bên nào thì <strong>chỉ dời chỉ số bên đó</strong>.</li>
+<li>Khi một bên hết, phần còn lại của bên kia vẫn tăng dần và không nhỏ hơn số đã lấy, nên được <strong>nối thẳng</strong> vào cuối; không biết trước bên nào hết trước.</li>
+<li>Thử hàm trộn với dữ liệu để <strong>cả hai nhánh</strong> <code>if</code>, <code>else</code> đều chạy, và đếm đủ số phần tử của kết quả.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>gop_lich.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def merge(left, right):&#10;    # Trộn hai list giờ khởi hành đã xếp tăng dần thành list mới đã xếp.&#10;    # Cùng giờ thì chuyến của left (Bến xe Miền Đông) đứng trước.&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if left[i] &lt;= right[j]:&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            i += 1&#10;    result.extend(left[i:])&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    mien_dong = [&quot;05:30&quot;, &quot;07:00&quot;, &quot;09:15&quot;, &quot;13:00&quot;]&#10;    quan_1 = [&quot;06:00&quot;, &quot;07:00&quot;, &quot;10:30&quot;, &quot;22:00&quot;]&#10;    all_trips = merge(mien_dong, quan_1)&#10;    print(&quot;Bến xe Miền Đông:&quot;, mien_dong)&#10;    print(&quot;Văn phòng Quận 1:&quot;, quan_1)&#10;    print(&quot;Tất cả chuyến:&quot;, all_trips)&#10;    print(&quot;Số chuyến:&quot;, len(all_trips))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Bến xe Miền Đông: ['05:30', '07:00', '09:15', '13:00']&#10;Văn phòng Quận 1: ['06:00', '07:00', '10:30', '22:00']&#10;Tất cả chuyến: ['05:30', '06:00', '06:00', '06:00']&#10;Số chuyến: 4&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: list gộp chỉ có 4 chuyến thay vì 8, giờ 06:00 lặp ba lần, mất mọi chuyến từ 07:00 trở đi của cả hai nơi, kể cả chuyến 22:00. Hai list gốc không đổi, nên lỗi nằm trong vòng lặp và phần nối đuôi của <code>merge</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại trên kịch bản: ghi từng vòng <code>while</code> gồm <code>i</code>, <code>j</code>, cặp được so sánh, nhánh chạy (<code>if</code> hay <code>else</code>) và <code>result</code> sau vòng; ghi phần nối đuôi.</li>
+<li>Dòng nào làm 06:00 bị lấy ba lần và 07:00, 09:15 của Miền Đông bị bỏ qua? Lỗi này trái với bước nào của giải thuật?</li>
+<li>Dòng nào làm mất chuyến 22:00? Vì sao chỉ một lệnh <code>extend</code> là không đủ dù "thường thì" Miền Đông hết trước?</li>
+<li>Vì sao mã hiện tại cho kết quả đúng khi list của Quận 1 rỗng? Thử thêm trường hợp mọi chuyến của Quận 1 muộn hơn mọi chuyến của Miền Đông: kết quả của mã hiện tại là gì, và lỗi nào lộ ra?</li>
+<li>Sau khi sửa, hàm thực hiện bao nhiêu phép so sánh trên kịch bản? Công thức số phép so sánh nhiều nhất với hai list dài n và m là gì?</li>
+<li>Hai chuyến 07:00: chuyến nào đứng trước trong kết quả và nhờ dấu nào trong điều kiện <code>if</code>? Nếu đổi thành <code>&lt;</code> thì sao?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>merge</code> theo n và m.</li>
+<li>Ghi bốn bộ dữ liệu thử: một list rỗng; cả hai rỗng; bên phải còn nhiều phần tử khi bên trái hết; có giờ trùng. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>merge</code> trong <code>gop_lich.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python gop_lich.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex01</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-01">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-01</a> rồi chép các tệp vào kho: <code>gop_lich.py</code>, <code>test_gop_lich.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>gop_lich.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

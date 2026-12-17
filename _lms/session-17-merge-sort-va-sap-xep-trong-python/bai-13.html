@@ -1,0 +1,50 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Chuyến xuất bến trước lại đến nơi sau; nhóm chất lượng cần đếm số cặp chuyến vượt nhau cho hàng chục nghìn chuyến mỗi tháng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-13/minh_hoa.png" /></p>
+<p><em>Chuyến xuất bến trước lại đến nơi sau; nhóm chất lượng cần đếm số cặp chuyến vượt nhau cho hàng chục nghìn chuyến mỗi tháng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm chất lượng dịch vụ của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Trên tuyến TP.HCM – Đà Lạt, các chuyến xuất bến <strong>theo thứ tự lịch</strong>. Khách đặt chuyến sớm kỳ vọng đến nơi sớm hơn khách đi chuyến sau. Khi tắc đường hoặc dừng nghỉ quá lâu, một chuyến xuất bến trước lại <strong>đến nơi muộn hơn</strong> một chuyến xuất bến sau: hai chuyến <strong>vượt nhau</strong>, và khách của chuyến trước thường gọi tổng đài phàn nàn. Nhóm cần một chỉ số <strong>"số cặp chuyến vượt nhau"</strong> trong ngày để so giữa các tuyến và các tháng.</p>
+<p>Đầu vào là list giờ đến nơi <code>"HH:MM"</code>, xếp <strong>theo thứ tự xuất bến</strong>. Một cặp chuyến (i, j) với i xuất bến trước j là <strong>vượt nhau</strong> khi giờ đến của i <strong>muộn hơn hẳn</strong> giờ đến của j; đến cùng giờ không tính. Ví dụ với sáu chuyến đến lúc 11:40, 12:05, 11:55, 12:30, 12:05, 11:50: chuyến thứ hai (12:05) vượt nhau với chuyến 11:55 và chuyến 11:50, tổng cả ngày là 6 cặp trên 15 cặp.</p>
+<p>Báo cáo tháng gộp mọi tuyến, tới <strong>20.000 chuyến</strong>, và phải chạy xong trong vài giây. Nhóm cần <strong>hai giải pháp khác nhau</strong>, đo, so sánh, rồi chọn một giải pháp cho báo cáo. Không dùng <code>sort()</code>, <code>sorted()</code>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>count_overtakes_v1(arrivals)</code> và <code>count_overtakes_v2(arrivals)</code></strong>: trả số cặp chuyến vượt nhau. Hai hàm cho <strong>cùng kết quả</strong> trên mọi đầu vào nhưng <strong>khác nhau về cách làm</strong>; cả hai <strong>không sửa</strong> <code>arrivals</code>.</p>
+<p><strong>2.2. <code>overtake_report(arrivals)</code></strong>: dòng báo cáo, dùng giải pháp bạn chọn. Kiểm tra theo thứ tự:</p>
+<pre><code>Không có chuyến&#10;Không có cặp chuyến nào vượt nhau&#10;Số cặp chuyến vượt nhau: 6 trên 15 cặp&#10;</code></pre>
+<p>Số cặp trong dòng cuối là n(n − 1)/2 với n chuyến.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đến cùng giờ.</strong> Hai chuyến cùng đến 12:05 không vượt nhau: <code>["11:40", "12:05", "12:05", "13:00"]</code> cho 0.</p>
+<p><strong>Bẫy 2 — Đảo ngược hoàn toàn.</strong> Bốn chuyến đến 13:00, 12:00, 11:00, 10:00: mọi cặp đều vượt nhau, kết quả là 6.</p>
+<p><strong>Bẫy 3 — Ít chuyến.</strong> List rỗng in <code>Không có chuyến</code>; một chuyến in <code>Không có cặp chuyến nào vượt nhau</code>.</p>
+<p><strong>Bẫy 4 — Không sửa dữ liệu.</strong> Sau khi gọi bất kỳ hàm nào, list giờ đến giữ nguyên thứ tự xuất bến.</p>
+<p><strong>Bẫy 5 — Báo cáo tháng.</strong> 20.000 chuyến, <code>overtake_report</code> xong trong <strong>2 giây</strong>. Một trong hai giải pháp tự nhiên sẽ không đạt; đo để biết là giải pháp nào.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python chuyen_vuot_nhau.py</code> phải in ra đúng (dòng đầu in thêm kết quả của hai giải pháp để đối chiếu):</p>
+<pre><code>6 6 | Số cặp chuyến vượt nhau: 6 trên 15 cặp&#10;Không có cặp chuyến nào vượt nhau&#10;Số cặp chuyến vượt nhau: 3 trên 3 cặp&#10;Không có chuyến | Không có cặp chuyến nào vượt nhau&#10;Dữ liệu gốc: ['11:40', '12:05', '11:55', '12:30', '12:05', '11:50']&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Đề xuất và phân tích nhiều giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba hàm: kiểu dữ liệu đầu vào, giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất <strong>ít nhất hai giải pháp</strong> khác nhau, chỉ dùng kiến thức đã học. Với mỗi giải pháp: mô tả ý tưởng trong 2–3 câu, minh họa trên ví dụ ở mục 1, viết giải thuật từng bước (B1, B2, …). Gợi ý cho giải pháp thứ hai: khi trộn hai nửa đã xếp, mỗi lần lấy một phần tử bên phải, có bao nhiêu phần tử bên trái lớn hơn nó?</li>
+<li>Đếm số phép so sánh của hai giải pháp bằng công thức theo n, rồi kiểm chứng bằng một biến đếm với n = 1.000, 2.000, 4.000 (dữ liệu ngẫu nhiên, hạt giống cố định). Đo thêm thời gian bằng <code>timeit</code>; ghi phiên bản Python và máy đo.</li>
+<li>So sánh các giải pháp theo bảng 5 tiêu chí: thời gian (Big-O), bộ nhớ phụ (Big-O), kết quả đo, độ dễ đọc và dễ bảo trì, mức phù hợp với bối cảnh (báo cáo tháng 20.000 chuyến, kiểm tra nhanh một tuyến vài chục chuyến).</li>
+<li>Chọn giải pháp cho <code>overtake_report</code> và nêu lý do dựa trên bảng so sánh.</li>
+</ul>
+<p><strong>(2) Chạy tay</strong></p>
+<ul>
+<li>Với mỗi giải pháp, chạy tay ví dụ sáu chuyến ở mục 1: giải pháp 1 ghi các cặp được đếm; giải pháp 2 ghi cây chia và số cặp đếm được ở mỗi lần trộn.</li>
+</ul>
+<p><strong>(3) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>chuyen_vuot_nhau.py</code>. Không đổi tên hàm, tham số, thông báo; được thêm hàm phụ.</li>
+<li>Hai hàm <code>_v1</code>, <code>_v2</code> cho cùng kết quả nhưng khác nhau về cách làm; <code>overtake_report</code> dùng giải pháp đã chọn.</li>
+<li>Không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python chuyen_vuot_nhau.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 8 test có sẵn (các test về giải pháp chạy trên cả hai hàm <code>_v1</code>, <code>_v2</code>).</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích nêu ý tưởng và độ phức tạp ở đầu mỗi hàm.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex13</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-13">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-13</a> rồi chép các tệp vào kho: <code>chuyen_vuot_nhau.py</code>, <code>test_chuyen_vuot_nhau.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>chuyen_vuot_nhau.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

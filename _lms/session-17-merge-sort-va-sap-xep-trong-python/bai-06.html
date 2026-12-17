@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Bảng điện tử ở trạm dừng thiếu chuyến của một bến, có ngày làm đổi cả lịch gốc, ngày lễ thì báo lỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-06/minh_hoa.png" /></p>
+<p><em>Bảng điện tử ở trạm dừng thiếu chuyến của một bến, có ngày làm đổi cả lịch gốc, ngày lễ thì báo lỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm điều độ của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Tuyến TP.HCM – Cần Thơ xuất phát từ nhiều bến: Bến xe Miền Đông, Bến xe Miền Tây, văn phòng An Sương... Mỗi bến gửi list giờ khởi hành trong ngày, <strong>đã xếp tăng dần</strong>. Bảng điện tử ở trạm dừng chân phải hiện <strong>một list chung</strong> tăng dần. Số bến thay đổi theo ngày: ngày thường ba bến, có ngày chỉ một bến hoạt động, ngày nghỉ lễ thì không bến nào chạy (list các bến rỗng).</p>
+<p>Nhóm viết <code>merge_all(schedules)</code>, dùng lại <code>merge</code> (có sẵn, Lesson 01): trộn lần lượt từng bến vào kết quả. Đặc tả:</p>
+<ul>
+<li>Đầu vào: <code>schedules</code> là list các list giờ đã xếp; có thể rỗng; mỗi list giờ cũng có thể rỗng.</li>
+<li>Đầu ra: <strong>list mới</strong> gồm mọi chuyến của mọi bến, tăng dần. Không sửa list của bến nào: bảng điện tử sau đó còn <strong>thêm chuyến tăng cường</strong> vào list nhận được, và việc này không được làm đổi lịch gốc của bến.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): ngày thường ba bến; ngày chỉ một bến, bảng điện tử thêm chuyến 21:00 vào list nhận được rồi in lịch gốc của bến; ngày nghỉ lễ.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Ba bến: ['05:30', '06:00', '07:00', '09:15', '10:30', '13:00', '22:00', '23:00']&#10;Một bến, sau khi bảng thêm chuyến: ['08:00', '20:00']&#10;Ngày nghỉ lễ: []&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Bộ phận điều độ phản ánh:</p>
+<ul>
+<li>Ngày thường, bảng điện tử thiếu toàn bộ chuyến của bến cuối cùng trong danh sách (An Sương).</li>
+<li>Ngày chỉ một bến, sau khi bảng thêm chuyến tăng cường, lịch gốc của bến cũng có chuyến 21:00, dù bến không chạy chuyến đó.</li>
+<li>Ngày nghỉ lễ, màn hình điều độ báo lỗi và dừng.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01, Lesson 02):</p>
+<ul>
+<li><code>merge</code> trả list mới và không sửa hai list vào.</li>
+<li>Gán <code>result = schedules[0]</code> không tạo bản sao: hai tên cùng trỏ tới một list.</li>
+<li>Một hàm hứa "trả list mới" phải giữ lời ở <strong>mọi</strong> trường hợp, kể cả trường hợp chỉ có một phần tử; luôn thử cả đầu vào rỗng.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>lich_nhieu_ben.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def merge(left, right):&#10;    &quot;&quot;&quot;Có sẵn. Trộn hai list đã xếp tăng dần thành list mới đã xếp (Lesson 01, đã kiểm thử).&quot;&quot;&quot;&#10;    result = []&#10;    i = 0&#10;    j = 0&#10;    while i &lt; len(left) and j &lt; len(right):&#10;        if left[i] &lt;= right[j]:&#10;            result.append(left[i])&#10;            i += 1&#10;        else:&#10;            result.append(right[j])&#10;            j += 1&#10;    result.extend(left[i:])&#10;    result.extend(right[j:])&#10;    return result&#10;&#10;&#10;def merge_all(schedules):&#10;    # Trộn mọi list giờ đã xếp trong schedules thành một list mới đã xếp.&#10;    result = schedules[0]&#10;    for k in range(1, len(schedules) - 1):&#10;        result = merge(result, schedules[k])&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    mien_dong = [&quot;05:30&quot;, &quot;09:15&quot;, &quot;22:00&quot;]&#10;    mien_tay = [&quot;06:00&quot;, &quot;13:00&quot;]&#10;    an_suong = [&quot;07:00&quot;, &quot;10:30&quot;, &quot;23:00&quot;]&#10;    print(&quot;Ba bến:&quot;, merge_all([mien_dong, mien_tay, an_suong]))&#10;    only = [&quot;08:00&quot;, &quot;20:00&quot;]&#10;    board = merge_all([only])&#10;    board.append(&quot;21:00&quot;)  # bảng điện tử thêm chuyến tăng cường&#10;    print(&quot;Một bến, sau khi bảng thêm chuyến:&quot;, only)&#10;    print(&quot;Ngày nghỉ lễ:&quot;, merge_all([]))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Ba bến: ['05:30', '06:00', '09:15', '13:00', '22:00']&#10;Một bến, sau khi bảng thêm chuyến: ['08:00', '20:00', '21:00']&#10;Traceback (most recent call last):&#10;  ...&#10;    result = schedules[0]&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: dòng đầu thiếu 07:00, 10:30, 23:00 của bến cuối; dòng hai cho thấy lịch gốc của bến bị thêm 21:00; dòng cuối làm chương trình dừng với <code>IndexError</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với ba bến: ghi <code>k</code> của từng vòng, hai list đem trộn và <code>result</code> sau mỗi vòng. Bến nào không bao giờ được trộn và vì sao?</li>
+<li>Với <code>range(1, len(schedules) - 1)</code>, liệt kê các giá trị <code>k</code> khi có 1, 2, 3 và 4 bến.</li>
+<li>Vì sao lịch gốc của bến bị thêm 21:00 khi chỉ có một bến, mà không bị khi có từ hai bến trở lên?</li>
+<li>Dòng nào gây <code>IndexError</code> ngày nghỉ lễ? Chọn giá trị khởi đầu nào cho <code>result</code> để cả ba lỗi cùng biến mất? Giải thích.</li>
+<li>Sau khi sửa, với ba bến của kịch bản, ghi các lần gọi <code>merge</code> và số phép so sánh của từng lần.</li>
+<li>Với k bến, mỗi bến m chuyến, cách trộn lần lượt tốn bao nhiêu phép so sánh nhiều nhất? Tính cho k = 3, m = 50 và k = 30, m = 50.</li>
+<li>Nếu thay toàn bộ hàm bằng nối mọi list rồi gọi Merge sort, độ phức tạp là bao nhiêu? Khi nào cách đó tốt hơn trộn lần lượt?</li>
+<li>Ghi bốn bộ dữ liệu thử: không bến; một bến; hai bến; có bến rỗng ở giữa. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>merge_all</code> trong <code>lich_nhieu_ben.py</code> đúng đặc tả, dùng <code>merge</code> có sẵn. Không đổi tên hàm, tham số; không sửa <code>merge</code>; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python lich_nhieu_ben.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex06</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-06</a> rồi chép các tệp vào kho: <code>lich_nhieu_ben.py</code>, <code>test_lich_nhieu_ben.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>lich_nhieu_ben.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

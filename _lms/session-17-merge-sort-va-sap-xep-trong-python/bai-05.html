@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Phụ xe gọi khách theo thứ tự đặt vé nhưng khách ứng dụng phải chờ, một khách bị bỏ lại bến và báo cáo đối soát về 0." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-05/minh_hoa.png" /></p>
+<p><em>Phụ xe gọi khách theo thứ tự đặt vé nhưng khách ứng dụng phải chờ, một khách bị bỏ lại bến và báo cáo đối soát về 0.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm vận hành bến của FUTA Bus Lines (xe Phương Trang).</p>
+<p>Mỗi chuyến bán vé qua hai nguồn: <strong>ứng dụng</strong> và <strong>quầy vé</strong> ở bến. Mỗi nguồn trả về list tuple <code>(giờ đặt vé, mã vé)</code>, <strong>đã xếp theo giờ đặt</strong> (giờ dạng <code>"HH:MM"</code>). Trước giờ khởi hành, phụ xe gọi khách lên xe theo <strong>thứ tự đặt vé</strong>: ai đặt sớm lên trước. Quy định của hãng: <strong>cùng giờ đặt thì khách mua qua ứng dụng lên trước</strong> (khách ứng dụng đã chọn ghế, cần ổn định chỗ trước). Mã vé là chuỗi do hệ thống sinh, không mang ý nghĩa thứ tự.</p>
+<p>Nhóm viết <code>boarding_order(app, counter)</code> dựa trên hàm trộn (Lesson 01):</p>
+<ul>
+<li>Đầu vào: hai list <code>(giờ đặt, mã vé)</code> đã xếp theo giờ đặt, có thể rỗng.</li>
+<li>Đầu ra: list <strong>mã vé</strong> theo thứ tự lên xe.</li>
+<li>Không sửa hai list vào: sau khi gọi, hệ thống đối soát còn đếm số vé của từng nguồn để chia hoa hồng cho quầy.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): ứng dụng bán V512 (07:05), V430 (07:20), V601 (08:00); quầy bán V108 (07:05), V220 (07:40), V305 (09:10). In thứ tự lên xe, số khách và số vé của từng nguồn.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Thứ tự lên xe: V512, V108, V430, V220, V601, V305&#10;Số khách: 6&#10;Vé bán qua ứng dụng: 3 | Vé bán tại quầy: 3&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Phụ xe và bộ phận đối soát phản ánh:</p>
+<ul>
+<li>Khách V512 đặt qua ứng dụng lúc 07:05 phải đứng chờ sau khách V108 mua tại quầy cùng giờ.</li>
+<li>Danh sách lên xe thiếu khách: chuyến bán 6 vé mà phụ xe chỉ gọi 5 người, khách V305 bị bỏ lại bến.</li>
+<li>Báo cáo đối soát ghi ứng dụng bán 0 vé, quầy bán 1 vé, trong khi mỗi nguồn bán 3 vé.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01, Lesson 04):</p>
+<ul>
+<li>Trộn hai list đã xếp: so hai phần tử đầu <strong>theo đúng tiêu chí</strong>, lấy bên nhỏ hơn, dời chỉ số bên đó; khi một bên hết thì nối phần còn lại của <strong>cả hai</strong> bên.</li>
+<li>Python so hai tuple từ phần đầu; phần đầu bằng nhau thì <strong>so tiếp phần sau</strong>.</li>
+<li>Hàm trộn dùng chỉ số và tạo list mới; không rút phần tử khỏi list vào.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>len_xe.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def boarding_order(app, counter):&#10;    # Trộn hai list (giờ đặt, mã vé) đã xếp theo giờ; trả list mã vé.&#10;    # Cùng giờ đặt thì vé bán qua ứng dụng lên xe trước.&#10;    result = []&#10;    while app and counter:&#10;        if app[0] &lt;= counter[0]:&#10;            result.append(app.pop(0)[1])&#10;        else:&#10;            result.append(counter.pop(0)[1])&#10;    for time, code in app:&#10;        result.append(code)&#10;    for time, code in app:&#10;        result.append(code)&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    # (giờ đặt vé, mã vé), mỗi nguồn đã xếp theo giờ đặt&#10;    app = [(&quot;07:05&quot;, &quot;V512&quot;), (&quot;07:20&quot;, &quot;V430&quot;), (&quot;08:00&quot;, &quot;V601&quot;)]&#10;    counter = [(&quot;07:05&quot;, &quot;V108&quot;), (&quot;07:40&quot;, &quot;V220&quot;), (&quot;09:10&quot;, &quot;V305&quot;)]&#10;    order = boarding_order(app, counter)&#10;    print(&quot;Thứ tự lên xe:&quot;, &quot;, &quot;.join(order))&#10;    print(&quot;Số khách:&quot;, len(order))&#10;    print(&quot;Vé bán qua ứng dụng:&quot;, len(app), &quot;| Vé bán tại quầy:&quot;, len(counter))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Thứ tự lên xe: V108, V512, V430, V220, V601&#10;Số khách: 5&#10;Vé bán qua ứng dụng: 0 | Vé bán tại quầy: 1&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: V108 đứng trước V512 dù cùng giờ; chỉ có 5 khách, thiếu V305; dòng cuối cho thấy hai list vào đã bị rút phần tử: ứng dụng còn 0, quầy còn 1.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại trên kịch bản: mỗi vòng ghi <code>app</code>, <code>counter</code> (còn lại), cặp được so sánh và <code>result</code>; ghi hai vòng <code>for</code> cuối.</li>
+<li>Vì sao V108 lên trước V512? Điều kiện <code>app[0] &lt;= counter[0]</code> so những gì khi giờ đặt bằng nhau? Sửa để chỉ so giờ đặt.</li>
+<li>Dòng nào làm V305 bị bỏ lại? Vì sao lỗi này không lộ ra khi quầy hết vé trước ứng dụng?</li>
+<li>Vì sao dòng in cuối ra 0 và 1, và vì sao vé còn lại ở quầy lại đúng là V305? Viết lại vòng lặp bằng hai chỉ số <code>i</code>, <code>j</code>; vì sao cách dùng <code>pop(0)</code> còn chậm (mỗi lần <code>pop(0)</code> tốn bao nhiêu bước với list dài n)?</li>
+<li>Mỗi lỗi ứng với bước nào (B1 đến B5) của giải thuật trộn?</li>
+<li>Sau khi sửa, hàm thực hiện bao nhiêu phép so sánh giờ đặt trên kịch bản? Độ phức tạp thời gian theo số vé hai nguồn?</li>
+<li>Nếu quy định đổi thành "cùng giờ thì khách quầy lên trước", cần sửa đúng một ký tự nào?</li>
+<li>Ghi bốn bộ dữ liệu thử: một nguồn rỗng; cùng giờ ở đầu hai list; quầy còn nhiều vé khi ứng dụng hết; ứng dụng còn nhiều vé khi quầy hết. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>boarding_order</code> trong <code>len_xe.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python len_xe.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex05</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-05</a> rồi chép các tệp vào kho: <code>len_xe.py</code>, <code>test_len_xe.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>len_xe.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

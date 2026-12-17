@@ -1,0 +1,51 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điểm hài lòng của tài xế đến theo lô vài trăm người; bảng 50.000 tài xế phải luôn đúng hạng mà không xếp lại cả bảng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-17-merge-sort-va-sap-xep-trong-python/bai-20/minh_hoa.png" /></p>
+<p><em>Điểm hài lòng của tài xế đến theo lô vài trăm người; bảng 50.000 tài xế phải luôn đúng hạng mà không xếp lại cả bảng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm nhân sự vận hành của FUTA Bus Lines (xe Phương Trang), phụ trách trọn tính năng <strong>bảng xếp hạng tài xế theo điểm hài lòng</strong>.</p>
+<p>Toàn mạng có khoảng 50.000 tài xế. Điểm hài lòng (0 đến 5) của tài xế được tính lại khi khách chấm sao, nhưng hệ thống chấm điểm gửi sang <strong>theo lô</strong>: mỗi vài phút một lô vài trăm cặp <code>(mã tài xế, điểm mới)</code>. Bảng xếp hạng phải <strong>luôn đúng thứ tự</strong> để ứng dụng hiện "Top tài xế" và trả lời "Tôi đứng thứ mấy?". Quy tắc: <strong>điểm cao trước; cùng điểm thì mã nhỏ trước</strong>. Hàm <code>before</code> (có sẵn) so hai cặp theo quy tắc này.</p>
+<p>Xếp lại cả 50.000 tài xế sau mỗi lô là quá phí, vì chỉ vài trăm người đổi điểm. Ý tưởng của nhóm: <strong>bỏ các tài xế trong lô ra khỏi bảng, xếp riêng lô nhỏ, rồi trộn lô vào bảng</strong> (Lesson 01): bảng còn lại vẫn đã xếp, lô vừa xếp cũng đã xếp. Mã tài xế trong bài là mã giả định.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>apply_batch(updates)</code></strong>: nhận một lô. Điểm ngoài 0–5 bị bỏ qua; <strong>mã lặp trong cùng một lô lấy điểm cuối cùng</strong>; mã chưa có là tài xế mới. Trả list dòng: dòng tóm tắt (số tài xế hợp lệ khác nhau trong lô, số tài xế mới), rồi các dòng bỏ qua theo thứ tự trong lô:</p>
+<pre><code>Đã cập nhật 3 tài xế (mới: 1)&#10;Bỏ qua TX309: điểm 5.2&#10;</code></pre>
+<p><strong>2.2. <code>top(k)</code></strong>: k dòng đầu bảng dạng <code>1. TX221 4.95</code>; <code>k &lt;= 0</code> trả về <code>[]</code>.</p>
+<p><strong>2.3. <code>rank_of(code)</code></strong>: <code>TX117 đứng thứ 5/5</code> (hạng/số tài xế), hoặc <code>Không có tài xế TX999</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Mã lặp trong lô.</strong> TX150 có 4.8 rồi 4.85 trong cùng lô: bảng chỉ có một TX150, điểm 4.85, đếm là một tài xế mới.</p>
+<p><strong>Bẫy 2 — Điểm sai trong lô.</strong> TX309 gửi 5.2: dòng bỏ qua, TX309 giữ điểm cũ và hạng cũ tương ứng.</p>
+<p><strong>Bẫy 3 — Lên hạng, xuống hạng.</strong> TX221 từ cuối lên đầu, TX117 từ đầu xuống cuối: mỗi tài xế xuất hiện <strong>đúng một lần</strong>; cập nhật cùng một tài xế nhiều lô liên tiếp không làm bảng dài thêm.</p>
+<p><strong>Bẫy 4 — Bảng rỗng, lô rỗng, k biên.</strong> Bảng mới chưa có ai: <code>top(3)</code> là <code>[]</code>; lô rỗng trả <code>Đã cập nhật 0 tài xế (mới: 0)</code>.</p>
+<p><strong>Bẫy 5 — Toàn mạng.</strong> Bảng 50.000 tài xế, rồi 100 lô × 500 cập nhật: xong trong <strong>4 giây</strong>, bảng đúng thứ tự.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_diem_tai_xe.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>['Đã cập nhật 4 tài xế (mới: 4)']&#10;['Đã cập nhật 3 tài xế (mới: 1)', 'Bỏ qua TX309: điểm 5.2']&#10;1. TX221 4.95&#10;2. TX150 4.85&#10;3. TX204 4.8&#10;TX117 đứng thứ 5/5 | Không có tài xế TX999 | []&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba phương thức, trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế dữ liệu: lưu những gì để vừa giữ bảng đã xếp, vừa biết nhanh một mã đã có hay chưa.</li>
+<li>Giải thuật <code>apply_batch</code> từng bước (B1, B2, …) và lưu đồ; vì sao phải bỏ tài xế khỏi bảng trước khi trộn lô vào.</li>
+<li>Chạy tay hai lô của kịch bản: bảng sau khi bỏ, lô sau khi xếp, bảng sau khi trộn.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp của <code>apply_batch</code> theo n tài xế và b cập nhật trong lô; so với xếp lại cả bảng sau mỗi lô.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các phương thức trong <code>bang_diem_tai_xe.py</code>. Không đổi tên, tham số, thông báo; <code>before</code> giữ nguyên; được thêm thuộc tính và hàm phụ.</li>
+<li>Được dùng <code>sorted</code> cho <strong>lô</strong>; không xếp lại cả bảng (không <code>sort()</code>, <code>sorted()</code> trên bảng).</li>
+<li>Xử lý đủ 5 bẫy; <code>python bang_diem_tai_xe.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở các bước của <code>apply_batch</code>.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tìm hiểu mô-đun <code>bisect</code> (<code>bisect_left</code>, <code>insort</code>) của thư viện chuẩn Python: nó tìm vị trí chèn trong list đã xếp thế nào? (Ý tưởng <strong>tìm kiếm nhị phân</strong> sẽ học ở Session 19; ở đây chỉ cần hiểu ở mức dùng.)</li>
+<li>Tạo <code>nghien_cuu.py</code>: cài cách thứ hai cho bảng xếp hạng dùng <code>bisect</code> để chèn từng tài xế của lô; kiểm tra cùng kết quả <code>top(5)</code> với cách trộn cả lô trên dữ liệu của bẫy 5 (20 lô là đủ); đo hai cách bằng <code>timeit</code>.</li>
+<li>Giải thích số đo: chèn một phần tử vào list Python tốn bao nhiêu bước dù tìm vị trí rất nhanh? Khi nào chèn từng người tốt hơn trộn cả lô? Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session17_Ex20</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-20">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-17-merge-sort-va-sap-xep-trong-python/bai-20</a> rồi chép các tệp vào kho: <code>bang_diem_tai_xe.py</code>, <code>test_bang_diem_tai_xe.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_diem_tai_xe.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
