@@ -3,36 +3,13 @@
 <p><em>Shop gửi kiện đúng 500 g bị tính 27.000 đồng, cao hơn bảng cước công bố.</em></p>
 <p>Bạn là kỹ sư phần mềm trong nhóm tính cước của Giao Hàng Nhanh (GHN).</p>
 <p>Bảng cước giao nội thành theo khối lượng kiện hàng, công bố trên ứng dụng:</p>
-<table>
-<thead>
-<tr>
-<th>Khối lượng</th>
-<th>Cước</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>đến 500 g</td>
-<td>22.000 đồng</td>
-</tr>
-<tr>
-<td>trên 500 g đến 1.000 g</td>
-<td>27.000 đồng</td>
-</tr>
-<tr>
-<td>trên 1.000 g đến 2.000 g</td>
-<td>33.000 đồng</td>
-</tr>
-<tr>
-<td>trên 2.000 g đến 5.000 g</td>
-<td>45.000 đồng</td>
-</tr>
-<tr>
-<td>trên 5.000 g</td>
-<td>60.000 đồng</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li><p>đến 500 g: <strong>22.000 đồng</strong></p></li>
+<li><p>trên 500 g đến 1.000 g: <strong>27.000 đồng</strong></p></li>
+<li><p>trên 1.000 g đến 2.000 g: <strong>33.000 đồng</strong></p></li>
+<li><p>trên 2.000 g đến 5.000 g: <strong>45.000 đồng</strong></p></li>
+<li><p>trên 5.000 g: <strong>60.000 đồng</strong></p></li>
+</ul>
 <p>Chữ <strong>"đến"</strong> gồm cả ngưỡng: kiện đúng 500 g tính 22.000 đồng, kiện 501 g mới tính 27.000 đồng. Nhóm lưu bảng thành hai list <code>LIMITS</code> (ngưỡng, tăng dần) và <code>FEES</code> (cước, nhiều hơn <code>LIMITS</code> một phần tử), rồi tra mức bằng module <code>bisect</code> (Lesson 04) thay cho chuỗi <code>if … elif</code>. Đặc tả <code>shipping_fee(weight)</code>:</p>
 <ul>
 <li>Đầu vào: khối lượng kiện tính bằng gam (số nguyên).</li>
