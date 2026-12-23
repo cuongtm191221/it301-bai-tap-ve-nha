@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Shop đặt trước bị lấy hàng sau shop đặt sau cùng giờ; đơn muộn nhất lại nằm giữa lịch." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-08/minh_hoa.png" /></p>
+<p><em>Shop đặt trước bị lấy hàng sau shop đặt sau cùng giờ; đơn muộn nhất lại nằm giữa lịch.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm lấy hàng của Giao Hàng Nhanh (GHN).</p>
+<p>Shop đặt <strong>giờ lấy hàng</strong> trên ứng dụng. Lịch lấy hàng của một tài xế là list tuple <code>(giờ, mã đơn)</code> <strong>đã xếp tăng dần theo giờ</strong> dạng <code>"HH:MM"</code>. Tài xế đi lấy theo đúng thứ tự trong list. Quy định công bằng: <strong>cùng giờ thì đơn đặt trước được lấy trước</strong>, nên đơn mới đặt trùng giờ phải đứng <strong>sau</strong> mọi đơn cùng giờ đã có.</p>
+<p>Nhóm tự viết biến thể tìm kiếm nhị phân (Lesson 04) cho việc chèn:</p>
+<ul>
+<li><code>upper_position(times, t)</code>: chỉ số nhỏ nhất <code>i</code> có <code>times[i] &gt; t</code> (lớn hơn <strong>hẳn</strong>); mọi phần tử đều nhỏ hơn hoặc bằng <code>t</code> thì trả <code>len(times)</code>. Đây chính là việc <code>bisect_right</code> làm. Giải thuật: B1 <code>lo = 0</code>, <code>hi = len(times) - 1</code>, <code>ket_qua = len(times)</code>; B2 <code>lo &gt; hi</code> thì trả <code>ket_qua</code>; B3 tính <code>mid</code>, <code>times[mid] &gt; t</code> thì ghi <code>ket_qua = mid</code>, <code>hi = mid - 1</code>; B4 ngược lại <code>lo = mid + 1</code>; quay lại B2.</li>
+<li><code>book(slots, time, code)</code>: lấy list giờ, tìm vị trí bằng <code>upper_position</code>, chèn tuple mới vào đúng vị trí, trả vị trí đã chèn. Hàm sửa trực tiếp <code>slots</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): lịch có 5 đơn, hai đơn cùng 09:00; lần lượt có bốn đơn mới: <code>GH106</code> lúc 09:00 (trùng), <code>GH107</code> lúc 07:30 (sớm hơn mọi đơn), <code>GH108</code> lúc 11:00 (muộn hơn mọi đơn), <code>GH109</code> lúc 10:30 (trùng đơn cuối). In vị trí chèn từng đơn và thứ tự lấy hàng cuối cùng.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Đặt GH106 lúc 09:00 -&gt; vị trí 4&#10;Đặt GH107 lúc 07:30 -&gt; vị trí 0&#10;Đặt GH108 lúc 11:00 -&gt; vị trí 7&#10;Đặt GH109 lúc 10:30 -&gt; vị trí 7&#10;Thứ tự lấy hàng: GH107, GH101, GH102, GH103, GH104, GH106, GH105, GH109, GH108&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Tài xế và shop phản ánh:</p>
+<ul>
+<li>Shop đặt lấy hàng lúc 09:00 từ tối hôm trước bị lấy <strong>sau</strong> shop vừa đặt cùng giờ sáng nay; nhiều shop khiếu nại vì không công bằng.</li>
+<li>Một kỹ sư thử đổi dấu so sánh: đơn mới 09:00 lại nhảy ra <strong>sau</strong> đơn 10:30, và đơn 10:30 mới đặt nằm <strong>sau</strong> đơn 11:00, tài xế phải quay đầu.</li>
+<li>Đơn đặt lúc 07:30 xếp đúng ở đầu lịch, nên đợt kiểm thử trước báo đạt.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02, Lesson 04):</p>
+<ul>
+<li><code>bisect_left</code> chèn <strong>trước</strong> các phần tử bằng, <code>bisect_right</code> chèn <strong>sau</strong>. Biến thể tự viết của Lesson 04 dùng <code>&gt;=</code> cho vị trí chèn trước; muốn chèn sau thì điều kiện phải là gì?</li>
+<li>Đoạn còn phần tử khi <code>lo &lt;= hi</code>; thiếu dấu bằng thì vòng cuối, khi đoạn còn đúng một phần tử, không được xét.</li>
+<li>Kiểm thử ở biên: giá trị trùng, nhỏ hơn mọi phần tử, lớn hơn mọi phần tử, trùng phần tử cuối, lịch rỗng.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>lich_lay_hang.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def upper_position(times, t):&#10;    # Chỉ số nhỏ nhất i có times[i] &gt; t, hoặc len(times); times đã xếp tăng dần.&#10;    lo = 0&#10;    hi = len(times) - 1&#10;    ket_qua = len(times)&#10;    while lo &lt; hi:&#10;        mid = (lo + hi) // 2&#10;        if times[mid] &gt;= t:&#10;            ket_qua = mid&#10;            hi = mid - 1&#10;        else:&#10;            lo = mid + 1&#10;    return ket_qua&#10;&#10;&#10;def book(slots, time, code):&#10;    # Chèn (time, code) vào lịch đã xếp theo giờ; cùng giờ thì đơn đặt sau đứng sau. Trả vị trí đã chèn.&#10;    times = [s[0] for s in slots]&#10;    i = upper_position(times, time)&#10;    slots.insert(i, (time, code))&#10;    return i&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    slots = [(&quot;08:00&quot;, &quot;GH101&quot;), (&quot;08:30&quot;, &quot;GH102&quot;), (&quot;09:00&quot;, &quot;GH103&quot;), (&quot;09:00&quot;, &quot;GH104&quot;), (&quot;10:30&quot;, &quot;GH105&quot;)]&#10;    for time, code in [(&quot;09:00&quot;, &quot;GH106&quot;), (&quot;07:30&quot;, &quot;GH107&quot;), (&quot;11:00&quot;, &quot;GH108&quot;), (&quot;10:30&quot;, &quot;GH109&quot;)]:&#10;        print(&quot;Đặt&quot;, code, &quot;lúc&quot;, time, &quot;-&gt; vị trí&quot;, book(slots, time, code))&#10;    print(&quot;Thứ tự lấy hàng:&quot;, &quot;, &quot;.join(code for _, code in slots))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Đặt GH106 lúc 09:00 -&gt; vị trí 2&#10;Đặt GH107 lúc 07:30 -&gt; vị trí 0&#10;Đặt GH108 lúc 11:00 -&gt; vị trí 7&#10;Đặt GH109 lúc 10:30 -&gt; vị trí 6&#10;Thứ tự lấy hàng: GH107, GH101, GH102, GH106, GH103, GH104, GH109, GH105, GH108&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: đơn <code>GH106</code> chen lên trước hai đơn 09:00 đặt trước nó; đơn <code>GH109</code> (10:30) cũng đứng trước <code>GH105</code> cùng giờ đặt trước nó. List giờ ban đầu đã xếp tăng dần, nên lỗi nằm trong <code>upper_position</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>upper_position</code> của mã hiện tại với <code>t = "09:00"</code> trên list giờ ban đầu: ghi từng vòng <code>lo</code>, <code>hi</code>, <code>mid</code>, <code>times[mid]</code>, <code>ket_qua</code>. Kết quả là mấy, đúng phải là mấy?</li>
+<li>Dòng điều kiện nào làm đơn mới chen lên trước đơn cùng giờ? Hàm hiện tại đang tính vị trí chèn kiểu <code>bisect_left</code> hay <code>bisect_right</code>?</li>
+<li>Chỉ sửa dòng ở câu 2, chạy tay lần đặt <code>GH106</code> lúc 09:00 trên lịch ban đầu: vòng lặp dừng khi nào, phần tử nào chưa được xét, hàm trả gì? Chỉ ra lỗi thứ hai.</li>
+<li>Vì sao đơn 07:30 vẫn xếp đúng dù mã chứa cả hai lỗi?</li>
+<li>Chạy tay bản đã sửa với <code>t = "10:30"</code> trên lịch trước lần đặt <code>GH109</code>.</li>
+<li>Độ phức tạp thời gian của <code>book</code>: tìm vị trí tốn bao nhiêu, dựng list giờ tốn bao nhiêu, chèn tốn bao nhiêu? Đề xuất một cách bớt chi phí dựng list giờ mỗi lần.</li>
+<li>Nếu quy định đổi thành "cùng giờ thì đơn đặt sau được lấy trước", bạn sửa dòng nào?</li>
+<li>Ghi năm bộ dữ liệu thử: lịch rỗng; giờ trùng; sớm hơn mọi đơn; muộn hơn mọi đơn; trùng đơn cuối. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>upper_position</code> trong <code>lich_lay_hang.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng module <code>bisect</code>, <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python lich_lay_hang.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 4 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex08</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-08</a> rồi chép các tệp vào kho: <code>lich_lay_hang.py</code>, <code>test_lich_lay_hang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>lich_lay_hang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

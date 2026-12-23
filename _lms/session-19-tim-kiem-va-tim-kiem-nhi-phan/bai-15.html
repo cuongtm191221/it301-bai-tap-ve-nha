@@ -1,0 +1,57 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhóm nhận hàm đếm đơn theo khung giờ do AI viết; ba test đều xanh nhưng chưa ai thử khung sau đơn cuối." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-15/minh_hoa.png" /></p>
+<p><em>Nhóm nhận hàm đếm đơn theo khung giờ do AI viết; ba test đều xanh nhưng chưa ai thử khung sau đơn cuối.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo cáo vận hành của Giao Hàng Nhanh (GHN).</p>
+<p>Báo cáo <strong>số đơn theo khung giờ</strong> của bưu cục dùng list giờ tạo đơn dạng <code>"HH:MM"</code>, <strong>đã xếp tăng dần</strong>, và quy ước:</p>
+<ul>
+<li>Khung <code>[start, end)</code> <strong>gồm</strong> giờ bắt đầu, <strong>không gồm</strong> giờ kết thúc: đơn tạo đúng 09:15 thuộc khung bắt đầu từ 09:15, không thuộc khung kết thúc lúc 09:15.</li>
+<li>Các khung liền nhau phủ cả buổi thì cộng lại phải bằng tổng số đơn.</li>
+<li>Khung ngược (<code>start &gt; end</code>) không có đơn nào: trả 0.</li>
+<li>Không duyệt từng đơn: bưu cục lớn có hàng trăm nghìn đơn, báo cáo tính hàng nghìn khung.</li>
+</ul>
+<p>Một bạn trong nhóm nhờ trợ lý AI viết <code>count_between(times, start, end)</code> bằng <strong>tìm kiếm nhị phân tự viết</strong> (biến thể đoạn nửa mở, khác chút với cách <code>lo</code>, <code>hi</code> gồm cả hai đầu của Lesson 02). Đây là bài <strong>phản biện mã do AI sinh</strong> (mức AI-2): mã chạy được, ba test đi kèm đều xanh, nhưng bạn phải tự tìm dữ liệu làm lộ lỗi, sửa, rồi đề xuất một giải pháp thứ hai.</p>
+<h2><strong>2. Mã do AI sinh</strong></h2>
+<p>Tệp <code>dem_don_ai.py</code> trong thư mục khởi đầu:</p>
+<pre><code>def lower(a, x):&#10;    &quot;&quot;&quot;Số phần tử của a (đã xếp tăng dần) nhỏ hơn x.&quot;&quot;&quot;&#10;    lo = 0&#10;    hi = len(a) - 1&#10;    while lo &lt; hi:&#10;        mid = (lo + hi) // 2&#10;        if a[mid] &lt; x:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid&#10;    return lo&#10;&#10;&#10;def upper(a, x):&#10;    &quot;&quot;&quot;Số phần tử của a (đã xếp tăng dần) nhỏ hơn hoặc bằng x.&quot;&quot;&quot;&#10;    lo = 0&#10;    hi = len(a) - 1&#10;    while lo &lt; hi:&#10;        mid = (lo + hi) // 2&#10;        if a[mid] &lt;= x:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid&#10;    return lo&#10;&#10;&#10;def count_between(times, start, end):&#10;    &quot;&quot;&quot;Số đơn có giờ tạo trong [start, end): gồm start, không gồm end.&quot;&quot;&quot;&#10;    return upper(times, end) - lower(times, start)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    times = [&quot;07:05&quot;, &quot;07:30&quot;, &quot;08:45&quot;, &quot;09:15&quot;, &quot;10:40&quot;]&#10;    for start, end in [(&quot;07:00&quot;, &quot;09:00&quot;), (&quot;09:00&quot;, &quot;11:00&quot;), (&quot;07:30&quot;, &quot;09:15&quot;)]:&#10;        print(start, &quot;-&quot;, end, &quot;:&quot;, count_between(times, start, end))&#10;</code></pre>
+<p>Lời giải thích AI gửi kèm: "Hai hàm <code>lower</code>, <code>upper</code> là tìm nhị phân chuẩn với <code>lo &lt; hi</code>, đã chạy đúng ở ba test. Số đơn trong khung bằng số đơn không quá <code>end</code> trừ số đơn trước <code>start</code>, nên đơn ở biên được tính đủ. Khung ngược hiếm khi xảy ra nên không cần xử lý."</p>
+<p>Ba test trong <code>test_dem_don_ai.py</code>: khung giữa buổi; khung 08:00 – 10:00; khung trước đơn đầu tiên. Kết quả <code>pytest -q</code>: <code>3 passed in 0.00s</code>. Chạy đoạn cuối tệp:</p>
+<pre><code>07:00 - 09:00 : 3&#10;09:00 - 11:00 : 1&#10;07:30 - 09:15 : 3&#10;</code></pre>
+<p>Hãy tự đếm tay số đơn của ba khung trên list <code>07:05, 07:30, 08:45, 09:15, 10:40</code> trước khi tin dòng in ra.</p>
+<h2><strong>3. Các hướng cần kiểm chứng</strong></h2>
+<p>Đề không cho biết tình huống nào làm lộ lỗi; bạn phải tự chạy tay hoặc chạy thử để biết.</p>
+<p><strong>Hướng 1 — Khung sau đơn cuối:</strong> khung chứa đơn cuối list, khung muộn hơn mọi đơn, list một đơn. <code>lower</code>, <code>upper</code> có thể trả <code>len(times)</code> không?</p>
+<p><strong>Hướng 2 — Đơn đúng giờ kết thúc:</strong> khung kết thúc đúng bằng giờ một đơn; hai khung liền nhau phủ cả buổi. Tổng có bằng số đơn không?</p>
+<p><strong>Hướng 3 — Khung ngược, list rỗng:</strong> <code>start &gt; end</code>; list giờ rỗng.</p>
+<p><strong>Hướng 4 — So với một cách làm khác:</strong> tự tạo kết quả mong đợi bằng cách đếm thật đơn giản, chạy 1.000 list ngẫu nhiên, đếm số lần hàm của AI cho kết quả khác.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò người duyệt mã, bạn phải thực hiện đầy đủ bốn phần sau:</p>
+<p><strong>(1) Tìm dữ liệu làm lộ lỗi</strong></p>
+<ul>
+<li>Theo các hướng ở mục 3, tự nghĩ ra <strong>ít nhất 6 bộ dữ liệu thử</strong>. Với mỗi bộ: dự đoán kết quả đúng trước, rồi chạy mã của AI và ghi kết quả.</li>
+<li>Ghi vào bảng trong <code>PHAN_TICH.md</code>. Các bộ dữ liệu phải làm lộ <strong>cả 3 lỗi</strong> của mã AI.</li>
+</ul>
+<p><strong>(2) Phân tích (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Với mỗi lỗi: dòng lệnh gây lỗi, nguyên nhân (gắn với câu bất biến, đoạn tìm, hay quy ước khung giờ), và bảng chạy tay <code>lo</code>, <code>hi</code>, <code>mid</code> trên dữ liệu ngắn nhất làm lộ lỗi.</li>
+<li>Đánh giá từng câu trong lời giải thích của AI: câu nào đúng, câu nào sai, vì sao. Vì sao cả ba test đều xanh?</li>
+<li>Điền bảng <strong>"Nhật ký giữ – sửa – loại bỏ"</strong>: phần nào trong mã của AI bạn giữ, phần nào sửa, phần nào bỏ, kèm lý do.</li>
+<li>Đề xuất <strong>giải pháp thứ hai</strong> không tự viết tìm nhị phân (gợi ý: module có sẵn ở Lesson 04). So sánh hai giải pháp theo 5 tiêu chí: thời gian (Big-O), bộ nhớ phụ, thời gian đo với 100.000 đơn và 10.000 khung bằng <code>timeit</code>, độ dễ đọc và bảo trì, mức phù hợp với báo cáo bưu cục. Nêu rõ bạn chọn giải pháp nào.</li>
+</ul>
+<p><strong>(3) Sửa mã và cài giải pháp thứ hai (trong <code>dem_don_ai.py</code>)</strong></p>
+<ul>
+<li>Sửa <code>lower</code>, <code>upper</code>, <code>count_between</code> để hết mọi lỗi bạn tìm được; không đổi tên hàm, tham số; vẫn là tìm nhị phân tự viết.</li>
+<li>Viết thêm hàm <code>count_between_v2(times, start, end)</code> theo giải pháp thứ hai, cùng kết quả trên mọi đầu vào.</li>
+</ul>
+<p><strong>(4) Kiểm chứng sau khi sửa</strong></p>
+<ul>
+<li>Chạy lại toàn bộ bộ dữ liệu thử ở phần (1) trên cả hai hàm, ghi vào cột "Sau khi sửa". Mọi dòng phải đúng.</li>
+<li><code>pytest -q</code> vẫn xanh cả 3 test của AI.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex15</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-15">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-15</a> rồi chép các tệp vào kho: <code>dem_don_ai.py</code>, <code>test_dem_don_ai.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã và viết thêm hàm trong <code>dem_don_ai.py</code>.</li>
+<li>Mức AI của bài: AI-2 (được dùng AI để hỏi, giải thích; mọi kết luận phải tự kiểm chứng bằng chạy thật).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

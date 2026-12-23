@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Cộng các khung giờ ra nhiều đơn hơn thực tế; đơn tạo đúng 08:00 bị đếm hai lần." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-06/minh_hoa.png" /></p>
+<p><em>Cộng các khung giờ ra nhiều đơn hơn thực tế; đơn tạo đúng 08:00 bị đếm hai lần.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo cáo vận hành của Giao Hàng Nhanh (GHN).</p>
+<p>Bưu cục Thủ Đức nhận đơn từ hai kho của một sàn thương mại điện tử. Mỗi kho gửi list <strong>giờ tạo đơn</strong> trong buổi sáng dạng <code>"HH:MM"</code> (hai chữ số giờ, hai chữ số phút), <strong>mỗi list đã xếp tăng dần</strong>. Trưởng bưu cục cần báo cáo <strong>số đơn theo khung giờ</strong> để xếp ca lấy hàng.</p>
+<p>Quy ước khung giờ: khung <code>[start, end)</code> <strong>gồm</strong> giờ bắt đầu, <strong>không gồm</strong> giờ kết thúc. Đơn tạo đúng 08:00 thuộc khung 08:00 – 10:00, không thuộc khung 07:00 – 08:00. Nhờ vậy các khung liền nhau không đếm trùng, và cộng các khung phủ cả buổi phải bằng tổng số đơn.</p>
+<p>Nhóm viết hai hàm, dùng module <code>bisect</code> (Lesson 04):</p>
+<ul>
+<li><code>load_times(kho_a, kho_b)</code>: trả <strong>list mới</strong> gồm mọi giờ của hai kho, <strong>xếp tăng dần</strong>; không sửa hai list vào.</li>
+<li><code>count_in_window(times, start, end)</code>: <code>times</code> đã xếp tăng dần; trả số đơn trong khung. Khung có <code>start &gt; end</code> trả thông báo đúng từng chữ, ví dụ <code>Khung giờ không hợp lệ: 10:00 - 08:00</code>. Giải thuật: số đơn có giờ nhỏ hơn <code>end</code> trừ số đơn có giờ nhỏ hơn <code>start</code>; "số phần tử nhỏ hơn x" chính là vị trí chèn của <code>x</code> trước mọi phần tử bằng nó.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): mỗi kho 5 đơn, có giờ trùng nhau (08:00, 10:00); in list đã gộp, số đơn của ba khung 07:00 – 08:00, 08:00 – 10:00, 10:00 – 12:00, tổng ba khung so với tổng số đơn, và một khung sai.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Giờ tạo đơn: ['07:05', '07:30', '07:40', '08:00', '08:00', '08:45', '09:15', '10:00', '10:00', '11:20']&#10;07:00 - 08:00 : 3 đơn&#10;08:00 - 10:00 : 4 đơn&#10;10:00 - 12:00 : 3 đơn&#10;Cộng ba khung: 10 / 10&#10;Khung giờ không hợp lệ: 10:00 - 08:00&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Trưởng bưu cục phản ánh:</p>
+<ul>
+<li>Cộng ba khung giờ của báo cáo ra nhiều hơn tổng số đơn thật, có hôm chênh 4 đơn, nên ca lấy hàng bị xếp thừa người.</li>
+<li>Các đơn tạo đúng 08:00 và 10:00 bị đếm ở cả khung trước lẫn khung sau.</li>
+<li>Số liệu của khung 07:00 – 08:00 lúc đúng lúc sai tùy kho nào gửi trước; ngày chỉ có một kho gửi đơn thì báo cáo luôn đúng.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01, Lesson 04):</p>
+<ul>
+<li><code>bisect_left(a, x)</code> là số phần tử <strong>nhỏ hơn</strong> <code>x</code>; <code>bisect_right(a, x)</code> là số phần tử <strong>nhỏ hơn hoặc bằng</strong> <code>x</code>. Chọn hàm theo việc giá trị bằng biên được đếm hay không.</li>
+<li>Mọi hàm của module <code>bisect</code> dựa trên tìm kiếm nhị phân nên chỉ đúng khi list <strong>tăng dần</strong>; nối hai list đã xếp chưa chắc cho list đã xếp.</li>
+<li>Kiểm thử bằng một <strong>bất biến của dữ liệu</strong>: các khung liền nhau phủ cả buổi thì tổng số đơn phải bằng độ dài list.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>dem_don_khung_gio.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>from bisect import bisect_left, bisect_right&#10;&#10;&#10;def load_times(kho_a, kho_b):&#10;    # Gộp hai list giờ tạo đơn (mỗi list đã xếp tăng dần).&#10;    return kho_a + kho_b&#10;&#10;&#10;def count_in_window(times, start, end):&#10;    # Số đơn có giờ tạo trong khung [start, end): gồm start, không gồm end.&#10;    if start &gt; end:&#10;        return f&quot;Khung giờ không hợp lệ: {start} - {end}&quot;&#10;    return bisect_right(times, end) - bisect_left(times, start)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    kho_a = [&quot;07:05&quot;, &quot;07:40&quot;, &quot;08:00&quot;, &quot;09:15&quot;, &quot;10:00&quot;]&#10;    kho_b = [&quot;07:30&quot;, &quot;08:00&quot;, &quot;08:45&quot;, &quot;10:00&quot;, &quot;11:20&quot;]&#10;    times = load_times(kho_a, kho_b)&#10;    print(&quot;Giờ tạo đơn:&quot;, times)&#10;    total = 0&#10;    for start, end in [(&quot;07:00&quot;, &quot;08:00&quot;), (&quot;08:00&quot;, &quot;10:00&quot;), (&quot;10:00&quot;, &quot;12:00&quot;)]:&#10;        count = count_in_window(times, start, end)&#10;        total += count&#10;        print(start, &quot;-&quot;, end, &quot;:&quot;, count, &quot;đơn&quot;)&#10;    print(&quot;Cộng ba khung:&quot;, total, &quot;/&quot;, len(times))&#10;    print(count_in_window(times, &quot;10:00&quot;, &quot;08:00&quot;))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Giờ tạo đơn: ['07:05', '07:40', '08:00', '09:15', '10:00', '07:30', '08:00', '08:45', '10:00', '11:20']&#10;07:00 - 08:00 : 7 đơn&#10;08:00 - 10:00 : 3 đơn&#10;10:00 - 12:00 : 2 đơn&#10;Cộng ba khung: 12 / 10&#10;Khung giờ không hợp lệ: 10:00 - 08:00&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: list gộp không tăng dần; khung đầu đếm 7 đơn thay vì 3, hai khung sau đếm thiếu, tổng ba khung là 12, lớn hơn 10 đơn thật. Hai list đầu vào đã xếp tăng dần và đúng định dạng, nên lỗi nằm trong hai hàm.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Ghi list <code>times</code> mà <code>load_times</code> của mã hiện tại trả về; chỉ ra cặp phần tử liền kề đầu tiên vi phạm thứ tự tăng dần.</li>
+<li>Tính tay <code>bisect_left(times, "08:00")</code> trên list đó và trên list đã xếp đúng; giải thích vì sao vị trí chèn trên list chưa xếp không còn là "số đơn trước 08:00".</li>
+<li>Vì sao ngày chỉ có một kho gửi đơn thì báo cáo luôn đúng về mặt thứ tự?</li>
+<li>Sau khi sửa <code>load_times</code>, chạy lại kịch bản: tổng ba khung vẫn khác tổng số đơn. Dòng nào gây ra? Lập bảng <code>bisect_left</code> và <code>bisect_right</code> của <code>"08:00"</code>, <code>"10:00"</code>, <code>"12:00"</code>.</li>
+<li>Giải thích vì sao quy ước <code>[start, end)</code> cần <code>bisect_left</code> cho cả hai biên. Nếu quy ước đổi thành <code>[start, end]</code> thì dùng hàm nào?</li>
+<li>Ngoài <code>sorted</code>, có thể gộp hai list đã xếp bằng hàm <code>merge</code> của Session 17. So sánh độ phức tạp hai cách.</li>
+<li>Độ phức tạp thời gian của <code>count_in_window</code> theo n đơn.</li>
+<li>Ghi năm bộ dữ liệu thử: khung rỗng <code>[08:00, 08:00)</code>; khung sai; list rỗng; hai khung liền nhau phủ cả buổi; giờ trùng đúng biên. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>load_times</code> và <code>count_in_window</code> trong <code>dem_don_khung_gio.py</code> đúng đặc tả. Không đổi tên hàm, tham số, thông báo; không dùng vòng lặp đếm từng đơn trong <code>count_in_window</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python dem_don_khung_gio.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex06</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-06</a> rồi chép các tệp vào kho: <code>dem_don_khung_gio.py</code>, <code>test_dem_don_khung_gio.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>dem_don_khung_gio.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

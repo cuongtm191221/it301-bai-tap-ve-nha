@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Nhân viên quét kiện đầu và kiện cuối list giao hôm nay thì máy báo không có; nhật ký ghi thiếu số bước." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-01/minh_hoa.png" /></p>
+<p><em>Nhân viên quét kiện đầu và kiện cuối list giao hôm nay thì máy báo không có; nhật ký ghi thiếu số bước.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng bưu cục của Giao Hàng Nhanh (GHN), công ty chuyển phát với hàng trăm bưu cục trên cả nước.</p>
+<p>Mỗi sáng, bưu cục Thủ Đức nhận list <strong>mã vận đơn</strong> cần giao trong ngày, <strong>đã xếp tăng dần</strong>. Mã có dạng <code>"GH"</code> cộng năm chữ số, cùng độ dài nên so sánh chuỗi cho đúng thứ tự số. Khi nhân viên quét một kiện hàng, máy quét gọi <code>find_order(codes, code)</code> để biết kiện có trong list giao hôm nay không; mỗi lần tra được ghi một dòng nhật ký để đối soát khi khách khiếu nại.</p>
+<p>Nhóm viết hàm theo tìm kiếm nhị phân của Lesson 02, đặc tả:</p>
+<ul>
+<li>Đầu vào: list mã đã xếp tăng dần (có thể rỗng) và mã cần tìm.</li>
+<li>Đầu ra: <code>(vị trí, số bước)</code> nếu có, <code>(None, số bước)</code> nếu không có. <strong>Số bước</strong> là số lần xét <code>codes[mid]</code>, <strong>kể cả lần tìm thấy</strong>.</li>
+<li>Giải thuật: B1 <code>lo = 0</code>, <code>hi = len(codes) - 1</code>, <code>steps = 0</code>; B2 <code>lo &gt; hi</code> thì trả <code>(None, steps)</code>; B3 tính <code>mid</code>, tăng <code>steps</code>, <code>codes[mid] == code</code> thì trả <code>(mid, steps)</code>; B4 <code>codes[mid] &lt; code</code> thì <code>lo = mid + 1</code>, ngược lại <code>hi = mid - 1</code>, quay lại B2.</li>
+</ul>
+<p>Hàm <code>report(codes, code)</code> in dòng nhật ký: <code>"&lt;mã&gt;: vị trí &lt;i&gt;, &lt;s&gt; bước"</code> hoặc <code>"&lt;mã&gt;: không có, &lt;s&gt; bước"</code>.</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): list 8 mã của một tuyến giao; tra mã ở giữa <code>GH10088</code>, mã đầu <code>GH10021</code>, mã cuối <code>GH10230</code>, mã không có <code>GH10100</code>, và tra trên list rỗng (ngày bưu cục nghỉ).</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>GH10088: vị trí 3, 1 bước&#10;GH10021: vị trí 0, 3 bước&#10;GH10230: vị trí 7, 4 bước&#10;GH10100: không có, 3 bước&#10;GH10021: không có, 0 bước&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhân viên bưu cục và nhóm đối soát phản ánh:</p>
+<ul>
+<li>Quét kiện <code>GH10021</code> (kiện đầu list) và <code>GH10230</code> (kiện cuối list), máy báo "không có" dù hai kiện có trong list giao hôm nay; kiện bị để lại kho.</li>
+<li>Nhật ký ghi số bước ít hơn số lần máy thật sự xét: kiện <code>GH10088</code> tìm thấy ngay lần xét đầu tiên mà nhật ký ghi 0 bước.</li>
+<li>Đợt kiểm thử trước chỉ quét kiện <code>GH10088</code> nằm giữa list, vị trí đúng, nên lỗi lọt ra bản phát hành.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02, Lesson 03):</p>
+<ul>
+<li>Đoạn đang xét còn phần tử khi <code>lo &lt;= hi</code>; khi <code>lo == hi</code> đoạn vẫn còn <strong>một</strong> phần tử cần xét.</li>
+<li>Mỗi lần xét <code>codes[mid]</code> là một bước; lệnh đếm phải nằm <strong>trước</strong> mọi lệnh <code>return</code> trong vòng lặp.</li>
+<li>Kiểm thử ở biên: phần tử đầu, phần tử cuối, list rỗng, list một phần tử, mã không có.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>tra_van_don.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_order(codes, code):&#10;    # Tìm code trong list mã vận đơn đã xếp tăng dần.&#10;    # Trả (vị trí hoặc None, số lần xét codes[mid]).&#10;    lo = 0&#10;    hi = len(codes) - 1&#10;    steps = 0&#10;    while lo &lt; hi:&#10;        mid = (lo + hi) // 2&#10;        if codes[mid] == code:&#10;            return mid, steps&#10;        steps += 1&#10;        if codes[mid] &lt; code:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid - 1&#10;    return None, steps&#10;&#10;&#10;def report(codes, code):&#10;    # Dòng nhật ký tra cứu: &quot;&lt;mã&gt;: vị trí &lt;i&gt;, &lt;s&gt; bước&quot; hoặc &quot;&lt;mã&gt;: không có, &lt;s&gt; bước&quot;.&#10;    index, steps = find_order(codes, code)&#10;    if index is None:&#10;        return f&quot;{code}: không có, {steps} bước&quot;&#10;    return f&quot;{code}: vị trí {index}, {steps} bước&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    codes = [&quot;GH10021&quot;, &quot;GH10047&quot;, &quot;GH10052&quot;, &quot;GH10088&quot;, &quot;GH10113&quot;, &quot;GH10160&quot;, &quot;GH10194&quot;, &quot;GH10230&quot;]&#10;    for code in [&quot;GH10088&quot;, &quot;GH10021&quot;, &quot;GH10230&quot;, &quot;GH10100&quot;]:&#10;        print(report(codes, code))&#10;    print(report([], &quot;GH10021&quot;))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>GH10088: vị trí 3, 0 bước&#10;GH10021: không có, 2 bước&#10;GH10230: không có, 3 bước&#10;GH10100: không có, 2 bước&#10;GH10021: không có, 0 bước&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: mã giữa vẫn tìm được nhưng ghi 0 bước thay vì 1; mã đầu và mã cuối bị báo không có; số bước của bốn dòng tra trên list 8 mã đều thiếu. Dữ liệu vào không đổi và đã xếp tăng dần, nên lỗi nằm trong <code>find_order</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại khi tra <code>GH10021</code>: ghi từng vòng gồm <code>lo</code>, <code>hi</code>, <code>mid</code>, <code>codes[mid]</code>, <code>steps</code> và quyết định; ghi lý do vòng lặp dừng.</li>
+<li>Dòng nào làm mã đầu và mã cuối bị báo không có? Lỗi trái với bước nào của giải thuật? Vì sao mã giữa <code>GH10088</code> không bị ảnh hưởng?</li>
+<li>Dòng nào làm số bước bị thiếu? Vì sao vòng tìm thấy không được đếm? Lỗi trái với bước nào?</li>
+<li>Chạy tay lại khi tra <code>GH10230</code> sau khi sửa cả hai lỗi: ghi bảng các vòng và kết quả.</li>
+<li>Với list 1.000 mã, số bước nhiều nhất là bao nhiêu? Vì sao? Mã nào chỉ cần 1 bước?</li>
+<li>Vì sao <code>report([], "GH10021")</code> phải in 0 bước? Hàm sau khi sửa có truy cập <code>codes[mid]</code> nào không?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>find_order</code> theo n mã.</li>
+<li>Ghi năm bộ dữ liệu thử: list rỗng; list một mã (có và không có); mã đầu; mã cuối; mã không có. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>find_order</code> trong <code>tra_van_don.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi nhật ký; không dùng <code>in</code>, <code>index()</code>, module <code>bisect</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python tra_van_don.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex01</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-01">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-01</a> rồi chép các tệp vào kho: <code>tra_van_don.py</code>, <code>test_tra_van_don.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>tra_van_don.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

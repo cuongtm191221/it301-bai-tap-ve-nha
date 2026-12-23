@@ -1,0 +1,46 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Mỗi tối hệ thống tính cước cho cả trăm nghìn đơn; bảng cước sửa tay từng bị gõ trùng ngưỡng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-11/minh_hoa.png" /></p>
+<p><em>Mỗi tối hệ thống tính cước cho cả trăm nghìn đơn; bảng cước sửa tay từng bị gõ trùng ngưỡng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tính cước của Giao Hàng Nhanh (GHN).</p>
+<p>Cước giao hàng phụ thuộc <strong>vùng</strong> (nội thành, ngoại thành, liên tỉnh) và <strong>khối lượng</strong> kiện. Mỗi vùng có một bảng cước riêng, lưu trong dict <code>TABLES</code> (có sẵn): tên vùng → <code>(ngưỡng, cước)</code>, với <code>ngưỡng</code> là list gam tăng dần và <code>cước</code> nhiều hơn <code>ngưỡng</code> một mức (mức cuối cho kiện vượt ngưỡng lớn nhất). Chữ <strong>"đến"</strong> trong bảng công bố gồm cả ngưỡng: nội thành "đến 500 g: 22.000 đồng" nghĩa là kiện đúng 500 g tính 22.000 đồng.</p>
+<p>Bộ phận kinh doanh sửa bảng cước vài lần mỗi năm bằng tay. Đã có lần một ngưỡng bị gõ trùng (<code>[500, 500, 2000]</code>), tra bằng <code>bisect</code> vẫn ra số nhưng sai mức, và hàng nghìn đơn bị tính sai trước khi có người phát hiện. Vì vậy hàm tính cước phải <strong>kiểm tra bảng</strong> trước khi tra, và <strong>từ chối</strong> bảng lỗi bằng một thông báo rõ ràng.</p>
+<p>Mỗi tối, hệ thống tính cước cho toàn bộ đơn trong ngày (tới 100.000 đơn) để xuất hóa đơn cho shop. Nhóm dùng <code>bisect</code> (Lesson 04) để tra mức thay cho chuỗi <code>if … elif</code> dài khác nhau ở từng vùng.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>table_error(limits, fees)</code></strong>: <code>None</code> nếu bảng hợp lệ; ngược lại trả lý do, kiểm tra theo thứ tự: số mức cước không bằng số ngưỡng cộng một trả <code>số mức cước phải nhiều hơn số ngưỡng một</code>; có ngưỡng không dương hoặc không tăng ngặt trả <code>ngưỡng phải dương và tăng dần</code>.</p>
+<p><strong>2.2. <code>quote(zone, weight, tables)</code></strong>: cước (số nguyên) của một kiện. Tên vùng qua <code>normalize</code> (có sẵn). Kiểm tra theo thứ tự và trả đúng từng chữ:</p>
+<pre><code>Vùng không hợp lệ: hải đảo&#10;Khối lượng không hợp lệ: 0&#10;Bảng cước lỗi (nội thành): ngưỡng phải dương và tăng dần&#10;</code></pre>
+<p><strong>2.3. <code>quote_many(orders, tables)</code></strong>: <code>orders</code> là list <code>(mã đơn, vùng, gam)</code>. Mỗi đơn một dòng <code>GH101 | nội thành | 500 g | 22000</code> (vùng đã chuẩn hóa); đơn lỗi in <code>GH105 | lỗi: &lt;thông báo của 2.2&gt;</code> và <strong>không</strong> cộng vào tổng. Dòng cuối <code>Tổng cước: &lt;tổng&gt;</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đúng ngưỡng.</strong> Ở mọi vùng, kiện đúng bằng một ngưỡng tính mức của ngưỡng đó; kiện ngưỡng cộng 1 gam tính mức trên.</p>
+<p><strong>Bẫy 2 — Tên vùng khác kiểu và vùng lạ.</strong> <code>" ngoại thành "</code>, <code>"LIÊN TỈNH"</code> hợp lệ; <code>"hải đảo"</code> trả thông báo vùng.</p>
+<p><strong>Bẫy 3 — Bảng lỗi.</strong> Ngưỡng trùng, ngưỡng không dương, thiếu hoặc thừa mức cước đều bị từ chối với lý do đúng; không bao giờ trả một con số từ bảng lỗi.</p>
+<p><strong>Bẫy 4 — Khối lượng không dương, list đơn rỗng.</strong> Khối lượng 0 hoặc âm trả thông báo; list đơn rỗng chỉ có dòng <code>Tổng cước: 0</code>. Không sửa <code>tables</code>.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 đơn, ba vùng: xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_cuoc_vung.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>GH101 | nội thành | 500 g | 22000&#10;GH102 | ngoại thành | 3000 g | 42000&#10;GH103 | liên tỉnh | 3001 g | 68000&#10;GH104 | liên tỉnh | 120 g | 32000&#10;GH105 | lỗi: Vùng không hợp lệ: hải đảo&#10;GH106 | lỗi: Khối lượng không hợp lệ: 0&#10;Tổng cước: 164000&#10;Bảng cước lỗi (nội thành): ngưỡng phải dương và tăng dần&#10;Bảng cước lỗi (nội thành): số mức cước phải nhiều hơn số ngưỡng một&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thích chọn <code>bisect_left</code> hay <code>bisect_right</code> theo quy tắc "đến" gồm cả ngưỡng; lập bảng hai hàm cho 500, 501, 3000, 3001 gam ở vùng liên tỉnh.</li>
+<li>Chạy tay <code>bisect_left</code> trên bảng lỗi <code>[500, 500, 2000]</code> với 500 gam và 700 gam: vì sao tra vẫn ra số mà sai ý nghĩa?</li>
+<li>Thiết kế <code>quote</code> theo bước (B1, B2, …) và lưu đồ, đúng thứ tự kiểm tra.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo m đơn và k ngưỡng mỗi bảng. Kiểm tra bảng trong mỗi lần <code>quote</code> có làm chậm không? Đề xuất cách kiểm tra mỗi bảng một lần.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bang_cuoc_vung.py</code>. Không đổi tên, tham số, thông báo; <code>TABLES</code> và hàm ghi "Có sẵn" giữ nguyên; được thêm hàm phụ.</li>
+<li>Tra mức bằng <code>bisect</code>; không dùng chuỗi <code>if … elif</code> theo khối lượng; không sửa <code>tables</code>.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python bang_cuoc_vung.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ chọn hàm <code>bisect</code> và chỗ kiểm tra bảng.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex11</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-11">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-11</a> rồi chép các tệp vào kho: <code>bang_cuoc_vung.py</code>, <code>test_bang_cuoc_vung.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_cuoc_vung.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

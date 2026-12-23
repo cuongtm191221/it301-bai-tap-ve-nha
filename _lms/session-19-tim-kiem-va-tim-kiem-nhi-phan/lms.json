@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Lỗi máy quét báo \"không có\" với kiện đầu và cuối list giao hàng của GHN",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7785
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Lỗi kiện mới nhập kho quét lại báo \"không có\" ở bưu cục GHN",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7468
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Lỗi màn hình \"Đơn ưu tiên\" của khách VIP ở GHN",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7854
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Lỗi tính cước kiện đúng bằng ngưỡng khối lượng của GHN",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7038
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Lỗi máy gom đơn đứng yên khi tra mã tuyến ở GHN",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7193
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Lỗi báo cáo số đơn theo khung giờ đếm trùng ở bưu cục GHN",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8154
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Lỗi tổng đài tra đơn của khách thiếu đơn và báo IndexError ở GHN",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8108
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Lỗi chèn đơn vào lịch lấy hàng sai thứ tự đặt của GHN",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8213
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Đối soát hàng loạt mã vận đơn cuối ca ở bưu cục GHN",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6411
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Bảng điện tử chuyến xe trung chuyển ở kho tổng GHN",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6863
+ },
+ {
+  "n": 11,
+  "t": "Bài 11: Tính cước theo vùng và khối lượng cho hóa đơn shop của GHN",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6640
+ },
+ {
+  "n": 12,
+  "t": "Bài 12: Hàng chờ giao theo giờ hẹn trên ứng dụng tài xế GHN",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6810
+ },
+ {
+  "n": 13,
+  "t": "Bài 13: Lịch sử đơn của khách trên màn hình tổng đài GHN",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6820
+ },
+ {
+  "n": 14,
+  "t": "Bài 14: Chọn tải trọng xe trung chuyển nhỏ nhất ở kho tổng GHN",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6368
+ },
+ {
+  "n": 15,
+  "t": "Bài 15: Phản biện mã do AI viết: báo cáo số đơn theo khung giờ của GHN",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 7378
+ },
+ {
+  "n": 16,
+  "t": "Bài 16: Gán đơn cho bưu cục gần nhất dọc quốc lộ 1A của GHN",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6378
+ },
+ {
+  "n": 17,
+  "t": "Bài 17: Chọn cách tra mã vận đơn cho máy quét ở kho GHN",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6445
+ },
+ {
+  "n": 18,
+  "t": "Bài 18: Sổ kệ hàng luôn xếp theo mã ở kho phân loại GHN",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7039
+ },
+ {
+  "n": 19,
+  "t": "Bài 19: Tìm kiếm nhị phân đệ quy cho thư viện tra cứu chung của GHN",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6517
+ },
+ {
+  "n": 20,
+  "t": "Bài 20: Bảng xếp hạng bưu tá GHN cập nhật theo lô",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7458
+ }
+]

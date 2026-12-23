@@ -1,0 +1,45 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Tổng đài viên cần mọi đơn của khách trong vài giây, trên kho hai trăm nghìn đơn đã xếp theo khách và thời gian." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-13/minh_hoa.png" /></p>
+<p><em>Tổng đài viên cần mọi đơn của khách trong vài giây, trên kho hai trăm nghìn đơn đã xếp theo khách và thời gian.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tổng đài của Giao Hàng Nhanh (GHN).</p>
+<p>Khi khách gọi, tổng đài viên cần <strong>lịch sử đơn</strong> của khách: có bao nhiêu đơn, đơn đầu tiên, đơn gần nhất, và các đơn trong một khoảng thời gian (khách hỏi "tuần trước tôi gửi gì"). Dữ liệu là list dict, mỗi đơn có <code>"khach"</code> (mã khách), <code>"luc"</code> (thời điểm tạo, chuỗi <code>"YYYY-MM-DD HH:MM"</code>, so sánh chuỗi đúng thứ tự thời gian) và <code>"ma"</code> (mã đơn). List <strong>đã xếp tăng dần theo <code>(mã khách, thời điểm)</code></strong>, nên mọi đơn của một khách đứng liền nhau và theo thứ tự thời gian.</p>
+<p>Kho có 200.000 đơn, tổng đài nhận hàng chục nghìn cuộc gọi mỗi ngày, và khách phải chờ máy trong lúc hệ thống tra. Bản cũ duyệt cả list cho mỗi cuộc gọi và đã chậm. Module <code>bisect</code> chỉ so sánh trực tiếp phần tử, trong khi ở đây phần tử là dict và cần so theo <strong>khóa</strong>, nên nhóm tự viết hai biến thể tìm kiếm nhị phân của Lesson 04 nhận thêm hàm khóa <code>key</code>. Hai vị trí tìm được, vị trí đầu nhóm và vị trí ngay sau nhóm, cho cả số đơn (hiệu hai vị trí) lẫn danh sách đơn (lát cắt), giống cách <code>bisect_right</code> trừ <code>bisect_left</code> đếm số học viên cùng điểm ở bài đọc.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>lower_bound(items, key, value)</code></strong>: chỉ số nhỏ nhất <code>i</code> có <code>key(items[i]) &gt;= value</code>, hoặc <code>len(items)</code>. <strong><code>upper_bound(items, key, value)</code></strong>: chỉ số nhỏ nhất <code>i</code> có <code>key(items[i]) &gt; value</code>, hoặc <code>len(items)</code>. Hai hàm tự viết theo vị trí chèn của Lesson 04 (ghi <code>ket_qua</code>, tìm tiếp bên trái), không dừng khi bằng nhau.</p>
+<p><strong>2.2. <code>orders_of(orders, customer)</code></strong>: list mã đơn của khách theo thứ tự thời gian, lấy bằng một lát cắt giữa hai vị trí; dùng khóa <code>by_customer</code> (có sẵn).</p>
+<p><strong>2.3. <code>orders_in_period(orders, customer, start, end)</code></strong>: mã đơn của khách có thời điểm trong <code>[start, end)</code> (gồm <code>start</code>, không gồm <code>end</code>); dùng khóa <code>by_customer_time</code> (có sẵn) với giá trị tuple <code>(customer, start)</code>, <code>(customer, end)</code>. <code>start &gt; end</code> trả:</p>
+<pre><code>Khoảng thời gian không hợp lệ: 2026-12-03 - 2026-12-01&#10;</code></pre>
+<p><strong>2.4. <code>summary(orders, customer)</code></strong>: <code>KH03: 3 đơn, đầu tiên GH322, gần nhất GH611</code>, hoặc <code>KH04: không có đơn</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Khách nhiều đơn.</strong> Mọi đơn của khách phải có mặt, kể cả đơn đầu nhóm; hàm tìm nhị phân thường của Lesson 02 dừng ở một đơn bất kỳ trong nhóm.</p>
+<p><strong>Bẫy 2 — Khách không có, khách nhỏ hơn hoặc lớn hơn mọi mã.</strong> <code>KH04</code> (nằm giữa), <code>KH00</code>, <code>KH09</code> đều trả list rỗng; hai vị trí trả về bằng nhau.</p>
+<p><strong>Bẫy 3 — Biên thời gian.</strong> Đơn đúng thời điểm <code>end</code> không thuộc khoảng; khoảng <code>[t, t)</code> rỗng; khoảng ngược trả thông báo. Khóa tuple phải giữ được việc so mã khách trước, thời điểm sau.</p>
+<p><strong>Bẫy 4 — List rỗng, không sửa dữ liệu.</strong> List rỗng trả kết quả rỗng; list đơn và các dict không bị sửa.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 đơn, 20.000 lần <code>orders_of</code>: xong trong <strong>2 giây</strong> (mỗi lần O(log n + k) với k đơn của khách).</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python lich_su_don.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>KH03: 3 đơn, đầu tiên GH322, gần nhất GH611&#10;KH07: 2 đơn, đầu tiên GH455, gần nhất GH620&#10;KH04: không có đơn&#10;KH00: không có đơn&#10;KH09: không có đơn&#10;['GH507']&#10;['GH507', 'GH611']&#10;Khoảng thời gian không hợp lệ: 2026-12-03 - 2026-12-01&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>lower_bound</code>, <code>upper_bound</code> từng bước và lưu đồ; chỉ ra đúng một chỗ khác nhau giữa hai hàm. Chạy tay cả hai với khóa mã khách và giá trị <code>"KH03"</code> trên list kịch bản.</li>
+<li>Giải thích vì sao <code>orders_in_period</code> dùng được <code>lower_bound</code> với tuple <code>(customer, start)</code>: so sánh tuple diễn ra thế nào khi mã khách khác nhau, khi mã khách bằng nhau.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp từng hàm theo n đơn và k đơn của khách; so với duyệt cả list.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>lich_su_don.py</code>. Không đổi tên, tham số, thông báo; hàm ghi "Có sẵn" giữ nguyên; được thêm hàm phụ.</li>
+<li>Tự viết tìm nhị phân theo khóa; không dùng module <code>bisect</code>, <code>sort()</code>, <code>sorted()</code>; không duyệt cả list đơn.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python lich_su_don.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ khác nhau giữa hai hàm tìm.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex13</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-13">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-13</a> rồi chép các tệp vào kho: <code>lich_su_don.py</code>, <code>test_lich_su_don.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>lich_su_don.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

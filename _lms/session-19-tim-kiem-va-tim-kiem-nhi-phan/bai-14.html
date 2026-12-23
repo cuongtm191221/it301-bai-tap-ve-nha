@@ -1,0 +1,44 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Kiện lên xe theo thứ tự băng chuyền; ban điều phối cần xe nhỏ nhất chở hết trong số chuyến cho phép." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-14/minh_hoa.png" /></p>
+<p><em>Kiện lên xe theo thứ tự băng chuyền; ban điều phối cần xe nhỏ nhất chở hết trong số chuyến cho phép.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm vận tải của Giao Hàng Nhanh (GHN).</p>
+<p>Xe trung chuyển chở kiện từ kho tổng tới bưu cục <strong>theo đúng thứ tự</strong> trên băng chuyền (thứ tự đã tối ưu cho việc dỡ hàng, không được đảo). Mỗi chuyến, nhân viên xếp kiện lần lượt lên xe; kiện tiếp theo làm xe vượt <strong>tải trọng</strong> thì chuyến đó khởi hành và kiện này sang chuyến sau. Ban điều phối cho phép tối đa <code>max_trips</code> chuyến mỗi ca và cần chọn <strong>xe có tải trọng nhỏ nhất</strong> đủ chở hết (thuê xe lớn tốn tiền).</p>
+<p>Quan sát then chốt: tải trọng càng lớn thì số chuyến <strong>không tăng</strong>. Vì vậy trên trục tải trọng từ khối lượng kiện nặng nhất tới tổng khối lượng, điều kiện "chở hết trong <code>max_trips</code> chuyến" có dạng <em>sai, sai, …, sai, đúng, đúng, …, đúng</em>. Tải trọng cần tìm là <strong>vị trí đầu tiên điều kiện đúng</strong>: đúng ý tưởng vị trí chèn của Lesson 04, chỉ khác là "phần tử" ở vị trí <code>mid</code> được <strong>tính</strong> bằng một lần mô phỏng xếp kiện thay vì đọc từ list. Thử lần lượt từng tải trọng thì quá chậm khi tổng khối lượng tới hàng chục triệu kg. Bản thử nghiệm đầu tiên của nhóm làm đúng như vậy và chạy hơn nửa giờ cho một ca; ban điều phối cần kết quả trong vài giây để kịp gọi xe trước giờ xuất kho.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>trips_needed(weights, capacity)</code></strong>: số chuyến khi xếp lần lượt với tải trọng <code>capacity</code> (giả định mọi kiện không nặng hơn <code>capacity</code>).</p>
+<p><strong>2.2. <code>min_capacity(weights, max_trips)</code></strong>: trả tuple <code>(tải trọng nhỏ nhất, số lần gọi trips_needed)</code>. Tìm nhị phân trên đoạn <code>[max(weights), sum(weights)]</code>. Dữ liệu sai trả đúng từng chữ, kiểm tra theo thứ tự:</p>
+<pre><code>Không có kiện&#10;Số chuyến không hợp lệ: 0&#10;Khối lượng không hợp lệ: 0&#10;</code></pre>
+<p><strong>2.3. <code>plan(weights, capacity)</code></strong>: list các chuyến, mỗi chuyến là list khối lượng theo thứ tự xếp. Ban điều phối in kế hoạch này cho nhân viên kho để biết kiện nào lên chuyến nào; tổng mỗi chuyến không vượt tải trọng.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đoạn tìm.</strong> Tải trọng nhỏ hơn kiện nặng nhất không bao giờ hợp lệ; tải trọng bằng tổng khối lượng luôn chở hết trong 1 chuyến. Đoạn tìm sai (bắt đầu từ 0 hoặc 1) làm <code>trips_needed</code> sai nghĩa.</p>
+<p><strong>Bẫy 2 — Đúng nhỏ nhất.</strong> Với kết quả <code>c</code>: chở hết trong <code>max_trips</code> chuyến, và <code>c - 1</code> thì không (trừ khi <code>c</code> là kiện nặng nhất). Không dừng ngay ở lần đầu điều kiện đúng.</p>
+<p><strong>Bẫy 3 — Nhiều chuyến hơn số kiện.</strong> <code>max_trips</code> lớn hơn hoặc bằng số kiện: kết quả là kiện nặng nhất.</p>
+<p><strong>Bẫy 4 — Dữ liệu sai.</strong> List rỗng, số chuyến không dương, kiện không dương: trả thông báo, không tìm.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 kiện, 250 chuyến: xong trong <strong>2 giây</strong>; số lần gọi <code>trips_needed</code> không quá số bit của tổng khối lượng cộng 1.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python tai_trong_xe.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>3 chuyến -&gt; (49, 7)&#10;1 chuyến -&gt; (108, 7)&#10;8 chuyến -&gt; (30, 6)&#10;10 chuyến -&gt; (30, 6)&#10;Kế hoạch: [[12, 7, 30], [8, 15, 22], [5, 9]]&#10;Không có kiện | Số chuyến không hợp lệ: 0 | Khối lượng không hợp lệ: 0&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thích bằng lời vì sao số chuyến không tăng khi tải trọng tăng, và vì sao điều đó cho phép tìm nhị phân. Lập bảng <code>trips_needed(weights, c)</code> của kịch bản với c = 30, 40, 48, 49, 60, 108.</li>
+<li>Giải thuật <code>min_capacity</code> từng bước (B1, B2, …) và lưu đồ; ghi rõ câu bất biến của vòng lặp. Chạy tay với <code>max_trips = 3</code>: ghi <code>lo</code>, <code>hi</code>, <code>mid</code>, số chuyến và quyết định mỗi vòng.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo n kiện và S tổng khối lượng; so với thử lần lượt từng tải trọng.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>tai_trong_xe.py</code>. Không đổi tên, tham số, thông báo; được thêm hàm phụ.</li>
+<li>Tìm nhị phân tự viết trên đoạn tải trọng; không thử lần lượt; không đảo thứ tự kiện; không dùng module <code>bisect</code>.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python tai_trong_xe.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ ghi kết quả và thu hẹp đoạn.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex14</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-14">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-14</a> rồi chép các tệp vào kho: <code>tai_trong_xe.py</code>, <code>test_tai_trong_xe.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>tai_trong_xe.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

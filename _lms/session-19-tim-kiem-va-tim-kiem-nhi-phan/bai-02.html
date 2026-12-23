@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Kiện vừa nhập kho quét lại thì báo không có, có kiện lại hiện hai lần trên list giao." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-02/minh_hoa.png" /></p>
+<p><em>Kiện vừa nhập kho quét lại thì báo không có, có kiện lại hiện hai lần trên list giao.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng bưu cục của Giao Hàng Nhanh (GHN).</p>
+<p>Bưu cục Thủ Đức giữ list <strong>mã vận đơn</strong> cần giao trong ngày, <strong>đã xếp tăng dần</strong> (mã dạng <code>"GH"</code> cộng năm chữ số, cùng độ dài). Máy quét kiểm tra kiện bằng <code>has_code(codes, code)</code> (có sẵn, tìm nhị phân bằng <code>bisect_left</code> như Lesson 04), nên list phải <strong>luôn tăng dần</strong>.</p>
+<p>Trong ngày, kiện mới đến liên tục: kiện chuyển hoàn từ bưu cục khác, kiện khách gửi bổ sung. Nhóm cần hàm <code>add_code(codes, code)</code> theo đặc tả:</p>
+<ul>
+<li>Đầu vào: list mã đã xếp tăng dần (có thể rỗng) và mã mới.</li>
+<li>Xử lý: <strong>chèn đúng vị trí</strong> để list vẫn tăng dần; <strong>mã đã có thì không thêm</strong> (một kiện chỉ giao một lần).</li>
+<li>Đầu ra: <code>True</code> nếu đã thêm, <code>False</code> nếu mã đã có. Hàm sửa trực tiếp list <code>codes</code>.</li>
+<li>Giải thuật: B1 tìm vị trí chèn <code>i = bisect_left(codes, code)</code>; B2 nếu <code>i &lt; len(codes)</code> và <code>codes[i] == code</code> thì trả <code>False</code>; B3 chèn <code>code</code> vào vị trí <code>i</code>, trả <code>True</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): list sáng có 4 mã; trong ngày đến lần lượt <code>GH10052</code>, <code>GH10199</code>, <code>GH10047</code> (bưu cục khác gửi trùng), <code>GH10005</code>. In kết quả từng lần thêm, list sau cùng, rồi kiểm tra bốn mã bằng <code>has_code</code>.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Thêm GH10052 -&gt; True&#10;Thêm GH10199 -&gt; True&#10;Thêm GH10047 -&gt; False&#10;Thêm GH10005 -&gt; True&#10;List giao: ['GH10005', 'GH10021', 'GH10047', 'GH10052', 'GH10088', 'GH10160', 'GH10199']&#10;Có GH10052 ? True&#10;Có GH10005 ? True&#10;Có GH10047 ? True&#10;Có GH10100 ? False&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhân viên bưu cục phản ánh:</p>
+<ul>
+<li>Kiện <code>GH10052</code> và <code>GH10005</code> vừa nhập kho, quét lại thì máy báo "không có"; kiện bị để lại kho.</li>
+<li>Kiện <code>GH10047</code> xuất hiện hai lần trên list giao, tài xế bị giao hai lần cùng một kiện.</li>
+<li>Kiểm thử trước chỉ thêm mã lớn hơn mọi mã đang có, máy quét đều báo đúng, nên lỗi lọt ra bản phát hành.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01, Lesson 04):</p>
+<ul>
+<li>Tìm kiếm nhị phân chỉ đúng khi list <strong>tăng dần</strong>; <code>append</code> đặt phần tử mới ở cuối nên có thể phá thứ tự, và hàm tìm trả sai mà <strong>không báo lỗi</strong>.</li>
+<li>Vị trí chèn <code>bisect_left(codes, code)</code> cho biết chèn ở đâu để giữ thứ tự; nếu tại đó đúng là <code>code</code> thì mã đã có.</li>
+<li><code>list.insert</code> dời các phần tử phía sau sang phải nên mỗi lần chèn tốn O(n), còn tìm vị trí chỉ tốn khoảng log n bước.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>nap_ma.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>from bisect import bisect_left&#10;&#10;&#10;def has_code(codes, code):&#10;    # Tìm nhị phân trên list đã xếp tăng dần: True nếu code có trong codes.&#10;    i = bisect_left(codes, code)&#10;    return i &lt; len(codes) and codes[i] == code&#10;&#10;&#10;def add_code(codes, code):&#10;    # Thêm code vào list giao hôm nay. Trả True nếu đã thêm.&#10;    codes.append(code)&#10;    return True&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    codes = [&quot;GH10021&quot;, &quot;GH10047&quot;, &quot;GH10088&quot;, &quot;GH10160&quot;]&#10;    for code in [&quot;GH10052&quot;, &quot;GH10199&quot;, &quot;GH10047&quot;, &quot;GH10005&quot;]:&#10;        print(&quot;Thêm&quot;, code, &quot;-&gt;&quot;, add_code(codes, code))&#10;    print(&quot;List giao:&quot;, codes)&#10;    for code in [&quot;GH10052&quot;, &quot;GH10005&quot;, &quot;GH10047&quot;, &quot;GH10100&quot;]:&#10;        print(&quot;Có&quot;, code, &quot;?&quot;, has_code(codes, code))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Thêm GH10052 -&gt; True&#10;Thêm GH10199 -&gt; True&#10;Thêm GH10047 -&gt; True&#10;Thêm GH10005 -&gt; True&#10;List giao: ['GH10021', 'GH10047', 'GH10088', 'GH10160', 'GH10052', 'GH10199', 'GH10047', 'GH10005']&#10;Có GH10052 ? False&#10;Có GH10005 ? False&#10;Có GH10047 ? True&#10;Có GH10100 ? False&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: list sau cùng không còn tăng dần và có hai lần <code>GH10047</code>; <code>has_code</code> báo sai hai mã dù chúng có trong list. Hàm <code>has_code</code> không đổi so với bản đúng, nên lỗi nằm ở cách <code>add_code</code> đưa mã vào list.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Ghi list <code>codes</code> sau từng lần gọi <code>add_code</code> của mã hiện tại trong kịch bản.</li>
+<li>Chạy tay <code>has_code(codes, "GH10052")</code> trên list cuối của mã hiện tại: ghi các vòng tìm (hoặc giá trị <code>bisect_left</code> trả về) và giải thích vì sao kết quả là <code>False</code>.</li>
+<li>Vì sao đợt kiểm thử trước (chỉ thêm mã lớn hơn mọi mã đang có) không lộ lỗi? Lỗi này trái với điều kiện nào của tìm kiếm nhị phân?</li>
+<li>Dòng nào làm <code>GH10047</code> có hai lần? Đặc tả yêu cầu gì?</li>
+<li>Chạy tay bản đã sửa khi thêm <code>GH10047</code>: ghi <code>i</code>, <code>codes[i]</code> và giá trị trả về.</li>
+<li>So sánh hai cách giữ list tăng dần: chèn đúng vị trí, và <code>append</code> rồi <code>sort()</code> mỗi lần thêm. Chi phí mỗi lần thêm của từng cách là bao nhiêu theo n?</li>
+<li>Độ phức tạp thời gian của <code>add_code</code> sau khi sửa: tìm vị trí tốn bao nhiêu, chèn tốn bao nhiêu?</li>
+<li>Ghi bốn bộ dữ liệu thử: list rỗng; chèn ở đầu; chèn ở cuối; mã trùng. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>add_code</code> trong <code>nap_ma.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không sửa <code>has_code</code>; không dùng <code>sort()</code>, <code>sorted()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python nap_ma.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 4 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex02</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-02</a> rồi chép các tệp vào kho: <code>nap_ma.py</code>, <code>test_nap_ma.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>nap_ma.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

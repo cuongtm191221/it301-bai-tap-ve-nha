@@ -1,0 +1,52 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Đồng nghiệp đề xuất viết tìm nhị phân bằng đệ quy; bản lát cắt gọn hơn nhưng liệu có nhanh không?" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-19/minh_hoa.png" /></p>
+<p><em>Đồng nghiệp đề xuất viết tìm nhị phân bằng đệ quy; bản lát cắt gọn hơn nhưng liệu có nhanh không?</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm thư viện dùng chung của Giao Hàng Nhanh (GHN).</p>
+<p>Nhóm đang gom các hàm tra cứu vào một thư viện chung cho mọi ứng dụng. Một đồng nghiệp đề xuất viết tìm kiếm nhị phân bằng <strong>đệ quy</strong> (Session 03) vì "khớp với giải thuật bằng lời": đoạn rỗng thì không có; xét phần tử giữa; bằng thì xong; nhỏ hơn thì <strong>tìm tiếp trên nửa phải</strong>, lớn hơn thì <strong>tìm tiếp trên nửa trái</strong>. Mỗi lời gọi đệ quy giải bài toán nhỏ hơn ít nhất một nửa, nên độ sâu đệ quy chỉ khoảng log n, không gặp <code>RecursionError</code> như các bài đệ quy duyệt từng phần tử.</p>
+<p>Có hai cách viết. Cách <strong>chỉ số</strong> truyền <code>lo</code>, <code>hi</code> vào lời gọi đệ quy, list không đổi. Cách <strong>lát cắt</strong> gọi đệ quy trên <code>codes[:mid]</code> hoặc <code>codes[mid + 1:]</code>, nhìn gọn hơn, nhưng vị trí tìm được trong lát cắt bên phải <strong>lệch</strong> so với list gốc, và mỗi lát cắt tạo list mới. Trưởng nhóm yêu cầu cài cả hai, kiểm thử kỹ, rồi nghiên cứu bằng số đo để quyết định đưa bản nào vào thư viện.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>search_rec(codes, code, lo=0, hi=None)</code></strong>: vị trí của <code>code</code> hoặc <code>None</code>; đệ quy theo chỉ số, <code>hi = None</code> nghĩa là <code>len(codes) - 1</code>. Không dùng vòng lặp, không cắt list.</p>
+<p><strong>2.2. <code>search_rec_count(codes, code, lo=0, hi=None)</code></strong>: như 2.1 nhưng trả <code>(vị trí hoặc None, số lần gọi)</code>, đếm cả lần gọi đầu và lần gặp đoạn rỗng.</p>
+<p><strong>2.3. <code>search_slice(codes, code)</code></strong>: đệ quy trên lát cắt; vị trí trả về phải là vị trí trong <strong>list gốc</strong>.</p>
+<p><strong>2.4. <code>max_calls(n)</code></strong>: số lần gọi nhiều nhất của 2.2 trên list n phần tử; bằng số chữ số nhị phân của n cộng 1 (gợi ý: <code>int.bit_length</code>).</p>
+<p>Mọi hàm chỉ dùng điều kiện cơ sở và lời gọi đệ quy; không dùng <code>while</code>, <code>for</code>, <code>in</code>, <code>index()</code>, <code>bisect</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Lệch vị trí ở lát cắt phải.</strong> Tìm <code>GH10230</code> (mã cuối) bằng <code>search_slice</code> phải trả 7, không phải vị trí trong lát cắt cuối cùng.</p>
+<p><strong>Bẫy 2 — Trường hợp cơ sở.</strong> List rỗng, list một phần tử, mã không có: không đệ quy vô hạn, không <code>IndexError</code>.</p>
+<p><strong>Bẫy 3 — Số lần gọi.</strong> Đếm đúng cả lần gặp đoạn rỗng; với mọi n và mọi mã, số lần gọi không vượt <code>max_calls(n)</code>.</p>
+<p><strong>Bẫy 4 — Mọi vị trí.</strong> Tìm từng mã của list phải ra đúng vị trí của nó ở cả hai bản.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> List 1.000.000 mã: không <code>RecursionError</code>, số lần gọi không quá 21.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python tim_de_quy.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>GH10230 | 7 7 (7, 4)&#10;GH10021 | 0 0 (0, 3)&#10;GH10100 | None None (None, 4)&#10;Gọi nhiều nhất: [1, 2, 5, 11, 21]&#10;1.000.000 mã: (999999, 20) (None, 21)&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm, trong trường hợp thường và trong từng bẫy.</li>
+<li>Viết rõ trường hợp cơ sở và bước đệ quy của <code>search_rec</code>; chứng minh hàm luôn dừng. Vẽ cây lời gọi khi tìm <code>GH10230</code>.</li>
+<li>Chạy tay <code>search_slice(codes, "GH10230")</code>: ghi lát cắt, <code>mid</code>, giá trị trả về ở mỗi tầng và phép cộng bù.</li>
+<li>Giải thích công thức <code>max_calls(n)</code>; tính cho n = 8, 1.000, 1.000.000.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp thời gian và bộ nhớ (kể cả ngăn xếp lời gọi) của ba cách: vòng lặp (Lesson 02), đệ quy chỉ số, đệ quy lát cắt.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm trong <code>tim_de_quy.py</code>. Không đổi tên, tham số; được thêm hàm phụ.</li>
+<li>Chỉ dùng đệ quy; không vòng lặp, không <code>in</code>, <code>index()</code>, <code>bisect</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python tim_de_quy.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở trường hợp cơ sở và chỗ cộng bù vị trí.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: với n = 1.000, 10.000, 100.000, 1.000.000, đo bằng <code>timeit</code> thời gian một lượt tra của bản vòng lặp, đệ quy chỉ số, đệ quy lát cắt.</li>
+<li>Giải thích vì sao bản lát cắt chậm dần theo n dù chỉ khoảng log n lần gọi (gợi ý: chi phí tạo lát cắt). Tính tổng số phần tử được chép trong một lượt tra.</li>
+<li>Kết luận gửi nhóm: đưa bản nào vào thư viện chung, vì sao; khi nào đệ quy vẫn đáng dùng. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex19</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-19">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-19</a> rồi chép các tệp vào kho: <code>tim_de_quy.py</code>, <code>test_tim_de_quy.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>tim_de_quy.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

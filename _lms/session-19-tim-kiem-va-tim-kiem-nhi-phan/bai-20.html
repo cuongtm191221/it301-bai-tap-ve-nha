@@ -1,0 +1,53 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điểm thi đua của năm mươi nghìn bưu tá đổi theo từng lô vài phút một; bảng xếp hạng phải tức thì." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-20/minh_hoa.png" /></p>
+<p><em>Điểm thi đua của năm mươi nghìn bưu tá đổi theo từng lô vài phút một; bảng xếp hạng phải tức thì.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm nhân sự vận hành của Giao Hàng Nhanh (GHN).</p>
+<p>Bảng thi đua tháng xếp hạng <strong>bưu tá</strong> theo số đơn giao thành công. Điểm được cập nhật <strong>theo lô</strong>: cứ vài phút, hệ thống nhận một lô <code>(mã bưu tá, số đơn)</code>; số đơn có thể <strong>âm</strong> khi đơn bị hoàn (trừ điểm), nhưng điểm không bao giờ dưới 0. Bưu tá mở ứng dụng để xem <strong>hạng</strong> của mình; màn hình chính hiện <strong>top</strong> bưu tá; phòng nhân sự đếm số bưu tá trong một <strong>khoảng điểm</strong> để xét thưởng.</p>
+<p>Toàn quốc có 50.000 bưu tá. Bản cũ xếp lại cả bảng sau mỗi lô, ngày cao điểm có hàng trăm lô, màn hình xếp hạng chậm. Nhóm giữ thêm một list <code>entries</code> gồm tuple <code>(điểm, mã)</code> <strong>luôn xếp tăng dần</strong>, cập nhật bằng <code>bisect</code> (Lesson 04), cạnh dict <code>score</code> (Session 13) để biết điểm hiện tại của từng người.</p>
+<p>Quy ước hạng: <strong>hạng = 1 + số người có điểm cao hơn hẳn</strong>; người cùng điểm cùng hạng. Top: điểm <strong>giảm dần</strong>, cùng điểm thì mã <strong>tăng dần</strong>. Mẹo tuple: với điểm nguyên, <code>(s + 1,)</code> đứng trước mọi bộ <code>(s + 1, mã)</code>, nên <code>bisect_left(entries, (s + 1,))</code> là số người có điểm <strong>không quá</strong> <code>s</code>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Lớp <code>Leaderboard</code> có <code>score</code> (dict mã → điểm) và <code>entries</code> (list, có sẵn trong <code>__init__</code>):</p>
+<p><strong>2.1. <code>update(batch)</code></strong>: áp từng dòng của lô; bưu tá mới bắt đầu từ 0. Điểm đổi thì xóa bộ cũ và chèn bộ mới đúng vị trí (tìm bằng <code>bisect</code>); điểm không đổi thì bỏ qua. Trả số lần bưu tá đổi điểm.</p>
+<p><strong>2.2. <code>rank(code)</code></strong>: hạng theo quy ước; mã chưa có trả <code>Chưa có bưu tá: BT99</code>.</p>
+<p><strong>2.3. <code>count_between(low, high)</code></strong>: số bưu tá có điểm trong <code>[low, high]</code>, gồm cả hai đầu; khoảng ngược trả 0.</p>
+<p><strong>2.4. <code>top(k)</code></strong>: list mã của k người đứng đầu; <code>k</code> không dương hoặc bảng rỗng trả <code>[]</code>; <code>k</code> lớn hơn số người thì trả tất cả.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Top cắt qua nhóm cùng điểm.</strong> Bảng <code>(10, A), (10, B), (12, C)</code>: top 2 là <code>C, A</code>. Lấy hai phần tử cuối rồi đảo ngược cho ra <code>C, B</code>: sai, vì trong nhóm cùng điểm, mã nhỏ đứng <strong>trước</strong> trong <code>entries</code> nhưng phải được chọn trước.</p>
+<p><strong>Bẫy 2 — Điểm không âm, điểm không đổi.</strong> Trừ quá số điểm đang có thì về 0; dòng làm điểm không đổi không tính là thay đổi, <code>entries</code> không bị chèn trùng.</p>
+<p><strong>Bẫy 3 — Cùng hạng.</strong> Ba người cùng điểm cao nhất đều hạng 1; người kế tiếp hạng 4 nếu điểm thấp hơn.</p>
+<p><strong>Bẫy 4 — Mã chưa có, khoảng ngược, bảng rỗng.</strong> Trả đúng thông báo hoặc giá trị rỗng.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 50.000 bưu tá, 100 lô mỗi lô 500 dòng kèm <code>top(10)</code> và <code>rank</code>: xong trong <strong>2 giây</strong>; <code>entries</code> luôn bằng bảng xếp lại từ <code>score</code>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_xep_hang_buu_ta.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Lô 1 đổi: 5&#10;Top 3: ['BT07', 'BT11', 'BT05']&#10;Lô 2 đổi: 3&#10;Bảng: [(0, 'BT11'), (35, 'BT09'), (40, 'BT05'), (42, 'BT02'), (42, 'BT07'), (42, 'BT13')]&#10;Hạng BT02 : 1&#10;Hạng BT07 : 1&#10;Hạng BT13 : 1&#10;Hạng BT11 : 6&#10;Hạng BT99 : Chưa có bưu tá: BT99&#10;Top 3: ['BT02', 'BT07', 'BT13'] | top 0: []&#10;Điểm 35–42: 5 | khoảng ngược: 0&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng phương thức, trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế <code>update</code> theo bước và lưu đồ: tìm bộ cũ, xóa, chèn bộ mới; vì sao phải giữ <code>score</code> và <code>entries</code> khớp nhau.</li>
+<li>Giải thích mẹo <code>(s + 1,)</code>; chạy tay <code>rank("BT11")</code> và <code>count_between(35, 42)</code> trên bảng sau lô 2 của kịch bản.</li>
+<li>Thiết kế <code>top(k)</code> đúng với Bẫy 1; chạy tay <code>top(2)</code> trên bảng <code>(10, A), (10, B), (12, C)</code>.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp từng phương thức theo n bưu tá, lô b dòng, k; so với xếp lại cả bảng sau mỗi lô.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các phương thức trong <code>bang_xep_hang_buu_ta.py</code>. Không đổi tên, tham số, thông báo; <code>__init__</code> giữ nguyên; được thêm phương thức phụ.</li>
+<li>Cập nhật <code>entries</code> bằng <code>bisect</code>, <code>insert</code>, <code>del</code>; không xếp lại cả <code>entries</code> (được <code>sorted</code> trên nhóm nhỏ trong <code>top</code>).</li>
+<li>Xử lý đủ 5 bẫy; <code>python bang_xep_hang_buu_ta.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ dùng mẹo tuple và chỗ cắt nhóm trong <code>top</code>.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: với 50.000 bưu tá, 20 lô cỡ 10, 500 và 20.000 dòng, đo thời gian của cách giữ <code>entries</code> bằng <code>bisect</code> so với cách cập nhật <code>score</code> rồi <code>sorted</code> cả bảng sau mỗi lô.</li>
+<li>Giải thích kết quả bằng chi phí: mỗi dòng của lô tốn bao nhiêu ở cách thứ nhất; mỗi lô tốn bao nhiêu ở cách thứ hai; lô cỡ nào thì cách thứ hai thắng.</li>
+<li>Kết luận gửi nhóm: lô nhỏ, đều (giờ cao điểm) và lô lớn (tổng kết cuối ngày) nên dùng cách nào. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex20</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-20">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-20</a> rồi chép các tệp vào kho: <code>bang_xep_hang_buu_ta.py</code>, <code>test_bang_xep_hang_buu_ta.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_xep_hang_buu_ta.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

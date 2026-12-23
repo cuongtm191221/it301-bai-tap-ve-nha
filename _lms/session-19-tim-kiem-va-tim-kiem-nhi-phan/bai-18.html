@@ -1,0 +1,53 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Kiện lên xuống kệ liên tục; trưởng ca đếm kiện theo khoảng mã của từng tuyến giao." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-18/minh_hoa.png" /></p>
+<p><em>Kiện lên xuống kệ liên tục; trưởng ca đếm kiện theo khoảng mã của từng tuyến giao.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kho vận của Giao Hàng Nhanh (GHN).</p>
+<p>Mỗi kệ trong kho phân loại giữ một <strong>sổ kệ</strong>: danh sách mã kiện đang nằm trên kệ. Kiện được đặt lên và lấy đi liên tục; nhân viên tra xem kiện có trên kệ không, và trưởng ca đếm số kiện trong một <strong>khoảng mã</strong> (mỗi khoảng mã ứng với một tuyến giao, ví dụ <code>GH10000</code> đến <code>GH19999</code>). Nhóm giữ sổ là list mã <strong>luôn xếp tăng dần, không trùng</strong>, thao tác bằng module <code>bisect</code> (Lesson 04) trong một lớp <code>ShelfIndex</code>. Mã đầu vào có thể viết thường, thừa khoảng trắng; mã rỗng (máy quét lỗi) bị bỏ.</p>
+<p>Có hai trường phái trong nhóm: <strong>chèn đúng chỗ mỗi lần thêm</strong> (list luôn sẵn sàng để tra), hay <strong>thêm vào cuối rồi xếp lại khi cần tra</strong> (thêm rất nhanh, tra phải chờ xếp). Bạn cài cách thứ nhất, rồi nghiên cứu bằng số đo xem khi nào cách thứ hai tốt hơn. Đừng đoán trước kết quả: cả hai cách đều có chỗ tốn O(n), và chỉ số đo thật mới cho biết cách nào hợp với từng loại kệ.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Lớp <code>ShelfIndex</code> có thuộc tính <code>codes</code> (list, có sẵn trong <code>__init__</code>) và các phương thức:</p>
+<p><strong>2.1. <code>add(code)</code></strong>: chèn mã đã chuẩn hóa đúng vị trí; trả <code>True</code> nếu đã thêm, <code>False</code> nếu mã rỗng hoặc đã có.</p>
+<p><strong>2.2. <code>remove(code)</code></strong>: bớt mã; <code>True</code> nếu đã bớt, <code>False</code> nếu không có. <strong><code>contains(code)</code></strong>: <code>True</code>/<code>False</code>.</p>
+<p><strong>2.3. <code>rank(code)</code></strong>: số mã trên kệ <strong>nhỏ hơn</strong> <code>code</code> (có hay không có mã đó).</p>
+<p><strong>2.4. <code>count_range(first, last)</code></strong>: số mã trong đoạn <code>[first, last]</code>, <strong>gồm cả hai đầu</strong>; đoạn ngược trả đúng từng chữ (mã in đã chuẩn hóa):</p>
+<pre><code>Khoảng mã không hợp lệ: GH10200 - GH10100&#10;</code></pre>
+<p>Mọi phương thức tìm vị trí bằng <code>bisect</code>; không duyệt list, không gọi <code>sort()</code>, <code>sorted()</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Mã bẩn và mã trùng.</strong> <code>"gh10021"</code>, <code>" GH10088 "</code> được chuẩn hóa; mã đã có trả <code>False</code>; mã rỗng trả <code>False</code>, không thêm.</p>
+<p><strong>Bẫy 2 — Bớt mã không có.</strong> Bớt hai lần cùng một mã: lần hai <code>False</code>; kệ rỗng: <code>False</code>.</p>
+<p><strong>Bẫy 3 — Hai đầu khoảng.</strong> Mã đúng <code>first</code> hoặc đúng <code>last</code> được đếm; khoảng một mã <code>[x, x]</code> đếm 1 nếu có; khoảng không chứa mã nào trả 0.</p>
+<p><strong>Bẫy 4 — Hạng.</strong> <code>rank</code> của mã không có vẫn đúng (số mã nhỏ hơn nó); kệ rỗng trả 0.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 thao tác trộn lẫn thêm, bớt, tra, đếm: xong trong <strong>2 giây</strong>; cuối cùng <code>codes</code> vẫn tăng dần, không trùng.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python so_ke_hang.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Thêm 'GH10088' -&gt; True&#10;Thêm 'gh10021' -&gt; True&#10;Thêm 'GH10230' -&gt; True&#10;Thêm 'GH10047' -&gt; True&#10;Thêm ' GH10088 ' -&gt; False&#10;Thêm '' -&gt; False&#10;Thêm 'GH10160' -&gt; True&#10;Kệ: ['GH10021', 'GH10047', 'GH10088', 'GH10160', 'GH10230']&#10;Bớt GH10047: True | bớt lại: False&#10;Có gh10160? True | hạng GH10100: 2&#10;Đếm GH10021 – GH10160: 3&#10;Đếm GH10200 – GH10100: Khoảng mã không hợp lệ: GH10200 - GH10100&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Bạn phụ trách trọn tính năng và phải thực hiện đủ ba phần:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng phương thức, trong trường hợp thường và trong từng bẫy.</li>
+<li>Với mỗi phương thức, chọn <code>bisect_left</code> hay <code>bisect_right</code> và giải thích; chỉ ra chỗ phải kiểm tra <code>codes[i] == code</code> (vị trí chèn không phải vị trí tìm thấy). Lưu đồ cho <code>count_range</code>.</li>
+<li>Chạy tay <code>count_range("GH10021", "gh10160")</code> trên kệ của kịch bản: ghi hai vị trí và kết quả.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp từng phương thức theo n mã: tìm vị trí, chèn, xóa.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các phương thức trong <code>so_ke_hang.py</code>. Không đổi tên, tham số, thông báo; <code>normalize</code>, <code>__init__</code> giữ nguyên; được thêm phương thức phụ.</li>
+<li>Dùng <code>bisect</code>; không duyệt list, không dùng <code>sort()</code>, <code>sorted()</code>, <code>in</code> trên list, <code>set</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python so_ke_hang.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ chọn hàm <code>bisect</code>.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: cài cách "thêm vào cuối, đánh dấu chưa xếp, xếp lại ngay trước lần tra kế tiếp". Với 60.000 thao tác và tỉ lệ tra 1%, 10%, 50%, đo bằng <code>time.perf_counter</code> hai cách.</li>
+<li>Giải thích kết quả bằng chi phí: <code>insort</code> tốn bao nhiêu mỗi lần thêm; xếp lại tốn bao nhiêu; Timsort (Session 17) xếp list "gần như đã xếp" nhanh thế nào.</li>
+<li>Kết luận gửi nhóm: kệ nào (nhiều thêm, ít tra; hay tra liên tục) nên dùng cách nào. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex18</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-18">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-18</a> rồi chép các tệp vào kho: <code>so_ke_hang.py</code>, <code>test_so_ke_hang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>so_ke_hang.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

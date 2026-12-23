@@ -1,0 +1,47 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Tài xế nhận đơn hẹn giờ liên tục; hàng chờ phải luôn đúng thứ tự, hủy đơn không được xóa nhầm." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-12/minh_hoa.png" /></p>
+<p><em>Tài xế nhận đơn hẹn giờ liên tục; hàng chờ phải luôn đúng thứ tự, hủy đơn không được xóa nhầm.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm ứng dụng tài xế của Giao Hàng Nhanh (GHN).</p>
+<p>Mỗi tài xế có một <strong>hàng chờ giao</strong>: các đơn khách đã hẹn giờ nhận. Hàng chờ là list tuple <code>(giờ hẹn, mã đơn)</code> với giờ dạng <code>"HH:MM"</code>, <strong>luôn xếp tăng dần</strong> (so sánh tuple: theo giờ, cùng giờ thì theo mã đơn). Ứng dụng đọc hàng chờ từ đầu để gợi ý đơn giao tiếp theo, nên thứ tự phải đúng sau mọi thao tác thêm, hủy và lấy đơn.</p>
+<p>Bản cũ thêm đơn bằng <code>append</code> rồi gọi <code>sort()</code> sau mỗi thao tác; ngày cao điểm có tài xế nhận vài trăm đơn hẹn giờ, ứng dụng chậm thấy rõ. Bản cũ hủy đơn bằng cách duyệt cả hàng chờ, và từng xóa nhầm đơn <strong>cùng mã nhưng khác giờ hẹn</strong> (khách đổi giờ, hệ thống tạo bản ghi mới). Nhóm viết lại bằng module <code>bisect</code> (Lesson 04): tìm vị trí trong khoảng log n bước, rồi chèn hoặc xóa đúng chỗ.</p>
+<p>Một mẹo của so sánh tuple: <code>("09:00",)</code> <strong>nhỏ hơn</strong> mọi tuple <code>("09:00", mã)</code>, nên <code>bisect_left(queue, ("09:00",))</code> cho số đơn có giờ hẹn <strong>trước</strong> 09:00.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>add(queue, time, code)</code></strong>: chèn <code>(time, code)</code> đúng vị trí, trả vị trí đã chèn. Đơn đã có đúng bộ <code>(time, code)</code> thì không chèn, trả:</p>
+<pre><code>Đơn đã có trong hàng chờ: GH203&#10;</code></pre>
+<p><strong>2.2. <code>cancel(queue, time, code)</code></strong>: xóa đúng bộ <code>(time, code)</code>; trả <code>True</code> nếu đã xóa, <code>False</code> nếu không có. Không xóa đơn cùng mã khác giờ.</p>
+<p><strong>2.3. <code>pop_due(queue, now)</code></strong>: lấy ra khỏi hàng chờ mọi đơn có giờ hẹn <strong>trước</strong> <code>now</code> (giờ hẹn đúng <code>now</code> chưa đến lượt), trả list mã đơn theo thứ tự trong hàng chờ.</p>
+<p>Cả ba hàm sửa trực tiếp <code>queue</code> và tìm vị trí bằng <code>bisect_left</code>; không duyệt cả hàng chờ, không gọi <code>sort()</code>, <code>sorted()</code>. Được dùng <code>insert</code>, <code>del</code> và lát cắt; nhớ rằng chèn và xóa giữa list vẫn dời các phần tử phía sau, nên mỗi thao tác tốn O(n) dù tìm vị trí chỉ tốn khoảng log n bước.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cùng giờ hẹn.</strong> Nhiều đơn cùng 09:00 xếp theo mã đơn; thêm theo thứ tự bất kỳ đều ra cùng một hàng chờ.</p>
+<p><strong>Bẫy 2 — Thêm trùng.</strong> Thêm lại <code>("09:00", "GH203")</code> trả thông báo, hàng chờ không đổi.</p>
+<p><strong>Bẫy 3 — Hủy đơn không có.</strong> Hủy hai lần cùng một đơn: lần hai trả <code>False</code>. Hủy <code>GH209</code> với giờ sai (<code>10:00</code> thay vì <code>10:15</code>) trả <code>False</code>, không xóa nhầm. Hủy trên hàng chờ rỗng trả <code>False</code>.</p>
+<p><strong>Bẫy 4 — Biên của <code>pop_due</code>.</strong> <code>now</code> sớm hơn mọi đơn trả <code>[]</code>, hàng chờ giữ nguyên; <code>now</code> muộn hơn mọi đơn lấy hết; đơn đúng giờ <code>now</code> ở lại.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 50.000 thao tác thêm và hủy ngẫu nhiên: xong trong <strong>2 giây</strong>, hàng chờ cuối cùng vẫn xếp tăng dần và đúng.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python hang_cho_giao.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Thêm GH205 09:00 -&gt; 0&#10;Thêm GH201 08:30 -&gt; 0&#10;Thêm GH203 09:00 -&gt; 1&#10;Thêm GH209 10:15 -&gt; 3&#10;Thêm GH203 09:00 -&gt; Đơn đã có trong hàng chờ: GH203&#10;Hàng chờ: [('08:30', 'GH201'), ('09:00', 'GH203'), ('09:00', 'GH205'), ('10:15', 'GH209')]&#10;Hủy GH205 09:00: True&#10;Hủy GH205 09:00: False&#10;Hủy GH209 10:00: False&#10;Đến 09:00, giao: ['GH201']&#10;Đến 09:01, giao: ['GH203']&#10;Còn lại: [('10:15', 'GH209')]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thích vì sao <code>cancel</code> phải kiểm tra <code>queue[i] == (time, code)</code> sau khi lấy vị trí chèn (lỗi "coi vị trí chèn là vị trí tìm thấy" của Lesson 04). Chạy tay <code>cancel(queue, "10:00", "GH209")</code> trên hàng chờ của kịch bản.</li>
+<li>Giải thích mẹo <code>(now,)</code>: tính tay <code>bisect_left(queue, ("09:00",))</code> trên hàng chờ của kịch bản và so với <code>bisect_left(queue, ("09:00", ""))</code>.</li>
+<li>Thiết kế từng hàm theo bước (B1, B2, …), vẽ lưu đồ cho <code>add</code>.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp mỗi thao tác theo n đơn trong hàng chờ: tìm vị trí, chèn, xóa. So với cách cũ <code>append</code> rồi <code>sort()</code>.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>hang_cho_giao.py</code>. Không đổi tên, tham số, thông báo; được thêm hàm phụ.</li>
+<li>Tìm vị trí bằng <code>bisect_left</code>; không duyệt cả hàng chờ; không dùng <code>sort()</code>, <code>sorted()</code>, <code>remove()</code>, <code>in</code> trên list.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python hang_cho_giao.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ kiểm tra vị trí chèn.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex12</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-12">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-12</a> rồi chép các tệp vào kho: <code>hang_cho_giao.py</code>, <code>test_hang_cho_giao.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>hang_cho_giao.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

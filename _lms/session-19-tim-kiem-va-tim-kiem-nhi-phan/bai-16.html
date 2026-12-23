@@ -1,0 +1,44 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Đơn ven quốc lộ phải về bưu cục gần nhất; chỉ cần so hai bưu cục hai bên vị trí chèn." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-16/minh_hoa.png" /></p>
+<p><em>Đơn ven quốc lộ phải về bưu cục gần nhất; chỉ cần so hai bưu cục hai bên vị trí chèn.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm mạng lưới bưu cục của Giao Hàng Nhanh (GHN).</p>
+<p>Dọc quốc lộ 1A từ TP.HCM đi Đồng Nai, GHN có các bưu cục đặt ở những cột <strong>km</strong> khác nhau. Mỗi bưu cục là tuple <code>(km, tên)</code>; list bưu cục <strong>đã xếp tăng dần theo km</strong>. Đơn của khách sống ven quốc lộ có km giao hàng; hệ thống phải gán đơn cho <strong>bưu cục gần nhất</strong> để tài xế đi ít nhất. Bộ phận mở rộng mạng lưới cũng cần biết các bưu cục <strong>trong bán kính</strong> quanh một km để quyết định có mở thêm điểm không.</p>
+<p>Ý tưởng: gần km <code>x</code> nhất chỉ có thể là bưu cục ngay <strong>trước</strong> hoặc ngay <strong>sau</strong> vị trí chèn của <code>x</code> (Lesson 04). Tìm vị trí chèn tốn khoảng log n bước, rồi so <strong>hai ứng viên</strong>, thay vì duyệt mọi bưu cục. Bản cũ duyệt mọi bưu cục cho mỗi đơn và chọn bưu cục đầu tiên có khoảng cách nhỏ hơn hẳn; khi mạng lưới mở rộng ra cả nước với hàng chục nghìn điểm, việc gán đơn buổi sáng kéo dài hàng chục phút, xe xuất kho trễ.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>nearest(posts, km)</code></strong>: tuple <code>(tên, khoảng cách)</code> của bưu cục gần nhất; cách đều hai bưu cục thì chọn bưu cục có <strong>km nhỏ hơn</strong> (gần TP.HCM, xe tải đi về thuận hơn). List rỗng trả <code>None</code>.</p>
+<p><strong>2.2. <code>within(posts, km, radius)</code></strong>: list tên bưu cục có km trong đoạn <code>[km − radius, km + radius]</code>, <strong>gồm cả hai biên</strong>, theo km tăng dần. Bán kính âm trả <code>Bán kính không hợp lệ: -1</code>.</p>
+<p><strong>2.3. <code>assign(posts, orders)</code></strong>: <code>orders</code> là list <code>(mã đơn, km)</code>. Mỗi đơn một dòng <code>GH302 -&gt; Dĩ An (2 km)</code> (khoảng cách in bằng định dạng <code>:g</code>); km âm in <code>GH306 -&gt; km không hợp lệ: -3.0</code>; chưa có bưu cục nào in <code>GH307 -&gt; Chưa có bưu cục</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Trước bưu cục đầu, sau bưu cục cuối.</strong> Vị trí chèn bằng 0 hoặc bằng <code>len(posts)</code>: chỉ có một ứng viên; không được đọc <code>posts[-1]</code> khi vị trí chèn là 0 (trong Python <code>posts[-1]</code> là bưu cục <strong>cuối</strong>, không báo lỗi).</p>
+<p><strong>Bẫy 2 — Đúng km bưu cục, cách đều.</strong> Đơn ở đúng km 31.5 gán Biên Hòa, khoảng cách 0. Đơn ở km 29.5 cách Dĩ An và Biên Hòa đều 2 km: chọn Dĩ An.</p>
+<p><strong>Bẫy 3 — Biên bán kính.</strong> Bưu cục đúng biên <code>km ± radius</code> được tính; bán kính 0 chỉ lấy bưu cục đúng km; bán kính âm trả thông báo.</p>
+<p><strong>Bẫy 4 — Dữ liệu sai, list rỗng.</strong> km âm, list bưu cục rỗng in đúng dòng; không sửa list vào.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 20.000 bưu cục, mỗi lần <code>nearest</code> không duyệt mọi bưu cục (300 lần phải xong trong <strong>2 giây</strong>, kể cả bước lấy list km).</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python buu_cuc_gan_nhat.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>GH301 -&gt; Thủ Đức (7 km)&#10;GH302 -&gt; Dĩ An (2 km)&#10;GH303 -&gt; Biên Hòa (0 km)&#10;GH304 -&gt; Trảng Bom (10 km)&#10;GH305 -&gt; Dầu Giây (45 km)&#10;GH306 -&gt; km không hợp lệ: -3.0&#10;['Dĩ An', 'Biên Hòa']&#10;['Biên Hòa']&#10;Bán kính không hợp lệ: -1&#10;['GH307 -&gt; Chưa có bưu cục']&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Chứng minh bằng lời: bưu cục gần nhất chỉ có thể là <code>posts[i − 1]</code> hoặc <code>posts[i]</code> với <code>i</code> là vị trí chèn của km. Lập bảng <code>i</code> và hai ứng viên cho sáu đơn của kịch bản.</li>
+<li>Giải thuật <code>nearest</code> từng bước và lưu đồ; chỉ ra dòng bảo đảm quy tắc cách đều và dòng chặn đọc nhầm <code>posts[-1]</code>.</li>
+<li>Chọn <code>bisect_left</code> hay <code>bisect_right</code> cho hai biên của <code>within</code> và giải thích bằng quy ước "gồm cả hai biên".</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo n bưu cục và m đơn. Nhận xét: dựng list km trong mỗi lần gọi tốn bao nhiêu? Đề xuất cách tránh khi gán hàng trăm nghìn đơn.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>buu_cuc_gan_nhat.py</code>. Không đổi tên, tham số, thông báo; được thêm hàm phụ.</li>
+<li>Tìm bằng <code>bisect</code> rồi so tối đa hai ứng viên; không duyệt mọi bưu cục, không dùng <code>min</code> trên cả list; không sửa list vào.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python buu_cuc_gan_nhat.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ chọn ứng viên và chỗ xử lý cách đều.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex16</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-16">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-16</a> rồi chép các tệp vào kho: <code>buu_cuc_gan_nhat.py</code>, <code>test_buu_cuc_gan_nhat.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>buu_cuc_gan_nhat.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

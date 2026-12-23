@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Khách có ba đơn, màn hình tổng đài chỉ hiện một; tra khách cuối list thì báo lỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-07/minh_hoa.png" /></p>
+<p><em>Khách có ba đơn, màn hình tổng đài chỉ hiện một; tra khách cuối list thì báo lỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm chăm sóc khách hàng của Giao Hàng Nhanh (GHN).</p>
+<p>Khi khách gọi tổng đài, nhân viên nhập <strong>mã khách</strong> để xem mọi đơn của khách trong ngày. Hệ thống giữ list đơn dạng tuple <code>(mã khách, mã đơn)</code>, <strong>đã xếp tăng dần theo mã khách</strong>; một khách có thể có nhiều đơn đứng liền nhau. Mã khách dạng <code>"KH"</code> cộng hai chữ số.</p>
+<p>Nhóm dùng biến thể tìm kiếm nhị phân của Lesson 04:</p>
+<ul>
+<li><code>insert_position(keys, target)</code>: vị trí chèn, tức <strong>chỉ số nhỏ nhất</strong> <code>i</code> có <code>keys[i] &gt;= target</code>; mọi phần tử đều nhỏ hơn thì trả <code>len(keys)</code>. Giải thuật: B1 <code>lo = 0</code>, <code>hi = len(keys) - 1</code>, <code>ket_qua = len(keys)</code>; B2 <code>lo &gt; hi</code> thì trả <code>ket_qua</code>; B3 tính <code>mid</code>, <code>keys[mid] &gt;= target</code> thì ghi <code>ket_qua = mid</code> rồi tìm tiếp bên trái, <code>hi = mid - 1</code>; B4 ngược lại <code>lo = mid + 1</code>, quay lại B2. <strong>Không có nhánh dừng khi bằng nhau.</strong></li>
+<li><code>orders_of(orders, customer)</code>: lấy list <code>keys</code> các mã khách, tìm vị trí chèn của <code>customer</code>, rồi đi sang phải lấy mã đơn <strong>chừng nào còn trong list và mã khách còn bằng</strong> <code>customer</code>. Khách không có đơn thì trả list rỗng.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): 7 đơn của 4 khách; khách <code>KH03</code> có ba đơn, khách <code>KH07</code> có hai đơn ở cuối list, khách <code>KH04</code> không có đơn. Tra lần lượt <code>KH03</code>, <code>KH01</code>, <code>KH04</code>, <code>KH07</code>.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>KH03 -&gt; ['GH10047', 'GH10052', 'GH10088']&#10;KH01 -&gt; ['GH10021']&#10;KH04 -&gt; []&#10;KH07 -&gt; ['GH10160', 'GH10194']&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Tổng đài viên phản ánh:</p>
+<ul>
+<li>Khách <code>KH03</code> gọi hỏi ba đơn, màn hình chỉ hiện đơn <code>GH10088</code>; hai đơn đầu của khách bị thiếu, nhân viên trả lời sai.</li>
+<li>Tra khách <code>KH07</code>, màn hình báo lỗi <code>IndexError</code> rồi đóng.</li>
+<li>Tra <code>KH01</code> (một đơn) và <code>KH04</code> (không có đơn) đều đúng, nên đợt kiểm thử trước báo đạt.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Hàm tìm nhị phân của Lesson 02 dừng ngay khi gặp một phần tử bằng <code>target</code>, <strong>bất kể đó là phần tử thứ mấy</strong> trong nhóm bằng nhau.</li>
+<li>Vị trí chèn không dừng khi gặp: ghi <code>ket_qua = mid</code> rồi <strong>tìm tiếp bên trái</strong>, nên luôn ra vị trí đầu tiên.</li>
+<li>Vị trí chèn có thể bằng <code>len(keys)</code>, và đi sang phải có thể vượt cuối list: phải kiểm tra <code>i &lt; len(keys)</code> <strong>trước</strong> khi đọc <code>keys[i]</code>.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>don_cua_khach.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def insert_position(keys, target):&#10;    # Vị trí chèn: chỉ số nhỏ nhất i có keys[i] &gt;= target, hoặc len(keys); keys đã xếp tăng dần.&#10;    lo = 0&#10;    hi = len(keys) - 1&#10;    ket_qua = len(keys)&#10;    while lo &lt;= hi:&#10;        mid = (lo + hi) // 2&#10;        if keys[mid] == target:&#10;            return mid&#10;        if keys[mid] &gt; target:&#10;            ket_qua = mid&#10;            hi = mid - 1&#10;        else:&#10;            lo = mid + 1&#10;    return ket_qua&#10;&#10;&#10;def orders_of(orders, customer):&#10;    # List mã đơn của khách, theo thứ tự trong orders (list (mã khách, mã đơn) đã xếp theo mã khách).&#10;    keys = [o[0] for o in orders]&#10;    i = insert_position(keys, customer)&#10;    result = []&#10;    while keys[i] == customer:&#10;        result.append(orders[i][1])&#10;        i += 1&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    orders = [(&quot;KH01&quot;, &quot;GH10021&quot;), (&quot;KH03&quot;, &quot;GH10047&quot;), (&quot;KH03&quot;, &quot;GH10052&quot;), (&quot;KH03&quot;, &quot;GH10088&quot;),&#10;              (&quot;KH05&quot;, &quot;GH10113&quot;), (&quot;KH07&quot;, &quot;GH10160&quot;), (&quot;KH07&quot;, &quot;GH10194&quot;)]&#10;    for customer in [&quot;KH03&quot;, &quot;KH01&quot;, &quot;KH04&quot;, &quot;KH07&quot;]:&#10;        print(customer, &quot;-&gt;&quot;, orders_of(orders, customer))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>KH03 -&gt; ['GH10088']&#10;KH01 -&gt; ['GH10021']&#10;KH04 -&gt; []&#10;Traceback (most recent call last):&#10;  ...&#10;    while keys[i] == customer:&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: khách <code>KH03</code> thiếu hai đơn đầu; tra <code>KH07</code> làm chương trình dừng với <code>IndexError</code>. Hai lần tra <code>KH01</code>, <code>KH04</code> đúng. List đơn đã xếp theo mã khách, nên lỗi nằm trong hai hàm.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>insert_position(keys, "KH03")</code> của mã hiện tại: ghi từng vòng <code>lo</code>, <code>hi</code>, <code>mid</code>, <code>keys[mid]</code>, <code>ket_qua</code> và quyết định. Kết quả là mấy, đúng phải là mấy?</li>
+<li>Dòng nào làm khách <code>KH03</code> thiếu hai đơn? Lỗi trái với bước nào của giải thuật? Vì sao tra <code>KH01</code> vẫn đúng?</li>
+<li>Chạy tay <code>orders_of(orders, "KH07")</code> của mã hiện tại: ghi <code>i</code>, <code>keys[i]</code> mỗi vòng <code>while</code> và chỉ ra lần đọc gây <code>IndexError</code>.</li>
+<li>Vì sao lỗi <code>IndexError</code> chỉ xảy ra với khách có đơn ở <strong>cuối</strong> list? Viết lại điều kiện <code>while</code> cho đúng và giải thích vì sao thứ tự hai vế quan trọng.</li>
+<li>Chạy tay <code>insert_position(keys, "KH03")</code> của bản đã sửa: ghi các vòng như câu 1.</li>
+<li>Với n đơn và khách có k đơn, <code>orders_of</code> sau khi sửa tốn bao nhiêu bước? So với duyệt cả list.</li>
+<li>Nếu thêm hàm đếm số đơn của khách mà không đi sang phải từng đơn, bạn dùng hai lần tìm nhị phân nào? Nêu công thức.</li>
+<li>Ghi năm bộ dữ liệu thử: list rỗng; khách nhỏ hơn mọi mã; khách lớn hơn mọi mã; khách có nhiều đơn ở giữa; khách có nhiều đơn ở cuối. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>insert_position</code> và <code>orders_of</code> trong <code>don_cua_khach.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng module <code>bisect</code>, <code>index()</code>, <code>count()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python don_cua_khach.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 4 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex07</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-07</a> rồi chép các tệp vào kho: <code>don_cua_khach.py</code>, <code>test_don_cua_khach.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>don_cua_khach.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,91 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Shop gửi kiện đúng 500 g bị tính 27.000 đồng, cao hơn bảng cước công bố." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-04/minh_hoa.png" /></p>
+<p><em>Shop gửi kiện đúng 500 g bị tính 27.000 đồng, cao hơn bảng cước công bố.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tính cước của Giao Hàng Nhanh (GHN).</p>
+<p>Bảng cước giao nội thành theo khối lượng kiện hàng, công bố trên ứng dụng:</p>
+<table>
+<thead>
+<tr>
+<th>Khối lượng</th>
+<th>Cước</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>đến 500 g</td>
+<td>22.000 đồng</td>
+</tr>
+<tr>
+<td>trên 500 g đến 1.000 g</td>
+<td>27.000 đồng</td>
+</tr>
+<tr>
+<td>trên 1.000 g đến 2.000 g</td>
+<td>33.000 đồng</td>
+</tr>
+<tr>
+<td>trên 2.000 g đến 5.000 g</td>
+<td>45.000 đồng</td>
+</tr>
+<tr>
+<td>trên 5.000 g</td>
+<td>60.000 đồng</td>
+</tr>
+</tbody>
+</table>
+<p>Chữ <strong>"đến"</strong> gồm cả ngưỡng: kiện đúng 500 g tính 22.000 đồng, kiện 501 g mới tính 27.000 đồng. Nhóm lưu bảng thành hai list <code>LIMITS</code> (ngưỡng, tăng dần) và <code>FEES</code> (cước, nhiều hơn <code>LIMITS</code> một phần tử), rồi tra mức bằng module <code>bisect</code> (Lesson 04) thay cho chuỗi <code>if … elif</code>. Đặc tả <code>shipping_fee(weight)</code>:</p>
+<ul>
+<li>Đầu vào: khối lượng kiện tính bằng gam (số nguyên).</li>
+<li>Đầu ra: cước (số nguyên, đồng). Khối lượng không dương (cân lỗi, nhập sai) trả thông báo đúng từng chữ, ví dụ <code>Khối lượng không hợp lệ: 0</code>.</li>
+<li>Giải thuật: B1 khối lượng không dương thì trả thông báo; B2 tìm chỉ số mức bằng hàm <code>bisect</code> phù hợp với quy tắc <strong>bằng ngưỡng thuộc mức thấp hơn</strong>; B3 trả <code>FEES</code> tại chỉ số đó.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): in cước của chín kiện 350, 500, 501, 1.000, 2.000, 5.000, 7.200, 0 và −50 gam.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>350 g -&gt; 22000&#10;500 g -&gt; 22000&#10;501 g -&gt; 27000&#10;1000 g -&gt; 27000&#10;2000 g -&gt; 33000&#10;5000 g -&gt; 45000&#10;7200 g -&gt; 60000&#10;0 g -&gt; Khối lượng không hợp lệ: 0&#10;-50 g -&gt; Khối lượng không hợp lệ: -50&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Bộ phận chăm sóc khách hàng nhận nhiều khiếu nại:</p>
+<ul>
+<li>Shop thời trang gửi áo đóng gói đúng 500 g, ứng dụng báo cước 27.000 đồng, cao hơn bảng công bố 5.000 đồng. Khiếu nại tương tự với kiện đúng 1.000 g, 2.000 g, 5.000 g.</li>
+<li>Kiện 350 g, 501 g, 7.200 g tính đúng, nên đợt kiểm thử trước (chỉ thử khối lượng "lẻ") không lộ lỗi.</li>
+<li>Một máy cân hỏng gửi khối lượng 0 g và −50 g; hệ thống vẫn tính cước 22.000 đồng và in vận đơn.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li><code>bisect_left(a, x)</code> chèn <strong>trước</strong> các phần tử bằng <code>x</code>, <code>bisect_right(a, x)</code> chèn <strong>sau</strong>; hai hàm chỉ khác nhau khi <code>x</code> có trong <code>a</code>.</li>
+<li>Kết quả của <code>bisect_*</code> trên bảng ngưỡng là chỉ số của mức. Chọn hàm theo quy tắc <strong>giá trị bằng ngưỡng thuộc mức nào</strong>.</li>
+<li>Kiểm thử bảng ngưỡng phải thử <strong>đúng các giá trị bằng ngưỡng</strong>, không chỉ giá trị ở giữa mức.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>tinh_cuoc.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>from bisect import bisect_left, bisect_right&#10;&#10;LIMITS = [500, 1000, 2000, 5000]          # gam, mỗi mức tính &quot;đến&quot; ngưỡng (gồm cả ngưỡng)&#10;FEES = [22000, 27000, 33000, 45000, 60000]  # đồng; mức cuối cho kiện trên 5.000 g&#10;&#10;&#10;def shipping_fee(weight):&#10;    # Cước giao nội thành theo khối lượng (gam).&#10;    return FEES[bisect_right(LIMITS, weight)]&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    for weight in [350, 500, 501, 1000, 2000, 5000, 7200, 0, -50]:&#10;        print(weight, &quot;g -&gt;&quot;, shipping_fee(weight))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>350 g -&gt; 22000&#10;500 g -&gt; 27000&#10;501 g -&gt; 27000&#10;1000 g -&gt; 33000&#10;2000 g -&gt; 45000&#10;5000 g -&gt; 60000&#10;7200 g -&gt; 60000&#10;0 g -&gt; 22000&#10;-50 g -&gt; 22000&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: bốn kiện đúng bằng ngưỡng (500, 1.000, 2.000, 5.000 g) bị tính lên mức trên; hai kiện 0 g và −50 g vẫn được tính cước. Bảng <code>LIMITS</code>, <code>FEES</code> không đổi, nên lỗi nằm trong <code>shipping_fee</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Lập bảng cho chín kiện của kịch bản: kết quả <code>bisect_right(LIMITS, w)</code>, <code>bisect_left(LIMITS, w)</code>, cước mã hiện tại tính và cước đúng.</li>
+<li>Vì sao <code>bisect_right</code> làm kiện đúng 500 g lên mức 27.000 đồng? Giải thích bằng định nghĩa "chèn sau các phần tử bằng x".</li>
+<li>Vì sao kiện 350 g, 501 g và 7.200 g không bị ảnh hưởng? Từ đó giải thích vì sao đợt kiểm thử trước không lộ lỗi.</li>
+<li>Bài đọc Lesson 04 dùng <code>bisect_right</code> cho bảng xếp loại điểm. Vì sao ở đây phải dùng <code>bisect_left</code>? Nêu quy tắc chọn hàm.</li>
+<li>Dòng nào thiếu để chặn khối lượng không dương? Thêm ở đâu và vì sao phải đặt trước lệnh tra bảng?</li>
+<li>Nếu công ty đổi quy tắc thành "từ 500 g trở lên tính 27.000 đồng" thì hàm nào phù hợp? Kiện 500 g khi đó tính bao nhiêu?</li>
+<li>Độ phức tạp thời gian của <code>shipping_fee</code> theo k mức cước; so với chuỗi <code>if … elif</code> k nhánh.</li>
+<li>Ghi bộ dữ liệu thử gồm mỗi ngưỡng, mỗi ngưỡng cộng 1 gam, 1 gam, 0 gam và một số âm. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>shipping_fee</code> trong <code>tinh_cuoc.py</code> đúng đặc tả. Không đổi tên hàm, tham số, <code>LIMITS</code>, <code>FEES</code>, thông báo; không dùng chuỗi <code>if … elif</code> để chọn mức.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python tinh_cuoc.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 4 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex04</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-04</a> rồi chép các tệp vào kho: <code>tinh_cuoc.py</code>, <code>test_tinh_cuoc.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>tinh_cuoc.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Màn hình đơn ưu tiên báo IndexError, ngày chạy được thì khách VIP có số nhỏ nhất không được giao trước." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-03/minh_hoa.png" /></p>
+<p><em>Màn hình đơn ưu tiên báo IndexError, ngày chạy được thì khách VIP có số nhỏ nhất không được giao trước.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm chăm sóc khách hàng của Giao Hàng Nhanh (GHN).</p>
+<p>Khách hàng thân thiết (VIP) được giao trước trong ngày. Bộ phận chăm sóc khách hàng gửi list <strong>số điện thoại VIP</strong>, mỗi số 10 chữ số, <strong>đã xếp tăng dần</strong>. Mỗi sáng, hệ thống điều phối duyệt list đơn của bưu cục, đơn nào có số điện thoại người nhận nằm trong list VIP thì đưa vào nhóm <strong>"Đơn ưu tiên"</strong>, giữ thứ tự đơn ban đầu.</p>
+<p>Nhóm viết hai hàm:</p>
+<ul>
+<li><code>find_phone(phones, phone)</code>: tìm nhị phân như Lesson 02, trả <strong>vị trí</strong> của số trong list VIP hoặc <code>None</code>. Giải thuật: B1 <code>lo = 0</code>, <code>hi = len(phones) - 1</code>; B2 <code>lo &gt; hi</code> thì trả <code>None</code>; B3 tính <code>mid</code>, <code>phones[mid] == phone</code> thì trả <code>mid</code>; B4 <code>phones[mid] &lt; phone</code> thì <code>lo = mid + 1</code>, ngược lại <code>hi = mid - 1</code>, quay lại B2.</li>
+<li><code>priority_orders(orders, vip_phones)</code>: <code>orders</code> là list tuple <code>(mã đơn, số điện thoại)</code>; trả list mã đơn của khách VIP, theo thứ tự trong <code>orders</code>. List VIP rỗng (ngày đầu chương trình) thì không có đơn ưu tiên.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): 4 số VIP; 5 đơn, trong đó đơn <code>GH10047</code> của khách có số lớn hơn mọi số VIP, đơn <code>GH10113</code> có số nhỏ hơn mọi số VIP. In list đơn ưu tiên, tra số <code>0999999999</code>, và chạy với list VIP rỗng.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Đơn ưu tiên: ['GH10021', 'GH10052', 'GH10088']&#10;Tra 0999999999: None&#10;Ngày chưa có khách VIP: []&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Bộ phận điều phối phản ánh:</p>
+<ul>
+<li>Nhiều sáng, màn hình "Đơn ưu tiên" không hiện gì mà báo lỗi <code>IndexError</code>; ngày có lỗi luôn có đơn của khách số điện thoại lớn hơn mọi số VIP.</li>
+<li>Những ngày màn hình chạy được, khách <code>0901112233</code> (số nhỏ nhất trong list VIP, đơn của chị Hạnh ở Thủ Đức) không bao giờ được giao trước, trong khi ba khách VIP còn lại vẫn được ưu tiên.</li>
+<li>Ngày đầu chương trình, list VIP rỗng, màn hình cũng báo lỗi.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02, Lesson 03):</p>
+<ul>
+<li>Câu hỏi 1 khi soát lỗi: <code>lo</code>, <code>hi</code>, <code>mid</code> còn nằm trong <code>0</code> đến <code>len(a) - 1</code> không? Trả lời "không" thì gặp <code>IndexError</code>.</li>
+<li>Hàm trả <strong>vị trí</strong> hoặc <code>None</code>; vị trí <code>0</code> là tìm thấy. Trong Python, <code>0</code> và <code>None</code> đều bị coi là sai trong lệnh <code>if</code>, nên phải so với <code>None</code> một cách tường minh.</li>
+<li>Kiểm thử ở biên: list rỗng, số nhỏ hơn mọi phần tử, số lớn hơn mọi phần tử, phần tử đầu, phần tử cuối.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>tra_khach_hang.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_phone(phones, phone):&#10;    # Tìm nhị phân phone trong list số điện thoại đã xếp tăng dần; trả vị trí hoặc None.&#10;    lo = 0&#10;    hi = len(phones)&#10;    while lo &lt;= hi:&#10;        mid = (lo + hi) // 2&#10;        if phones[mid] == phone:&#10;            return mid&#10;        elif phones[mid] &lt; phone:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid - 1&#10;    return None&#10;&#10;&#10;def priority_orders(orders, vip_phones):&#10;    # Trả list mã đơn (theo thứ tự trong orders) của khách có số trong vip_phones.&#10;    result = []&#10;    for code, phone in orders:&#10;        if find_phone(vip_phones, phone):&#10;            result.append(code)&#10;    return result&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    vip = [&quot;0901112233&quot;, &quot;0912345678&quot;, &quot;0938765432&quot;, &quot;0977001122&quot;]&#10;    orders = [(&quot;GH10021&quot;, &quot;0901112233&quot;), (&quot;GH10047&quot;, &quot;0988888888&quot;), (&quot;GH10052&quot;, &quot;0977001122&quot;),&#10;              (&quot;GH10088&quot;, &quot;0912345678&quot;), (&quot;GH10113&quot;, &quot;0800000000&quot;)]&#10;    print(&quot;Đơn ưu tiên:&quot;, priority_orders(orders, vip))&#10;    print(&quot;Tra 0999999999:&quot;, find_phone(vip, &quot;0999999999&quot;))&#10;    print(&quot;Ngày chưa có khách VIP:&quot;, priority_orders(orders, []))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Traceback (most recent call last):&#10;  ...&#10;    if phones[mid] == phone:&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Chương trình dừng ngay trong lần gọi <code>priority_orders</code> đầu tiên, khi duyệt tới đơn <code>GH10047</code>, nên chưa in được dòng nào. Lỗi thứ hai (khách VIP ở vị trí 0 không được ưu tiên) bị lỗi này che khuất; nó sẽ lộ ra sau khi sửa lỗi đầu tiên.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>find_phone(vip, "0988888888")</code> của mã hiện tại: ghi từng vòng <code>lo</code>, <code>hi</code>, <code>mid</code> và chỉ ra vòng báo <code>IndexError</code>.</li>
+<li>Dòng nào gây lỗi? Theo ba câu hỏi soát lỗi của Lesson 03, câu nào trả lời "không" và từ vòng nào? Vì sao tra số có trong list không bị lỗi?</li>
+<li>Chạy tay <code>find_phone([], "0901112233")</code> của mã hiện tại: vì sao list rỗng cũng báo lỗi?</li>
+<li>Sau khi sửa dòng khởi tạo, chạy lại kịch bản: list đơn ưu tiên in ra là gì? Đơn nào bị thiếu?</li>
+<li>Dòng nào làm đơn của khách <code>0901112233</code> bị bỏ? Giải thích bằng giá trị <code>find_phone</code> trả về và cách lệnh <code>if</code> xử lý giá trị đó.</li>
+<li>Viết lại điều kiện cho đúng. Vì sao <code>if find_phone(...) &gt;= 0</code> cũng sai?</li>
+<li>Độ phức tạp thời gian của <code>priority_orders</code> với m đơn và n số VIP; so với dùng tìm tuần tự cho mỗi đơn.</li>
+<li>Ghi năm bộ dữ liệu thử: list VIP rỗng; số nhỏ hơn mọi số VIP; số lớn hơn mọi số VIP; số ở vị trí 0; số ở vị trí cuối. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>find_phone</code> và <code>priority_orders</code> trong <code>tra_khach_hang.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không dùng <code>in</code>, <code>index()</code>, module <code>bisect</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python tra_khach_hang.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex03</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-03</a> rồi chép các tệp vào kho: <code>tra_khach_hang.py</code>, <code>test_tra_khach_hang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>tra_khach_hang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

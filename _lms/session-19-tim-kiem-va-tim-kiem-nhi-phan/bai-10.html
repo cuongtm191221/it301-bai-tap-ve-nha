@@ -1,0 +1,46 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Tài xế nhìn bảng điện tử ở cửa kho để biết chuyến trung chuyển kế tiếp; lúc 07:00 thì chuyến 07:00 vẫn còn." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-10/minh_hoa.png" /></p>
+<p><em>Tài xế nhìn bảng điện tử ở cửa kho để biết chuyến trung chuyển kế tiếp; lúc 07:00 thì chuyến 07:00 vẫn còn.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm vận tải của Giao Hàng Nhanh (GHN).</p>
+<p>Xe trung chuyển chạy từ <strong>kho tổng Thủ Đức</strong> tới các bưu cục theo giờ cố định. Giờ chạy trong ngày là list chuỗi <code>"HH:MM"</code> <strong>đã xếp tăng dần</strong>; có giờ hai xe cùng chạy (hai tuyến khác nhau), nên list có thể có giờ trùng. Ở cửa kho có <strong>bảng điện tử</strong> báo chuyến kế tiếp; tài xế xe tải và nhân viên kho tra giờ liên tục suốt ngày. Kho tổng ngày cao điểm có tới 50.000 lượt xe, bảng điện tử cập nhật hàng chục nghìn lần, nên nhóm dùng module <code>bisect</code> (Lesson 04) thay cho duyệt list.</p>
+<p>Bản cũ của bảng điện tử duyệt list từ đầu mỗi lần cập nhật và dùng điều kiện "lớn hơn hẳn giờ hiện tại". Hậu quả là đúng 07:00, bảng đã chuyển sang chuyến 08:45 trong khi hai xe 07:00 còn đang xếp hàng; tài xế tưởng lỡ chuyến và đi vòng sang bưu cục khác. Ngày cao điểm, bảng còn chậm vài giây mỗi lần cập nhật vì phải duyệt hàng chục nghìn giờ chạy. Nhóm viết lại cả ba chức năng của bảng: dòng chuyến kế tiếp, danh sách vài chuyến sắp chạy cho màn hình phụ, và tra các chuyến trong một khung giờ cho bộ phận điều phối.</p>
+<p>Quy ước: xe chạy <strong>đúng</strong> giờ ghi trên bảng, nên lúc 07:00 thì chuyến 07:00 <strong>vẫn còn</strong> (đang xếp hàng lên xe). Khung giờ tra cứu <code>[start, end]</code> <strong>gồm cả hai đầu</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>next_departures(times, now, k)</code></strong>: list tối đa <code>k</code> giờ chạy đầu tiên từ <code>now</code> trở đi (gồm chuyến đúng <code>now</code>). <code>k</code> không dương trả list rỗng. Giờ <code>now</code> sai dạng (dùng <code>valid_time</code>, có sẵn) trả thông báo:</p>
+<pre><code>Giờ không hợp lệ: 7:00&#10;</code></pre>
+<p><strong>2.2. <code>board_line(times, now)</code></strong>: dòng bảng điện tử <code>Chuyến kế tiếp: 07:00</code>; không còn chuyến trả <code>Hết chuyến hôm nay</code>; giờ sai trả thông báo của 2.1.</p>
+<p><strong>2.3. <code>departures_between(times, start, end)</code></strong>: list giờ chạy trong khung, gồm cả chuyến đúng <code>start</code> và đúng <code>end</code>. Giờ sai trả thông báo của 2.1 (kiểm tra <code>start</code> trước); <code>start &gt; end</code> trả <code>Khung giờ không hợp lệ: 13:00 - 07:00</code>.</p>
+<p>Mỗi hàm chỉ dùng <code>bisect_left</code>, <code>bisect_right</code> và lát cắt; không duyệt từng giờ. Lát cắt trả list mới nên list giờ gốc không bị sửa.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đúng giờ chạy.</strong> Lúc <code>07:00</code>, chuyến kế tiếp là <code>07:00</code>, không phải <code>08:45</code>; lúc <code>21:00</code> vẫn còn chuyến <code>21:00</code>, lúc <code>21:01</code> thì hết chuyến.</p>
+<p><strong>Bẫy 2 — Giờ trùng.</strong> Hai chuyến 07:00 đều phải hiện trong <code>next_departures</code> và <code>departures_between</code>; khung <code>[07:00, 07:00]</code> trả hai chuyến.</p>
+<p><strong>Bẫy 3 — Giờ và khung sai.</strong> <code>"7:00"</code>, <code>"24:00"</code>, <code>"12:60"</code> sai dạng; khung ngược trả thông báo, không trả list rỗng.</p>
+<p><strong>Bẫy 4 — Cuối ngày, k không dương, list rỗng.</strong> Còn ít hơn <code>k</code> chuyến thì trả các chuyến còn lại; <code>k = 0</code> hoặc âm trả <code>[]</code>; list rỗng thì bảng báo hết chuyến.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn, không sửa dữ liệu.</strong> 50.000 giờ chạy, 10.000 lần cập nhật bảng xong trong <strong>2 giây</strong>; list giờ không bị sửa.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_xe_trung_chuyen.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>06:50 | Chuyến kế tiếp: 07:00&#10;07:00 | Chuyến kế tiếp: 07:00&#10;21:00 | Chuyến kế tiếp: 21:00&#10;21:01 | Hết chuyến hôm nay&#10;7:00 | Giờ không hợp lệ: 7:00&#10;['07:00', '07:00', '08:45']&#10;['21:00']&#10;['07:00', '07:00', '08:45', '10:30', '13:00']&#10;Khung giờ không hợp lệ: 13:00 - 07:00&#10;Hết chuyến hôm nay&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Với mỗi hàm, chọn <code>bisect_left</code> hay <code>bisect_right</code> cho từng biên và giải thích bằng quy ước "đúng giờ vẫn còn" và "gồm cả hai đầu". Lập bảng kết quả hai hàm cho <code>"07:00"</code>, <code>"13:00"</code>, <code>"21:01"</code> trên list kịch bản.</li>
+<li>Thiết kế từng hàm theo bước (B1, B2, …), vẽ lưu đồ cho <code>departures_between</code>.</li>
+<li>Bộ dữ liệu thử: lập bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay trước khi chạy) và kết quả chạy thật.</li>
+<li>Độ phức tạp theo n giờ chạy và k: thời gian của mỗi hàm; so với duyệt list.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bang_xe_trung_chuyen.py</code>. Không đổi tên, tham số, thông báo; hàm ghi "Có sẵn" giữ nguyên; được thêm hàm phụ.</li>
+<li>Dùng <code>bisect_left</code>, <code>bisect_right</code>; không duyệt list giờ bằng vòng lặp; không sửa list vào.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python bang_xe_trung_chuyen.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 5 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở mỗi chỗ chọn <code>bisect_left</code> hay <code>bisect_right</code>.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session19_Ex10</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-19-tim-kiem-va-tim-kiem-nhi-phan/bai-10</a> rồi chép các tệp vào kho: <code>bang_xe_trung_chuyen.py</code>, <code>test_bang_xe_trung_chuyen.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_xe_trung_chuyen.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
