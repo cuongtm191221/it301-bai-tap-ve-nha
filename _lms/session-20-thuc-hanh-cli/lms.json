@@ -1,0 +1,72 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Hệ thống tra cứu mã sản phẩm trong kho trang sức PNJ",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 6081
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Hệ thống tra lịch khám theo bác sĩ của Bệnh viện Tâm Anh",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 6351
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Hệ thống lọc sản phẩm theo giá của Điện máy Nguyễn Kim",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6360
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Hệ thống tính cước taxi theo bậc quãng đường của Vinasun",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 5730
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Hệ thống tra sao kê theo khoảng ngày của BIDV",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6526
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Hệ thống tra cứu số hiệu bưu gửi EMS của Bưu điện Việt Nam",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6178
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Hệ thống ghép vé khứ hồi trong ngân sách của Bamboo Airways",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6165
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Hệ thống tính tốc độ bốc dỡ nhỏ nhất ở cảng Gemadept",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6332
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Tối ưu sổ lịch khởi hành tour của Vietravel",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6678
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Tối ưu kho phô mai tự làm của Pizza 4P's",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6558
+ }
+]

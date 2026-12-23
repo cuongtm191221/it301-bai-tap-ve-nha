@@ -1,0 +1,51 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên kho PNJ tra mã sản phẩm trên máy quét" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-01/minh_hoa.png" /></p>
+<p><em>Nhân viên kho PNJ tra mã sản phẩm trên máy quét</em></p>
+<p>Kho trung tâm của <strong>PNJ</strong> quản lý hàng chục nghìn mã trang sức. Danh sách sản phẩm trên máy quét <strong>luôn xếp tăng dần theo mã</strong> (dạng <code>PNJ</code> và 4 chữ số). Mỗi lần nhân viên quét một mã, máy phải trả lời ngay sản phẩm đó có trong kho không, và ở vị trí nào.</p>
+<p>Bản đang dùng tra bằng cách duyệt từ đầu danh sách, nên giờ cao điểm máy quét chậm hẳn. Bản sửa thử thì viết tìm kiếm nhị phân với <code>while lo &lt; hi</code>, nên <strong>mã đầu và mã cuối bị báo "không có"</strong>. Khi thêm sản phẩm, bản cũ <code>append</code> vào cuối rồi quên xếp lại, nên lần tra sau sai. Đội kỹ thuật yêu cầu <strong>tự viết tìm kiếm nhị phân</strong> (Session 19) trên đoạn đóng <code>[lo, hi]</code>, in <strong>số lần xét</strong> để đối chiếu, và thêm sản phẩm <strong>vào đúng chỗ</strong> để danh sách luôn xếp.</p>
+<p>Bạn xây dựng module <strong>"PNJ Stock Lookup CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_stock()</code> gồm 7 cặp <code>(mã, tên)</code> đã xếp theo mã. Mã không phân biệt hoa thường và không trùng. <strong>Số lần xét</strong> là số lần so mã cần tìm với <code>items[mid]</code>.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem kho</strong>: mỗi dòng <code>&lt;vị trí&gt;. &lt;mã&gt; | &lt;tên&gt;</code>, vị trí bắt đầu từ 0.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tra mã sản phẩm</strong>: in <code>Tìm thấy &lt;mã&gt; | &lt;tên&gt; ở vị trí &lt;i&gt; (&lt;k&gt; lần xét)</code> hoặc <code>Không có &lt;mã&gt; (&lt;k&gt; lần xét)</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Thêm sản phẩm</strong>: nhập mã và tên (1 đến 30 ký tự), chèn vào đúng chỗ theo mã, in <code>Đã thêm &lt;mã&gt; ở vị trí &lt;i&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thoát</strong>: in <code>Kho có &lt;n&gt; sản phẩm. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Mã sản phẩm phải có dạng PNJ và 4 chữ số</code>, <code>Mã sản phẩm đã có: &lt;mã&gt;</code>, <code>Tên sản phẩm phải có từ 1 đến 30 ký tự</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== PNJ - TRA CỨU KHO TRANG SỨC =====&#10;1. Xem kho&#10;2. Tra mã sản phẩm&#10;3. Thêm sản phẩm&#10;4. Thoát&#10;Chọn chức năng (1-4): 1&#10;0. PNJ1003 | Nhẫn vàng 18K&#10;1. PNJ1008 | Dây chuyền bạc&#10;2. PNJ1012 | Bông tai kim cương&#10;3. PNJ1017 | Lắc tay vàng trắng&#10;4. PNJ1021 | Mặt dây ngọc trai&#10;5. PNJ1026 | Nhẫn cưới 14K&#10;6. PNJ1030 | Vòng tay bạc&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã sản phẩm: PNJ1017&#10;Tìm thấy PNJ1017 | Lắc tay vàng trắng ở vị trí 3 (1 lần xét)&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã sản phẩm: pnj1003&#10;Tìm thấy PNJ1003 | Nhẫn vàng 18K ở vị trí 0 (3 lần xét)&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã sản phẩm: PNJ1020&#10;Không có PNJ1020 (3 lần xét)&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Mã đầu và mã cuối.</strong> <code>PNJ1003</code> (vị trí 0) và <code>PNJ1030</code> (vị trí 6) đều tìm thấy sau 3 lần xét; vòng lặp phải chạy cả khi đoạn chỉ còn một phần tử.</p>
+<p><strong>Bẫy 2 — Mã không có.</strong> Mã nằm giữa hai mã (<code>PNJ1020</code>), nhỏ hơn hoặc lớn hơn mọi mã: báo không có, không lặp mãi, không lỗi chỉ số.</p>
+<p><strong>Bẫy 3 — Kho rỗng.</strong> Tra trên kho rỗng trả không có với 0 lần xét; thêm vào kho rỗng ở vị trí 0.</p>
+<p><strong>Bẫy 4 — Thêm vẫn giữ thứ tự.</strong> Mã nhỏ hơn mọi mã vào vị trí 0, lớn hơn mọi mã vào cuối; mã trùng hoặc tên sai thì không thêm gì.</p>
+<p><strong>Bẫy 5 — Giờ cao điểm.</strong> 20.000 lần tra trên 9.000 mã trong 2 giây, mỗi lần tối đa 14 lần xét; không dùng <code>bisect</code>, <code>in</code>, <code>index()</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Giải thuật tìm kiếm nhị phân từng bước (B1, B2, …) và lưu đồ; chạy tay <code>lo</code>, <code>hi</code>, <code>mid</code> khi tra <code>PNJ1003</code>, <code>PNJ1030</code> và <code>PNJ1020</code>.</li>
+<li>Giải thích vì sao điều kiện phải là <code>lo &lt;= hi</code> (thử <code>lo &lt; hi</code> với mã đầu) và vì sao vòng lặp luôn dừng.</li>
+<li>Số lần xét nhiều nhất với n mã; Big-O của tra cứu và của thêm sản phẩm (tìm vị trí và chèn).</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>kho_trang_suc.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH01</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-01">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-01</a> rồi chép các tệp vào kho: <code>kho_trang_suc.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

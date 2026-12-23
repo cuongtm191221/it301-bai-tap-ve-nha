@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bếp trưởng Pizza 4P's xuất phô mai theo hạn dùng" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-10/minh_hoa.png" /></p>
+<p><em>Bếp trưởng Pizza 4P's xuất phô mai theo hạn dùng</em></p>
+<p><strong>Pizza 4P's</strong> tự làm phô mai tươi; mỗi mẻ là một <strong>lô</strong> có hạn dùng ngắn. Bếp xuất <strong>hạn dùng sớm nhất trước</strong> và bỏ lô hết hạn trước khi xuất. Bản cũ <code>SlowPantry</code> (có sẵn) <strong>đúng</strong> nhưng mọi thao tác <strong>duyệt cả kho</strong>. Kho trung tâm có hàng chục nghìn lô nên phần mềm chậm vào giờ chuẩn bị.</p>
+<p>Bạn viết lại thành <code>Pantry</code> dùng <strong>tìm kiếm nhị phân</strong> (Session 19), từ điển và một <strong>biến tổng</strong>, cho <strong>cùng kết quả và cùng thông báo lỗi</strong> với bản cũ, kể cả tác dụng phụ (báo thiếu hàng nhưng lô hết hạn vẫn đã bị bỏ).</p>
+<p>Bạn xây dựng <strong>"Pizza 4P's Cheese Pantry CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Một lô là <code>(hạn dùng, mã lô, số phần)</code>. Kho xếp theo hạn dùng, cùng hạn theo mã. Đúng ngày hạn dùng vẫn dùng được. <code>check_lot</code>, <code>check_date</code>, <code>check_qty</code> có sẵn; bản mới tự chọn cách lưu.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem kho</strong>: <code>&lt;hạn&gt; | &lt;mã&gt; | &lt;k&gt; phần</code> và <code>Tổng &lt;n&gt; phần</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Nhập lô</strong> (mã, hạn dùng, số phần): in <code>Đã nhập &lt;mã&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Xuất phô mai</strong> (hôm nay, số phần): bỏ lô hết hạn, lấy từ lô hạn sớm nhất, in <code>&lt;mã&gt;: &lt;k&gt; phần</code> và <code>Đã xuất &lt;n&gt; phần từ &lt;m&gt; lô</code>; lô hết thì bỏ.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Bỏ lô hết hạn</strong> (hôm nay): <code>Đã bỏ &lt;k&gt; lô hết hạn</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đếm lô hết hạn đến một ngày</strong> (gồm ngày đó): <code>Có &lt;k&gt; lô hết hạn đến &lt;ngày&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Đo bản cũ và bản mới</strong>: n = 2.000, 4.000, 8.000 lô, 300 lượt.</p>
+</li>
+<li>
+<p><strong>Chức năng 7 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>, giữ đúng như bản cũ): <code>Mã lô phải có dạng LO và 6 chữ số</code>, <code>Mã lô đã có: &lt;mã&gt;</code>, <code>Ngày phải có dạng YYYY-MM-DD</code>, <code>Số phần phải là số nguyên từ 1 đến 1000</code>, <code>Chỉ còn &lt;k&gt; phần dùng được</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== PIZZA 4P'S - KHO PHÔ MAI TỰ LÀM =====&#10;1. Xem kho&#10;2. Nhập lô&#10;3. Xuất phô mai&#10;4. Bỏ lô hết hạn&#10;5. Đếm lô hết hạn đến một ngày&#10;6. Đo bản cũ và bản mới&#10;7. Thoát&#10;Chọn chức năng (1-7): 1&#10;2027-01-03 | LO100002 | 8 phần&#10;2027-01-05 | LO100001 | 20 phần&#10;2027-01-05 | LO100004 | 6 phần&#10;2027-01-08 | LO100003 | 15 phần&#10;2027-01-12 | LO100005 | 30 phần&#10;Tổng 79 phần&#10;&#10;[menu chính]&#10;Chọn chức năng (1-7): 3&#10;Hôm nay: 2027-01-04&#10;Số phần cần: 12&#10;LO100001: 12 phần&#10;Đã xuất 12 phần từ 1 lô&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 6 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | bản cũ (ms) | bản mới (ms)&#10;2000 | 100.3 | 1.9&#10;4000 | 219.6 | 2.9&#10;8000 | 839.7 | 5.2&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Hết hạn hôm qua.</strong> Xuất ngày 2027-01-04: <code>LO100002</code> (hạn 01-03) bị bỏ, không được xuất.</p>
+<p><strong>Bẫy 2 — Đúng ngày hạn, lấy qua nhiều lô.</strong> Ngày 2027-01-05 xuất 30 phần: hết ba lô rồi 1 phần của <code>LO100005</code>.</p>
+<p><strong>Bẫy 3 — Thiếu hàng.</strong> Báo lỗi, không xuất gì; lô hết hạn vẫn đã bị bỏ như bản cũ.</p>
+<p><strong>Bẫy 4 — Cùng kết quả với bản cũ.</strong> Trên 80 chuỗi thao tác ngẫu nhiên có dữ liệu sai.</p>
+<p><strong>Bẫy 5 — Kho trung tâm.</strong> 200.000 lô, 20.000 lượt trong 3 giây; <code>add</code>, <code>count_until</code>, <code>total</code> không duyệt kho.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Số bước từng thao tác của <code>SlowPantry</code>; thiết kế <code>Pantry</code> (cấu trúc lưu, biến tổng, giải thuật từng thao tác) và Big-O mới; vì sao lô hết hạn và lô được xuất luôn nằm liền nhau ở đầu kho.</li>
+<li>Lý do bản mới cho cùng kết quả và cùng lỗi (thứ tự kiểm tra, tác dụng phụ của <code>take</code>); bảng số đo chức năng 6 trên máy bạn, ghi phiên bản Python.</li>
+<li><strong>Nghiên cứu mở rộng (AI-1):</strong> tìm hiểu <strong>hàng đợi ưu tiên</strong> (<code>heapq</code>) và vì sao nó hợp với "lấy phần tử nhỏ nhất"; tạo thêm <code>nghien_cuu.py</code> (nộp cùng bài) đo 50.000 lần nhập + 50.000 lần lấy lô hạn sớm nhất bằng <code>heapq</code> so với list giữ xếp bằng <code>insort</code>; nêu thao tác nào <code>heapq</code> không làm nhanh được (gợi ý: đếm lô đến một ngày); ghi nguồn.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>kho_pho_mai.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 5 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH10</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-10</a> rồi chép các tệp vào kho: <code>kho_pho_mai.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 cho phần viết mã; AI-1 cho phần nghiên cứu mở rộng (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,51 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điều dưỡng Tâm Anh tra lịch khám của một bác sĩ" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-02/minh_hoa.png" /></p>
+<p><em>Điều dưỡng Tâm Anh tra lịch khám của một bác sĩ</em></p>
+<p>Lịch khám trong ngày của <strong>Bệnh viện Tâm Anh</strong> <strong>xếp theo mã bác sĩ rồi theo giờ</strong>, nên các lượt của một bác sĩ nằm liền nhau. Điều dưỡng cần tra nhanh <strong>mọi lượt khám của một bác sĩ</strong> để báo bệnh nhân, và thêm lượt khám mới vào đúng chỗ.</p>
+<p>Bản cũ gặp một lượt của bác sĩ là dừng, rồi đi ngược, đi xuôi từng dòng để gom các lượt còn lại: chậm với bác sĩ đông bệnh nhân, có lúc sót lượt đầu. Đội kỹ thuật yêu cầu dùng <strong>hai lần tìm kiếm nhị phân</strong> (Session 19): tìm <strong>vị trí đầu tiên</strong> của bác sĩ và <strong>vị trí ngay sau lượt cuối</strong>; số lượt khám là hiệu hai vị trí.</p>
+<p>Bạn xây dựng module <strong>"Tâm Anh Visit Lookup CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_visits()</code> gồm 8 lượt <code>(mã bác sĩ, giờ, mã bệnh nhân)</code> đã xếp. Mã bác sĩ dạng <code>BS</code> và 3 chữ số, mã bệnh nhân dạng <code>BN</code> và 4 chữ số, không phân biệt hoa thường. Giờ khám <code>HH:MM</code> từ 07:00 đến 17:00 (<code>check_time</code> có sẵn).</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem lịch khám</strong>: mỗi dòng <code>&lt;vị trí&gt;. &lt;bác sĩ&gt; | &lt;giờ&gt; | &lt;bệnh nhân&gt;</code>, vị trí từ 0.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tra lượt khám của bác sĩ</strong>: in các lượt (giữ vị trí trong lịch) và <code>&lt;bác sĩ&gt;: &lt;k&gt; lượt khám, từ vị trí &lt;i&gt; đến &lt;j&gt;</code>; nếu chưa có: <code>&lt;bác sĩ&gt;: chưa có lượt khám (vị trí chèn &lt;i&gt;)</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Thêm lượt khám</strong>: nhập bác sĩ, giờ, bệnh nhân; chèn đúng chỗ theo (bác sĩ, giờ), in <code>Đã thêm &lt;bác sĩ&gt; lúc &lt;giờ&gt; ở vị trí &lt;i&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thoát</strong>: in <code>Lịch có &lt;n&gt; lượt khám. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Mã bác sĩ phải có dạng BS và 3 chữ số</code>, <code>Mã bệnh nhân phải có dạng BN và 4 chữ số</code>, <code>Giờ khám phải có dạng HH:MM từ 07:00 đến 17:00</code>, <code>Bác sĩ &lt;mã&gt; đã có lịch lúc &lt;giờ&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== TÂM ANH - LỊCH KHÁM TRONG NGÀY =====&#10;1. Xem lịch khám&#10;2. Tra lượt khám của bác sĩ&#10;3. Thêm lượt khám&#10;4. Thoát&#10;Chọn chức năng (1-4): 1&#10;0. BS101 | 08:00 | BN2001&#10;1. BS101 | 09:30 | BN2005&#10;2. BS104 | 08:30 | BN2002&#10;3. BS104 | 10:00 | BN2006&#10;4. BS104 | 14:00 | BN2009&#10;5. BS108 | 07:30 | BN2003&#10;6. BS112 | 08:00 | BN2004&#10;7. BS112 | 13:30 | BN2008&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã bác sĩ: BS104&#10;2. BS104 | 08:30 | BN2002&#10;3. BS104 | 10:00 | BN2006&#10;4. BS104 | 14:00 | BN2009&#10;BS104: 3 lượt khám, từ vị trí 2 đến 4&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã bác sĩ: bs101&#10;0. BS101 | 08:00 | BN2001&#10;1. BS101 | 09:30 | BN2005&#10;BS101: 2 lượt khám, từ vị trí 0 đến 1&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Mã bác sĩ: BS105&#10;BS105: chưa có lượt khám (vị trí chèn 5)&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều lượt liền nhau.</strong> <code>BS104</code> có 3 lượt (vị trí 2 đến 4): vị trí đầu phải là 2, không phải lượt bất kỳ gặp đầu tiên.</p>
+<p><strong>Bẫy 2 — Bác sĩ ở hai đầu.</strong> <code>BS101</code> (đầu lịch) và <code>BS112</code> (cuối lịch) phải đủ lượt; vị trí sau cuối của <code>BS112</code> là 8.</p>
+<p><strong>Bẫy 3 — Bác sĩ chưa có lịch.</strong> <code>BS105</code> (giữa), <code>BS100</code> (nhỏ hơn mọi mã), <code>BS120</code> (lớn hơn mọi mã): 0 lượt, vị trí chèn đúng; lịch rỗng cũng vậy.</p>
+<p><strong>Bẫy 4 — Thêm đúng chỗ.</strong> Lượt mới đứng đúng theo giờ trong nhóm của bác sĩ (sớm nhất, muộn nhất, ở giữa); trùng giờ hoặc dữ liệu sai thì không thêm.</p>
+<p><strong>Bẫy 5 — Lịch toàn hệ thống.</strong> 20.000 lần tra trên 200.000 lượt khám trong 2 giây; không dùng <code>bisect</code>, không duyệt cả lịch.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Giải thuật <code>first_position</code> và <code>after_last</code> từng bước, chỉ ra đúng một chỗ khác nhau (<code>&gt;=</code> và <code>&gt;</code>); chạy tay hai hàm với <code>BS104</code> và <code>BS105</code> trên dữ liệu mẫu.</li>
+<li>Vì sao "gặp là dừng rồi đi ngược, đi xuôi" vừa chậm (bác sĩ có k lượt) vừa dễ sót; Big-O hai cách.</li>
+<li>Cách <code>add_visit</code> tìm chỗ chèn theo giờ trong đoạn của bác sĩ; Big-O của tra cứu và của thêm.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>lich_kham.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH02</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-02</a> rồi chép các tệp vào kho: <code>lich_kham.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách hàng Bamboo Airways tìm vé khứ hồi vừa ngân sách" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-07/minh_hoa.png" /></p>
+<p><em>Khách hàng Bamboo Airways tìm vé khứ hồi vừa ngân sách</em></p>
+<p>Ô <strong>"Khứ hồi tiết kiệm"</strong> của <strong>Bamboo Airways</strong> nhận ngân sách của khách và gợi ý <strong>một cặp vé đi Hà Nội - TP.HCM và về</strong> có <strong>tổng giá lớn nhất nhưng không vượt ngân sách</strong>. Nhiều cặp cùng tổng thì chọn mã chuyến đi nhỏ hơn, rồi mã chuyến về nhỏ hơn (hàm <code>better</code> có sẵn).</p>
+<p>Bản đầu tiên thử mọi cặp chuyến. Kết quả đúng, nhưng ngày lễ mỗi chiều có hàng nghìn chuyến nối (nhiều hạng vé, nhiều giờ bay) nên mỗi lượt tìm mất vài giây. Đội kỹ thuật cần <strong>hai giải pháp cùng kết quả</strong> <code>best_pair_v1</code>, <code>best_pair_v2</code>, đổi được giữa chừng, và <strong>đo</strong> để quyết định.</p>
+<p>Bạn xây dựng module <strong>"Bamboo Round Trip CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>make_flights()</code> cho hai list <code>(mã chuyến, giá vé)</code> <strong>chưa xếp</strong>. Hai hàm trả <code>(mã đi, mã về, tổng)</code> hoặc <code>None</code>, không sửa hai list.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem chuyến bay</strong> hai chiều.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Chọn giải pháp</strong> (menu phụ; chương trình bắt đầu với giải pháp 2).</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Tìm cặp vé cho một ngân sách</strong>: in <code>&lt;ngân sách&gt;: &lt;mã đi&gt; + &lt;mã về&gt; = &lt;tổng&gt;</code> hoặc <code>&lt;ngân sách&gt;: không có cặp vé nào</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tìm cho nhiều ngân sách</strong>: nhập <code>3000000; 1800000</code>, in một dòng cho mỗi ngân sách.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đo</strong> n = 300, 600, 1.200 chuyến mỗi chiều, ngân sách 4.000.000.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giải pháp phải là 1 hoặc 2</code>, <code>Ngân sách phải là số nguyên từ 1 đến 100000000</code>, <code>Ngân sách thứ &lt;k&gt;: &lt;lỗi&gt;</code>, <code>Chưa nhập ngân sách nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== BAMBOO AIRWAYS - VÉ KHỨ HỒI TRONG NGÂN SÁCH =====&#10;1. Xem chuyến bay&#10;2. Chọn giải pháp&#10;3. Tìm cặp vé cho một ngân sách&#10;4. Tìm cho nhiều ngân sách&#10;5. Đo so sánh hai giải pháp&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;Chiều đi:&#10;QH201 | 1.290.000đ&#10;QH203 | 1.590.000đ&#10;QH205 | 990.000đ&#10;QH207 | 2.190.000đ&#10;QH209 | 1.590.000đ&#10;Chiều về:&#10;QH202 | 1.390.000đ&#10;QH204 | 890.000đ&#10;QH206 | 1.790.000đ&#10;QH208 | 1.390.000đ&#10;QH210 | 2.490.000đ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Ngân sách: 3000000&#10;3.000.000đ: QH203 + QH202 = 2.980.000đ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;1. Thử mọi cặp&#10;2. Xếp chiều về + tìm nhị phân&#10;Chọn giải pháp (1-2): 3&#10;Lỗi: Giải pháp phải là 1 hoặc 2&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms)&#10;300 | 5.1 | 0.2&#10;600 | 18.7 | 0.4&#10;1200 | 81.3 | 0.8&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều cặp cùng tổng.</strong> Ngân sách 3.000.000: bốn cặp cùng tổng 2.980.000; kết quả là <code>QH203 + QH202</code> ở cả hai giải pháp.</p>
+<p><strong>Bẫy 2 — Đúng bằng ngân sách.</strong> 1.880.000 vẫn ghép được <code>QH205 + QH204</code>; 1.879.999 thì không có cặp nào.</p>
+<p><strong>Bẫy 3 — Không có cặp.</strong> Ngân sách quá nhỏ hoặc một chiều không có chuyến: <code>None</code>, không lỗi chỉ số.</p>
+<p><strong>Bẫy 4 — Hai giải pháp cùng kết quả.</strong> Trên 300 bộ chuyến ngẫu nhiên có nhiều giá trùng.</p>
+<p><strong>Bẫy 5 — Ngày lễ.</strong> Giải pháp 2 với 20.000 chuyến mỗi chiều trong 2 giây; không thử mọi cặp, không sửa dữ liệu đầu vào.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, hình trên dữ liệu mẫu với ngân sách 3.000.000, mã giả); với giải pháp 2, vì sao chỉ cần xếp một chiều và với mỗi chuyến đi chỉ cần <strong>một</strong> chuyến về.</li>
+<li>Cách giải pháp 2 giữ quy tắc cùng tổng (cùng giá về thì lấy mã nhỏ nhất); chạy tay <code>bisect</code> cho chuyến <code>QH203</code>.</li>
+<li>Bảng so sánh 5 tiêu chí (tốc độ, bộ nhớ, độ dễ đọc, dễ bảo trì, phù hợp bối cảnh) kèm số đo chức năng 5 trên máy bạn; Big-O hai giải pháp; chọn giải pháp và giải thích.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>ve_khu_hoi.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 5 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH07</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-07</a> rồi chép các tệp vào kho: <code>ve_khu_hoi.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

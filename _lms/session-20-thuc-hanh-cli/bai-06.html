@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên VNPost kiểm tra số hiệu bưu gửi trong kho" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-06/minh_hoa.png" /></p>
+<p><em>Nhân viên VNPost kiểm tra số hiệu bưu gửi trong kho</em></p>
+<p>Mỗi bưu cục của <strong>Bưu điện Việt Nam (VNPost)</strong> giữ danh sách số hiệu bưu gửi EMS đang lưu kho, dạng <code>EE</code> + 9 chữ số + <code>VN</code>. Nhân viên quét số hiệu khi nhận hàng, khi phát xong, và kiểm tra hàng loạt cuối ca.</p>
+<p>Hai nhóm kỹ thuật tranh luận: nhóm A giữ <strong>list luôn xếp</strong> và tra bằng <strong>tìm kiếm nhị phân</strong> (Session 19); nhóm B dùng <strong>set</strong> (Session 13). Thay vì tranh luận, trưởng nhóm yêu cầu cài cả hai trong một lớp <code>Tracker</code>, giữ hai cấu trúc <strong>luôn khớp</strong>, và <strong>đo</strong> thời gian tra lẫn bộ nhớ bằng <code>timeit</code>, <code>sys.getsizeof</code> để chọn bằng số liệu.</p>
+<p>Bạn xây dựng module <strong>"VNPost EMS Tracker CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>Tracker</code> giữ <code>codes</code> (list luôn xếp tăng dần) và <code>code_set</code> (set cùng nội dung). Số hiệu không phân biệt hoa thường. Kiểm tra hàng loạt dùng <code>has_list</code>.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem bưu gửi trong kho</strong>: mỗi dòng <code>&lt;vị trí&gt;. &lt;số hiệu&gt;</code>, từ 0.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Nhận bưu gửi</strong>: in <code>Đã nhận &lt;số hiệu&gt; ở vị trí &lt;i&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Phát xong bưu gửi</strong>: bỏ khỏi cả list và set, in <code>Đã phát &lt;số hiệu&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Kiểm tra hàng loạt</strong>: nhập nhiều số hiệu cách nhau bởi khoảng trắng hoặc dấu phẩy; in <code>Có &lt;k&gt;/&lt;n&gt; số hiệu trong kho</code> và, nếu thiếu, <code>Không có: &lt;các số hiệu&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đo so sánh</strong>: n = 100.000, 200.000, 400.000 số hiệu, 20.000 lần tra; in thời gian hai cách và kích thước list, set (KB).</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Số hiệu phải có dạng EE, 9 chữ số, VN</code>, <code>Số hiệu đã có: &lt;số hiệu&gt;</code>, <code>Không có số hiệu: &lt;số hiệu&gt;</code>, <code>Chưa nhập số hiệu nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VNPOST - TRA BƯU GỬI EMS =====&#10;1. Xem bưu gửi trong kho&#10;2. Nhận bưu gửi&#10;3. Phát xong bưu gửi&#10;4. Kiểm tra hàng loạt&#10;5. Đo so sánh list và set&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;0. EE100200301VN&#10;1. EE100200315VN&#10;2. EE100200342VN&#10;3. EE100200388VN&#10;4. EE100200410VN&#10;5. EE100200457VN&#10;6. EE100200493VN&#10;7. EE100200520VN&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Số hiệu: ee100200400vn&#10;Đã nhận EE100200400VN ở vị trí 4&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Số hiệu: EE100200315VN&#10;Lỗi: Số hiệu đã có: EE100200315VN&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | list nhị phân (ms) | set (ms) | list (KB) | set (KB)&#10;100000 | 13.3 | 3.3 | 782 | 4096&#10;200000 | 18.8 | 3.9 | 1585 | 8192&#10;400000 | 28.8 | 5.5 | 3215 | 16384&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Vị trí chèn không phải là "có".</strong> <code>bisect_left</code> trả vị trí ngay cả khi số hiệu không có (và có thể bằng <code>len</code>): phải so phần tử tại vị trí đó.</p>
+<p><strong>Bẫy 2 — Hai đầu.</strong> Số hiệu nhỏ hơn hoặc lớn hơn mọi số hiệu: không lỗi chỉ số; nhận vào vị trí 0 hoặc cuối.</p>
+<p><strong>Bẫy 3 — Hai cấu trúc luôn khớp.</strong> Sau nhận, phát xong, lỗi: <code>codes</code> luôn bằng <code>sorted(code_set)</code>.</p>
+<p><strong>Bẫy 4 — Hàng loạt có số hiệu sai.</strong> Một số hiệu sai làm cả lượt báo lỗi; danh sách rỗng báo <code>Chưa nhập số hiệu nào</code>.</p>
+<p><strong>Bẫy 5 — Kho tổng.</strong> 60.000 lần tra trên 300.000 số hiệu trong 2 giây; <code>has_list</code> không dùng <code>in</code>, không vòng lặp.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Giải thuật <code>has_list</code> và <code>deliver</code> từng bước; chạy tay với một số hiệu có và một số hiệu lớn hơn mọi số hiệu.</li>
+<li>Bảng số đo chức năng 5 trên máy bạn (ghi phiên bản Python): thời gian, bộ nhớ; Big-O tra, nhận, phát xong của list xếp sẵn và set.</li>
+<li>Khi nào nên chọn list xếp sẵn dù chậm hơn set (gợi ý: in theo thứ tự, tìm số hiệu kế tiếp, bộ nhớ); đề xuất cho bưu cục.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>buu_gui.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH06</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-06</a> rồi chép các tệp vào kho: <code>buu_gui.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

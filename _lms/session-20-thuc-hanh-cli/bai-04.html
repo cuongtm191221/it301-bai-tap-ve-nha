@@ -1,0 +1,54 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Tài xế Vinasun xem cước chuyến đi trên đồng hồ tính tiền" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-04/minh_hoa.png" /></p>
+<p><em>Tài xế Vinasun xem cước chuyến đi trên đồng hồ tính tiền</em></p>
+<p>Taxi <strong>Vinasun</strong> tính cước <strong>lũy tiến theo bậc quãng đường</strong>: km đầu tiên một đơn giá, từ trên 1 km đến 10 km một đơn giá, từ trên 10 km đến 30 km một đơn giá, trên 30 km một đơn giá. Chuyến 12,5 km trả 1 km theo bậc 1, 9 km theo bậc 2 và 2,5 km theo bậc 3.</p>
+<p>Phần mềm cũ tra bậc bằng chuỗi <code>if … elif</code> với dấu <code>&lt;</code>, nên chuyến <strong>đúng 10 km</strong> bị tính sang bậc 3; mỗi lần đổi bảng cước phải sửa cả chuỗi điều kiện. Đội kỹ thuật yêu cầu tra bậc bằng <strong><code>bisect</code></strong> trên list ngưỡng (Session 19), ngưỡng thuộc <strong>bậc dưới</strong> ("đến 10 km" gồm 10 km), và chọn được loại xe ở <strong>menu phụ</strong>.</p>
+<p>Bạn xây dựng module <strong>"Vinasun Fare CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Quãng đường lưu theo đơn vị 0,1 km (12.5 km là <code>125</code>) để tránh sai số số thực. <code>LIMITS = [10, 100, 300]</code> là ngưỡng bậc; <code>RATES</code> là đơn giá mỗi bậc của xe 4 chỗ và 7 chỗ (đồng/km). Cước mỗi bậc là phần quãng đường trong bậc nhân đơn giá, chia 10.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem bảng cước</strong> của loại xe đang chọn.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Chọn loại xe</strong> (menu phụ <code>4</code> hoặc <code>7</code>), in <code>Đang tính cho xe &lt;4/7&gt; chỗ</code>. Chương trình bắt đầu với xe 4 chỗ.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Tính cước một chuyến</strong>: in <code>&lt;km&gt; | bậc &lt;b&gt; | &lt;cước&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tính cước nhiều chuyến</strong>: nhập <code>12.5; 0.8; 31</code>, in từng chuyến và <code>Tổng &lt;n&gt; chuyến: &lt;cước&gt;</code>; một chuyến sai thì không in gì ngoài lỗi.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Quãng đường phải từ 0.1 đến 999.9 km, tối đa một chữ số thập phân</code>, <code>Loại xe phải là 4 hoặc 7</code>, <code>Chuyến thứ &lt;k&gt;: &lt;lỗi&gt;</code>, <code>Chưa nhập chuyến nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VINASUN - TÍNH CƯỚC (XE 4 CHỖ) =====&#10;1. Xem bảng cước&#10;2. Chọn loại xe&#10;3. Tính cước một chuyến&#10;4. Tính cước nhiều chuyến&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;Bậc 1 (đến 1.0 km): 12.000đ/km&#10;Bậc 2 (đến 10.0 km): 15.800đ/km&#10;Bậc 3 (đến 30.0 km): 13.600đ/km&#10;Bậc 4 (trên 30.0 km): 11.000đ/km&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Quãng đường (km): 12.5&#10;12.5 km | bậc 3 | 188.200đ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Quãng đường (km): 10&#10;10.0 km | bậc 2 | 154.200đ&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đúng ngưỡng.</strong> 1 km, 10 km, 30 km thuộc bậc dưới; 10.1 km mới sang bậc 3 (154.200đ và 155.560đ với xe 4 chỗ).</p>
+<p><strong>Bẫy 2 — Quãng đường sai.</strong> <code>0</code>, <code>1000</code>, <code>12.55</code>, <code>1,5</code>, <code>5.</code>, chữ: báo lỗi, không tính.</p>
+<p><strong>Bẫy 3 — Cước lũy tiến.</strong> Mỗi bậc chỉ tính phần quãng đường nằm trong bậc, không nhân cả chuyến với đơn giá của bậc cuối.</p>
+<p><strong>Bẫy 4 — Một chuyến sai trong danh sách.</strong> Báo đúng thứ tự chuyến sai, không in tổng.</p>
+<p><strong>Bẫy 5 — Đối soát cuối ngày.</strong> 100.000 chuyến trong 2 giây; <code>tier_of</code> không dùng <code>if</code>, <code>for</code>, <code>while</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Chọn <code>bisect_left</code> hay <code>bisect_right</code> cho quy tắc "đến" kèm bảng bậc của 1, 1.1, 10, 10.1, 30, 30.1 km với cả hai hàm.</li>
+<li>Giải thuật tính cước lũy tiến từng bước và chạy tay chuyến 12.5 km (188.200đ); vì sao lưu theo 0,1 km thay vì số thực.</li>
+<li>Khi thêm một bậc mới vào bảng cước, phải sửa những gì (so với chuỗi <code>if … elif</code>); Big-O tra bậc.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>cuoc_taxi.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH04</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-04</a> rồi chép các tệp vào kho: <code>cuoc_taxi.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

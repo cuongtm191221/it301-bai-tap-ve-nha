@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điều độ viên cảng Gemadept tính tốc độ bốc dỡ" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-08/minh_hoa.png" /></p>
+<p><em>Điều độ viên cảng Gemadept tính tốc độ bốc dỡ</em></p>
+<p>Một bến của cảng <strong>Gemadept</strong> có hàng chờ gồm nhiều tàu, mỗi tàu chở một số container. Bến làm <strong>lần lượt từng tàu</strong>; với tốc độ <code>s</code> container mỗi giờ, tàu có <code>c</code> container cần <code>ceil(c / s)</code> giờ (giờ lẻ vẫn tính tròn một giờ). Điều độ viên cần <strong>tốc độ nhỏ nhất</strong> để xong cả hàng chờ trong số giờ cho phép (tốc độ cao tốn thêm cần cẩu, nhân công).</p>
+<p>Bản đầu tiên thử <code>s = 1, 2, 3, …</code> đến khi kịp: đúng nhưng rất chậm. Có ý kiến: tốc độ càng lớn thì số giờ càng ít, nên có thể <strong>tìm nhị phân trên tốc độ</strong> (Session 19). Cần <strong>hai giải pháp cùng kết quả</strong> <code>min_speed_v1</code>, <code>min_speed_v2</code>, đổi được giữa chừng, và <strong>đo</strong>.</p>
+<p>Bạn xây dựng module <strong>"Gemadept Berth Speed CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>make_ships()</code> cho hàng chờ <code>(mã tàu, số container)</code>; <code>hours_needed(ships, speed)</code> có sẵn. Hai hàm trả <code>(tốc độ, số lần gọi hours_needed)</code>.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem hàng chờ cập bến.</strong></p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Thêm tàu</strong> vào cuối hàng chờ (mã <code>GMD</code> và 2 chữ số, số container 1 đến 5.000), in <code>Đã thêm &lt;mã&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Chọn giải pháp</strong> (menu phụ; chương trình bắt đầu với giải pháp 2).</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tìm tốc độ nhỏ nhất</strong> cho số giờ nhập vào: in số giờ của từng tàu, <code>Tốc độ nhỏ nhất: &lt;s&gt; container/giờ, tổng &lt;h&gt;/&lt;T&gt; giờ</code> và <code>Giải pháp &lt;g&gt;: &lt;k&gt; lần kiểm tra</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đo</strong> n = 100, 200, 400 tàu, số giờ cho phép 3n.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giải pháp phải là 1 hoặc 2</code>, <code>Số giờ phải là số nguyên từ 1 đến 10000</code>, <code>Không thể xong &lt;n&gt; tàu trong &lt;T&gt; giờ</code>, <code>Chưa có tàu nào</code>, <code>Mã tàu phải có dạng GMD và 2 chữ số</code>, <code>Mã tàu đã có: &lt;mã&gt;</code>, <code>Số container phải là số nguyên từ 1 đến 5000</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== GEMADEPT - TỐC ĐỘ BỐC DỠ NHỎ NHẤT =====&#10;1. Xem hàng chờ cập bến&#10;2. Thêm tàu&#10;3. Chọn giải pháp&#10;4. Tìm tốc độ nhỏ nhất&#10;5. Đo so sánh hai giải pháp&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;GMD01 | 340 container&#10;GMD02 | 125 container&#10;GMD03 | 610 container&#10;GMD04 | 90 container&#10;GMD05 | 455 container&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 4&#10;Số giờ cho phép: 20&#10;GMD01 | 340 container | 4 giờ&#10;GMD02 | 125 container | 2 giờ&#10;GMD03 | 610 container | 7 giờ&#10;GMD04 | 90 container | 1 giờ&#10;GMD05 | 455 container | 6 giờ&#10;Tốc độ nhỏ nhất: 90 container/giờ, tổng 20/20 giờ&#10;Giải pháp 2: 10 lần kiểm tra&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;1. Thử lần lượt&#10;2. Tìm nhị phân trên tốc độ&#10;Chọn giải pháp (1-2): 7&#10;Lỗi: Giải pháp phải là 1 hoặc 2&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms) | kiểm tra 1 | kiểm tra 2&#10;100 | 4.5 | 0.1 | 894 | 13&#10;200 | 7.8 | 0.1 | 876 | 13&#10;400 | 17.4 | 0.2 | 941 | 12&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đúng nhỏ nhất.</strong> Kết quả <code>s</code> phải kịp, còn <code>s - 1</code> thì không kịp.</p>
+<p><strong>Bẫy 2 — Số giờ bằng số tàu.</strong> Mỗi tàu đúng 1 giờ: tốc độ bằng tàu lớn nhất (610).</p>
+<p><strong>Bẫy 3 — Không thể.</strong> Số giờ ít hơn số tàu, hoặc chưa có tàu: báo lỗi, không lặp mãi.</p>
+<p><strong>Bẫy 4 — Hai giải pháp cùng kết quả.</strong> Trên 300 hàng chờ ngẫu nhiên.</p>
+<p><strong>Bẫy 5 — Cao điểm.</strong> Giải pháp 2 với 100.000 tàu trong 3 giây, tối đa 13 lần kiểm tra.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, mã giả); bảng <code>hours_needed</code> với vài tốc độ trên dữ liệu mẫu để thấy tính đơn điệu; vì sao đoạn tìm là [1, tàu lớn nhất].</li>
+<li>Giải thuật giải pháp 2 từng bước kèm câu bất biến của <code>best</code>; chạy tay với số giờ 20.</li>
+<li>Bảng so sánh 5 tiêu chí (tốc độ, bộ nhớ, độ dễ đọc, dễ bảo trì, phù hợp bối cảnh) kèm số đo chức năng 5 trên máy bạn; Big-O hai giải pháp; chọn giải pháp và giải thích.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>toc_do_boc_do.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 5 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH08</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-08</a> rồi chép các tệp vào kho: <code>toc_do_boc_do.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên Vietravel tìm tour gần nhất còn đủ chỗ" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-20-thuc-hanh-cli/bai-09/minh_hoa.png" /></p>
+<p><em>Nhân viên Vietravel tìm tour gần nhất còn đủ chỗ</em></p>
+<p>Quầy tư vấn của <strong>Vietravel</strong> dùng sổ lịch khởi hành để tìm tour gần nhất còn đủ chỗ, đếm tour trong khoảng ngày và đặt chỗ. Bản cũ <code>SlowTourBook</code> (có sẵn) <strong>đúng</strong> nhưng mọi thao tác đều <strong>duyệt từ đầu danh sách</strong>. Mùa Tết, mỗi câu hỏi phải chờ vài giây.</p>
+<p>Bạn viết lại thành <code>TourBook</code> dùng <strong>tìm kiếm nhị phân</strong> (Session 19) và từ điển (Session 13), cho <strong>cùng kết quả và cùng thông báo lỗi</strong> với bản cũ, kể cả thứ tự kiểm tra lỗi.</p>
+<p>Bạn xây dựng <strong>"Vietravel Departure Book CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Một tour là <code>(ngày khởi hành, mã tour, số chỗ còn)</code>. Lịch xếp theo ngày, cùng ngày theo mã. <code>check_code</code>, <code>check_date</code>, <code>check_seats</code> có sẵn. Bản mới tự chọn cách lưu.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem lịch tour</strong>: <code>&lt;ngày&gt; | &lt;mã&gt; | còn &lt;k&gt; chỗ</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Thêm tour</strong> (ngày, mã, số chỗ): in <code>Đã thêm &lt;mã&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Đặt chỗ</strong>: in <code>Đặt xong, tour còn &lt;k&gt; chỗ</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tìm tour gần nhất còn đủ chỗ</strong> từ một ngày: <code>Tour gần nhất: &lt;mã&gt; ngày &lt;ngày&gt; (còn &lt;k&gt; chỗ)</code> hoặc <code>Không có tour phù hợp</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đếm tour trong khoảng ngày</strong> (gồm cả hai đầu): <code>Có &lt;k&gt; tour</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Đo bản cũ và bản mới</strong>: n = 2.500, 5.000, 10.000 tour, 300 lượt (tìm tour, đếm tour, đặt 1 chỗ).</p>
+</li>
+<li>
+<p><strong>Chức năng 7 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>, giữ đúng như bản cũ): <code>Mã tour phải có dạng VT và 4 chữ số</code>, <code>Mã tour đã có: &lt;mã&gt;</code>, <code>Ngày phải có dạng YYYY-MM-DD</code>, <code>Số chỗ phải là số nguyên từ 1 đến 60</code>, <code>Không có tour: &lt;mã&gt;</code>, <code>Tour &lt;mã&gt; chỉ còn &lt;k&gt; chỗ</code>, <code>Khoảng ngày không hợp lệ: &lt;từ&gt; - &lt;đến&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VIETRAVEL - LỊCH KHỞI HÀNH TOUR =====&#10;1. Xem lịch tour&#10;2. Thêm tour&#10;3. Đặt chỗ&#10;4. Tìm tour gần nhất còn đủ chỗ&#10;5. Đếm tour trong khoảng ngày&#10;6. Đo bản cũ và bản mới&#10;7. Thoát&#10;Chọn chức năng (1-7): 1&#10;2027-01-05 | VT0001 | còn 0 chỗ&#10;2027-01-05 | VT0003 | còn 12 chỗ&#10;2027-01-12 | VT0004 | còn 4 chỗ&#10;2027-01-19 | VT0002 | còn 20 chỗ&#10;2027-01-26 | VT0005 | còn 2 chỗ&#10;2027-02-02 | VT0006 | còn 30 chỗ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-7): 4&#10;Từ ngày: 2027-01-05&#10;Số chỗ cần: 1&#10;Tour gần nhất: VT0003 ngày 2027-01-05 (còn 12 chỗ)&#10;&#10;[menu chính]&#10;Chọn chức năng (1-7): 4&#10;Từ ngày: 2027-01-28&#10;Số chỗ cần: 31&#10;Không có tour phù hợp&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 6 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | bản cũ (ms) | bản mới (ms)&#10;2500 | 45.6 | 1.9&#10;5000 | 110.6 | 3.1&#10;10000 | 404.7 | 5.4&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Tour hết chỗ ở đầu.</strong> <code>VT0001</code> ngày 2027-01-05 còn 0 chỗ: tìm từ ngày đó phải ra <code>VT0003</code>.</p>
+<p><strong>Bẫy 2 — Cùng thứ tự kiểm tra lỗi.</strong> Thêm tour mã trùng với ngày sai và số chỗ sai: báo mã trùng trước, như bản cũ.</p>
+<p><strong>Bẫy 3 — Không có tour phù hợp.</strong> Từ sau ngày cuối, hoặc cần nhiều chỗ hơn mọi tour: <code>None</code>, không lỗi chỉ số.</p>
+<p><strong>Bẫy 4 — Cùng kết quả với bản cũ.</strong> Trên 60 chuỗi thao tác ngẫu nhiên có dữ liệu sai.</p>
+<p><strong>Bẫy 5 — Mùa Tết.</strong> 200.000 tour, 20.000 lượt trong 3 giây; <code>add</code>, <code>book</code>, <code>count_between</code> không duyệt danh sách.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Số bước của từng thao tác trong <code>SlowTourBook</code>; thiết kế <code>TourBook</code> (cấu trúc lưu, giải thuật từng thao tác) và Big-O mới; vì sao <code>next_tour</code> vẫn có thể phải đi qua nhiều tour (khi nào) và vì sao vẫn đúng.</li>
+<li>Lý do bản mới cho cùng kết quả và cùng lỗi (thứ tự kiểm tra, thứ tự cùng ngày); bảng số đo chức năng 6 trên máy bạn, ghi phiên bản Python.</li>
+<li><strong>Nghiên cứu mở rộng (AI-1):</strong> <code>insort</code> tìm nhanh nhưng chèn vẫn O(n). Tìm hiểu cách "chia danh sách thành nhiều khối nhỏ" (ý tưởng của <code>SortedList</code> trong thư viện <code>sortedcontainers</code>); tạo thêm <code>nghien_cuu.py</code> (nộp cùng bài) tự cài một danh sách chia khối đơn giản và đo thời gian chèn 50.000 phần tử so với <code>insort</code>; ghi nguồn đã đọc.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>so_tour.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 5 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session20_TH09</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-20-thuc-hanh-cli/bai-09</a> rồi chép các tệp vào kho: <code>so_tour.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 cho phần viết mã; AI-1 cho phần nghiên cứu mở rộng (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
