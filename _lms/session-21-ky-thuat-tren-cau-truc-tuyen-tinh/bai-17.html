@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhà nghỉ có sáu dịch vụ, chuỗi lớn có 200.000 dòng giá; hệ thống phải tự chọn kỹ thuật theo số đo thật." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-17/minh_hoa.png" /></p>
+<p><em>Nhà nghỉ có sáu dịch vụ, chuỗi lớn có 200.000 dòng giá; hệ thống phải tự chọn kỹ thuật theo số đo thật.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm thanh toán của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Tính năng "dùng hết voucher cho hai dịch vụ" (tìm hai giá có tổng <strong>bằng đúng</strong> giá trị voucher) nay chạy cho hàng nghìn khách sạn rất khác nhau: nhà nghỉ có 6 dịch vụ, chuỗi lớn có 200.000 dòng giá; có nơi gửi danh sách <strong>đã xếp theo giá</strong>, có nơi gửi theo thứ tự hiển thị; máy chủ của một số khu vực bị giới hạn bộ nhớ. Sau buổi học về lựa chọn kỹ thuật (Lesson 03), trưởng nhóm muốn hệ thống <strong>tự chọn kỹ thuật</strong> cho từng yêu cầu theo một bảng quyết định, và muốn bảng đó dựa trên <strong>số đo thật</strong> chứ không dựa vào cảm tính.</p>
+<p>Bảng quyết định hiện tại của nhóm (xét từ trên xuống, gặp dòng đúng đầu tiên thì dừng):</p>
+<ul>
+<li><p>Điều kiện: Không quá 20 giá; Kỹ thuật: <code>vét cạn</code>; Lý do: danh sách rất ngắn, mã đơn giản nhất</p></li>
+<li><p>Điều kiện: Danh sách đã xếp sẵn; Kỹ thuật: <code>hai con trỏ</code>; Lý do: O(n), không tốn bộ nhớ thêm</p></li>
+<li><p>Điều kiện: Chưa xếp, bộ nhớ hạn chế; Kỹ thuật: <code>xếp rồi hai con trỏ</code>; Lý do: O(n log n), không cần từ điển</p></li>
+<li><p>Điều kiện: Còn lại; Kỹ thuật: <code>bảng băm</code>; Lý do: O(n) trên dữ liệu chưa xếp</p></li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. Bốn hàm tìm cặp</strong>, đều trả hai vị trí <code>(i, j)</code> với <code>i &lt; j</code>, hoặc <code>None</code>:</p>
+<ul>
+<li><code>find_brute(prices, voucher)</code>: vét cạn, bản đối chiếu.</li>
+<li><code>find_two_pointers(sorted_prices, voucher)</code>: hai con trỏ, chỉ gọi trên list đã xếp tăng dần.</li>
+<li><code>find_sorted_copy(prices, voucher)</code>: list chưa xếp. Xếp một <strong>bản sao</strong> gồm các bộ <code>(giá, vị trí gốc)</code>, dùng hai con trỏ trên bản sao, rồi trả hai <strong>vị trí gốc</strong> (vị trí nhỏ đứng trước). List <code>prices</code> không đổi.</li>
+<li><code>find_hash(prices, voucher)</code>: duyệt một lượt với từ điển.</li>
+</ul>
+<p><strong>2.2. <code>choose(size, already_sorted, memory_tight)</code></strong>: trả tên kỹ thuật đúng bảng quyết định (đúng từng chữ).</p>
+<p><strong>2.3. <code>solve(prices, voucher, already_sorted=False, memory_tight=False)</code></strong>: gọi <code>choose</code>, chạy đúng hàm tương ứng, trả <code>(tên kỹ thuật, kết quả)</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Vị trí gốc sau khi xếp.</strong> <code>find_sorted_copy([600, 150, 480, 150, 320], 300)</code> phải trả <code>(1, 3)</code>: vị trí của hai giá 150 trong list gốc, không phải <code>(0, 1)</code> trong bản đã xếp.</p>
+<p><strong>Bẫy 2 — Không ghép một giá với chính nó.</strong> Chỉ có một giá 600 thì voucher 1200 không có cặp, ở cả bốn hàm.</p>
+<p><strong>Bẫy 3 — Thứ tự xét của bảng quyết định.</strong> 20 giá đã xếp sẵn vẫn là <code>vét cạn</code>; 21 giá đã xếp sẵn và bộ nhớ hạn chế là <code>hai con trỏ</code>.</p>
+<p><strong>Bẫy 4 — Nhiều cặp đúng, list rỗng.</strong> Bốn hàm có thể trả các cặp khác nhau; mọi kết quả phải hợp lệ. List rỗng: <code>None</code>.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 giá: <code>find_hash</code>, <code>find_sorted_copy</code>, <code>find_two_pointers</code> đều xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python chon_ky_thuat.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>('vét cạn', (1, 5)) ('vét cạn', None)&#10;('hai con trỏ', (5, 39)) ('hai con trỏ', None)&#10;('bảng băm', (5, 7)) ('xếp rồi hai con trỏ', (5, 7))&#10;50 169 (1, 3)&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế <code>find_sorted_copy</code>: các bước (B1, B2, …), lưu đồ, và bảng chạy tay với <code>[600, 150, 480, 150, 320]</code>, voucher 920 (ghi cả bản sao đã xếp và bước đổi về vị trí gốc).</li>
+<li>Bảng Big-O thời gian và bộ nhớ phụ của bốn hàm; chỉ ra hàm nào thay đổi được list đầu vào nếu viết ẩu và cách bạn tránh.</li>
+<li>Bộ dữ liệu thử: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>chon_ky_thuat.py</code>. Không đổi tên, tham số, tên kỹ thuật; không dùng <code>collections</code>, <code>bisect</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python chon_ky_thuat.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: với n = 1.000, 2.000, 4.000 giá và một voucher không có cặp nào, đo bằng <code>timeit</code> thời gian của bốn hàm và của riêng thao tác xếp; đo <code>sys.getsizeof</code> của list giá và của từ điển chứa n giá. Ghi phiên bản Python và máy đo.</li>
+<li>Nhận xét tỉ lệ thời gian khi n gấp đôi của từng hàm và đối chiếu với Big-O.</li>
+<li>Tính <strong>điểm hòa vốn</strong>: khách sạn gửi danh sách chưa xếp và có q voucher. Sau bao nhiêu voucher thì "xếp một lần rồi hai con trỏ cho mỗi voucher" tốn ít thời gian hơn "bảng băm cho mỗi voucher"? Nếu trên máy bạn không có điểm hòa vốn, giải thích vì sao và nêu lợi ích còn lại của cách xếp trước.</li>
+<li>Đề xuất <strong>một dòng sửa</strong> cho bảng quyết định của nhóm (ví dụ ngưỡng 20, hoặc thêm tiêu chí số voucher), dựa trên số đo. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex17</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-17">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-17</a> rồi chép các tệp vào kho: <code>chon_ky_thuat.py</code>, <code>test_chon_ky_thuat.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>chon_ky_thuat.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

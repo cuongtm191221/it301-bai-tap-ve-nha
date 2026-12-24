@@ -1,0 +1,49 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Mạng chậm, khách bấm đặt phòng nhiều lần; hệ thống phải phân biệt bấm lặp với đặt lại thật." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-13/minh_hoa.png" /></p>
+<p><em>Mạng chậm, khách bấm đặt phòng nhiều lần; hệ thống phải phân biệt bấm lặp với đặt lại thật.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Khi mạng chậm, khách hay bấm nút "Đặt phòng" nhiều lần. Mỗi lần bấm sinh một bản ghi <code>(mã khách, mã phòng, ngày nhận phòng)</code> trong nhật ký, theo đúng thứ tự máy chủ nhận được. Khách sạn phàn nàn vì bị giữ hai, ba phòng cho một khách. Nhóm cần lọc <strong>lượt bấm lặp</strong>: một bản ghi là bấm lặp khi <strong>bản ghi cùng khóa gần nhất đứng trước nó cách không quá k vị trí</strong> trong nhật ký. Cùng khóa nhưng cách xa hơn k thì là khách <strong>đặt lại thật</strong> (ví dụ đặt thêm phòng cho người thân vào buổi chiều), phải giữ.</p>
+<p>Hàm <code>key_of</code> (có sẵn) chuẩn hóa một bản ghi thành khóa so sánh: <code>(" kh11", "p101 ", "12/03")</code> và <code>("KH11", "P101", "12/03")</code> là cùng khóa.</p>
+<p>Nhật ký giờ cao điểm có 200.000 bản ghi và k được cấu hình tới 150.000. Cách vét cạn (với mỗi bản ghi, dò lại k bản ghi phía trước) tốn O(n·k). Nhóm dùng ý của Lesson 03, <strong>duyệt một lượt và ghi nhớ bằng từ điển</strong>, nhưng lần này giá trị ghi nhớ là <strong>vị trí gần nhất</strong> của mỗi khóa.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>first_repeat_brute(records, k)</code></strong>: vét cạn làm bản đối chiếu. Trả <code>(i, j)</code> với j nhỏ nhất sao cho tồn tại bản ghi cùng khóa ở vị trí i, <code>0 &lt; j - i &lt;= k</code>; i là vị trí <strong>gần j nhất</strong>. Không có thì <code>None</code>.</p>
+<p><strong>2.2. <code>first_repeat(records, k)</code></strong>: cùng kết quả với hàm trên, nhưng chỉ duyệt một lượt với từ điển.</p>
+<p><strong>2.3. <code>repeats_within(records, k)</code></strong>: list mọi vị trí j (tăng dần) là lượt bấm lặp. Bản ghi bị coi là bấm lặp <strong>vẫn được ghi nhớ</strong> là vị trí gần nhất của khóa đó: bấm bốn lần liên tiếp với k = 1 thì ba lần sau đều là bấm lặp.</p>
+<p><strong>2.4. <code>clean(records, k)</code></strong>: list <strong>mới</strong> gồm các bản ghi không phải bấm lặp, giữ thứ tự; list gốc không đổi.</p>
+<p><strong>2.5. <code>repeat_line(records, k)</code></strong>: <code>k = 2: 2 lượt bấm lặp ở dòng 3, 9; giữ 7/9 bản ghi</code> (dòng đếm từ 1) hoặc <code>k = 0: không có lượt bấm lặp; giữ 9/9 bản ghi</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Vị trí gần nhất, không phải vị trí đầu tiên.</strong> Một khóa xuất hiện ở vị trí 0, 5, 7 với k = 3: bản ghi 5 cách bản ghi 0 năm vị trí (đặt thật), nhưng bản ghi 7 cách bản ghi 5 chỉ hai vị trí (bấm lặp). Từ điển chỉ nhớ vị trí đầu tiên sẽ bỏ sót.</p>
+<p><strong>Bẫy 2 — Khác ngày là đặt thật.</strong> Cùng khách, cùng phòng nhưng khác ngày nhận phòng là hai khóa khác nhau.</p>
+<p><strong>Bẫy 3 — k bằng 0, k âm, nhật ký rỗng.</strong> k = 0: không bản ghi nào là bấm lặp. k âm: cả ba hàm tìm kiếm báo <code>ValueError("k không được âm")</code>. Nhật ký rỗng: <code>[]</code> hoặc <code>None</code>.</p>
+<p><strong>Bẫy 4 — Không sửa nhật ký gốc.</strong> <code>clean</code> trả list mới; nhật ký gốc còn dùng để đối soát với khách sạn.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 bản ghi, k = 150.000: <code>repeats_within</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bam_lap_dat_phong.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>k = 2: 2 lượt bấm lặp ở dòng 3, 9; giữ 7/9 bản ghi&#10;k = 3: 4 lượt bấm lặp ở dòng 3, 5, 7, 9; giữ 5/9 bản ghi&#10;k = 5: 5 lượt bấm lặp ở dòng 3, 5, 7, 8, 9; giữ 4/9 bản ghi&#10;k = 1: 1 lượt bấm lặp ở dòng 9; giữ 8/9 bản ghi&#10;k = 0: không có lượt bấm lặp; giữ 9/9 bản ghi&#10;(0, 2) (7, 8) None&#10;5 ('KH07', 'P204', '12/03')&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích đa giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Trình bày <strong>hai giải pháp</strong>: vét cạn dò lại k bản ghi phía trước, và duyệt một lượt với từ điển "khóa → vị trí gần nhất". Mỗi giải pháp có ý tưởng, các bước (B1, B2, …) và bảng chạy tay trên chín bản ghi của kịch bản với k = 2.</li>
+<li>Chỉ ra phần việc lặp thừa của vét cạn và thông tin nào cần ghi nhớ để bỏ nó. Giải thích vì sao phải cập nhật vị trí <strong>sau mỗi bản ghi</strong>, kể cả bản ghi bị coi là bấm lặp.</li>
+</ul>
+<p><strong>(2) So sánh và lựa chọn</strong></p>
+<ul>
+<li>Bảng so sánh hai giải pháp theo 5 tiêu chí: thời gian (Big-O theo n và k), bộ nhớ phụ, độ dễ đọc, độ dễ kiểm thử, mức phù hợp với nhật ký 200.000 bản ghi.</li>
+<li>Ước lượng số phép so của vét cạn với n = 200.000, k = 150.000; kết luận giải pháp dùng cho bản chạy thật và vai trò của giải pháp còn lại.</li>
+</ul>
+<p><strong>(3) Thiết kế và triển khai</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bam_lap_dat_phong.py</code>. Không đổi tên, tham số, chuỗi thông báo; hàm ghi "Có sẵn" giữ nguyên.</li>
+<li><code>first_repeat</code> và <code>repeats_within</code> chỉ có một vòng lặp qua nhật ký; <code>clean</code> không dùng <code>in</code> trên list vị trí (đổi sang tập hợp trước).</li>
+<li>Xử lý đủ 5 bẫy; <code>python bam_lap_dat_phong.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+<li>Bộ dữ liệu thử trong <code>PHAN_TICH.md</code>: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả thật của cả hai giải pháp.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex13</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-13">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-13</a> rồi chép các tệp vào kho: <code>bam_lap_dat_phong.py</code>, <code>test_bam_lap_dat_phong.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bam_lap_dat_phong.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

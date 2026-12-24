@@ -1,0 +1,63 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Đường trung bình 3 giờ chỉ tăng, cao hơn cả giờ đông nhất; chọn k lớn hơn số giờ vẫn vẽ ra một điểm." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-06/minh_hoa.png" /></p>
+<p><em>Đường trung bình 3 giờ chỉ tăng, cao hơn cả giờ đông nhất; chọn k lớn hơn số giờ vẫn vẽ ra một điểm.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm phân tích dữ liệu của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Nhóm tiếp thị theo dõi <strong>số lượt tìm kiếm khách sạn Đà Lạt theo từng giờ</strong> để quyết định giờ chạy quảng cáo. Số liệu từng giờ dao động mạnh, nên biểu đồ hiển thị <strong>trung bình trượt k giờ</strong>: mỗi điểm là trung bình của k giờ liên tiếp. <code>counts[h]</code> là số lượt tìm kiếm của giờ thứ h.</p>
+<p>Nhóm viết theo kỹ thuật <strong>cửa sổ trượt kích thước cố định</strong> của Lesson 04, đặc tả:</p>
+<ul>
+<li><code>window_sums(counts, k)</code>: trả list tổng của mọi cửa sổ k giờ liên tiếp, theo thứ tự từ trái sang; có <code>len(counts) - k + 1</code> cửa sổ.</li>
+<li>Giải thuật: B1 <code>k &lt;= 0</code> thì báo <code>ValueError("k phải lớn hơn 0")</code>; <code>k</code> lớn hơn số giờ thì trả <code>[]</code>; B2 tính tổng k giờ đầu, ghi vào kết quả; B3 còn giờ kế tiếp thì <strong>cộng giờ mới và trừ giờ vừa ra khỏi cửa sổ</strong>; B4 ghi tổng mới, quay lại B3.</li>
+<li><code>moving_average(counts, k)</code>: mỗi tổng chia cho k.</li>
+<li><code>average_line(counts, k)</code>: dòng số liệu cho biểu đồ; không có cửa sổ nào thì in <code>(không đủ dữ liệu)</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): tám giờ <code>[40, 55, 70, 120, 90, 60, 30, 85]</code>; k = 3; k = 1 (chính dãy gốc); k = 8 (một cửa sổ là cả dãy); k = 9 (nhiều hơn số giờ); k = 0 (nhập sai).</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>TB 3 giờ: 55.0 81.7 93.3 90.0 60.0 58.3&#10;TB 1 giờ: 40.0 55.0 70.0 120.0 90.0 60.0 30.0 85.0&#10;TB 8 giờ: 68.8&#10;TB 9 giờ: (không đủ dữ liệu)&#10;Lỗi: k phải lớn hơn 0&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm tiếp thị và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Đường trung bình 3 giờ <strong>chỉ tăng, không bao giờ giảm</strong>: 55,0 rồi 95,0, 125,0... đến 183,3, cao hơn cả giờ đông nhất (120 lượt). Nhóm tiếp thị đã dồn ngân sách quảng cáo vào cuối ngày theo biểu đồ này.</li>
+<li>Chọn k = 9 trên dữ liệu 8 giờ, biểu đồ vẫn vẽ một điểm 61,1 thay vì báo không đủ dữ liệu.</li>
+<li>Nhập nhầm k = 0 thì trang báo lỗi <code>ZeroDivisionError</code> khó hiểu thay vì thông báo "k phải lớn hơn 0".</li>
+<li>Với k = 8, kết quả vẫn đúng (68,8), nên đợt kiểm thử chỉ thử "một cửa sổ là cả dãy" đã không thấy lỗi.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Khi cửa sổ trượt sang phải một vị trí, nó nhận thêm <code>counts[i]</code> và mất <code>counts[i - k]</code>; tổng mới là <code>total + counts[i] - counts[i - k]</code>.</li>
+<li>Số cửa sổ là n - k + 1: <code>k = n</code> cho đúng một cửa sổ, <code>k &gt; n</code> không có cửa sổ nào (trả <code>[]</code>), <code>k &lt;= 0</code> là đầu vào sai (báo <code>ValueError</code>).</li>
+<li>Luôn đối chiếu với cách tính lại từ đầu <code>sum(counts[i:i + k])</code> trên dữ liệu nhỏ.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>luot_tim_kiem.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def window_sums(counts, k):&#10;    # Tổng của mọi cửa sổ k giờ liên tiếp.&#10;    total = sum(counts[:k])&#10;    result = [total]&#10;    for i in range(k, len(counts)):&#10;        total += counts[i]&#10;        result.append(total)&#10;    return result&#10;&#10;&#10;def moving_average(counts, k):&#10;    # Trung bình trượt: mỗi tổng cửa sổ chia cho k.&#10;    return [total / k for total in window_sums(counts, k)]&#10;&#10;&#10;def average_line(counts, k):&#10;    # Dòng số liệu cho biểu đồ, mỗi giá trị một chữ số thập phân.&#10;    averages = moving_average(counts, k)&#10;    if not averages:&#10;        return f&quot;TB {k} giờ: (không đủ dữ liệu)&quot;&#10;    return f&quot;TB {k} giờ: &quot; + &quot; &quot;.join(f&quot;{value:.1f}&quot; for value in averages)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    counts = [40, 55, 70, 120, 90, 60, 30, 85]&#10;    for k in [3, 1, 8, 9]:&#10;        print(average_line(counts, k))&#10;    try:&#10;        print(average_line(counts, 0))&#10;    except ValueError as error:&#10;        print(&quot;Lỗi:&quot;, error)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>TB 3 giờ: 55.0 95.0 125.0 145.0 155.0 183.3&#10;TB 1 giờ: 40.0 95.0 165.0 285.0 375.0 435.0 465.0 550.0&#10;TB 8 giờ: 68.8&#10;TB 9 giờ: 61.1&#10;Traceback (most recent call last):&#10;  ...&#10;    return [total / k for total in window_sums(counts, k)]&#10;ZeroDivisionError: division by zero&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: dòng k = 3 chỉ đúng giá trị đầu; dòng k = 1 thành tổng cộng dồn; dòng k = 8 đúng; dòng k = 9 in một số thay vì báo không đủ dữ liệu; k = 0 làm chương trình dừng với lỗi chia cho 0. Số liệu từng giờ không đổi, nên lỗi nằm trong <code>window_sums</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với k = 3: ghi từng vòng gồm <code>i</code>, <code>counts[i]</code>, <code>total</code> sau vòng đó; so với tổng đúng của từng cửa sổ.</li>
+<li>Dòng nào làm tổng chỉ tăng? Lỗi trái với bước nào của giải thuật? Giờ nào đáng lẽ phải được trừ ở vòng <code>i = 3</code>?</li>
+<li>Vì sao k = 8 vẫn cho kết quả đúng dù hàm có lỗi? Điều này nói gì về việc chọn dữ liệu thử?</li>
+<li>Với k = 9, mã hiện tại trả về gì và vì sao? Theo đặc tả phải trả về gì? Vì sao <code>[]</code> hợp lý hơn báo lỗi?</li>
+<li>Với k = 0, lỗi <code>ZeroDivisionError</code> phát sinh ở hàm nào? Vì sao nên báo <code>ValueError</code> ngay trong <code>window_sums</code>?</li>
+<li>Sau khi sửa, chạy tay lại k = 3 và ghi sáu tổng; trung bình cao nhất là bao nhiêu, ở ba giờ nào?</li>
+<li>Với 200.000 giờ và k = 50.000: cách tính lại từ đầu cần khoảng bao nhiêu phép cộng? Cửa sổ trượt cần bao nhiêu? Độ phức tạp của mỗi cách.</li>
+<li>Ghi năm bộ dữ liệu thử: k = 1; k = n; k = n + 1; dãy rỗng; k = 0. Kèm kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>window_sums</code> trong <code>luot_tim_kiem.py</code> đúng đặc tả, kể cả hai trường hợp biên của k. Không đổi tên hàm, tham số, chuỗi thông báo; không tính lại <code>sum()</code> của cả cửa sổ trong vòng lặp.</li>
+<li>Không sửa <code>moving_average</code>, <code>average_line</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python luot_tim_kiem.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex06</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-06</a> rồi chép các tệp vào kho: <code>luot_tim_kiem.py</code>, <code>test_luot_tim_kiem.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>luot_tim_kiem.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

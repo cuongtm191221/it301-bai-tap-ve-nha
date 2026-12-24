@@ -1,0 +1,52 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Mảng cộng dồn trả lời tổng bằng một phép trừ, nhưng mỗi lần khách sạn đổi giá thì phải sửa lại bao nhiêu ô?" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-18/minh_hoa.png" /></p>
+<p><em>Mảng cộng dồn trả lời tổng bằng một phép trừ, nhưng mỗi lần khách sạn đổi giá thì phải sửa lại bao nhiêu ô?</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm giá phòng của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Trang chi tiết khách sạn hiển thị <strong>tổng tiền của kỳ lưu trú</strong> ngay khi khách đổi ngày nhận hoặc trả phòng. Với bảng giá theo đêm của cả năm, nhóm đã dùng <strong>mảng cộng dồn</strong> (Lesson 04): dựng một lần, mỗi câu hỏi tổng chỉ là một phép trừ. Vấn đề mới xuất hiện ở các khách sạn dùng <strong>giá linh hoạt</strong>: quản lý khách sạn đổi giá một đêm bất kỳ nhiều lần trong ngày. Một bạn trong nhóm đề xuất "cứ đổi giá là dựng lại cả mảng cộng dồn"; bạn khác nói "bỏ mảng cộng dồn, cộng trực tiếp cho lành".</p>
+<p>Trưởng nhóm giao bạn cài cách <strong>sửa mảng cộng dồn tại chỗ</strong> khi một giá đổi, đếm xem mỗi lần đổi giá phải sửa bao nhiêu ô, rồi dùng số đo để trả lời: với tỉ lệ đổi giá nào thì mảng cộng dồn còn đáng dùng.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Các đêm được đánh số từ 0. Giá tính bằng nghìn đồng, luôn là số nguyên dương.</p>
+<p><strong>2.1. <code>build_prefix(prices)</code></strong>: mảng cộng dồn có số 0 ở đầu.</p>
+<p><strong>2.2. <code>range_sum(prefix, lo, hi)</code></strong>: tổng giá từ đêm <code>lo</code> đến đêm <code>hi</code> (tính cả hai đầu) bằng <strong>một phép trừ</strong>; khoảng không hợp lệ trả <code>None</code>.</p>
+<p><strong>2.3. <code>update_price(prices, prefix, night, new_price)</code></strong>: đổi giá một đêm, sửa <code>prices</code> và <code>prefix</code> <strong>tại chỗ</strong>; chỉ sửa các ô của <code>prefix</code> bị ảnh hưởng. Trả <strong>số ô <code>prefix</code> đã sửa</strong>; yêu cầu không hợp lệ hoặc giá không đổi thì trả 0 và không sửa gì.</p>
+<p><strong>2.4. <code>answer_requests(prices, requests)</code></strong>: xử lý lần lượt danh sách yêu cầu trên một <strong>bản sao</strong> của <code>prices</code>. Mỗi yêu cầu là một tuple: <code>("sum", lo, hi)</code> cho kết quả như <code>range_sum</code>; <code>("set", night, price)</code> cho kết quả là số ô đã sửa; loại khác cho <code>None</code>. Trả <code>(danh sách kết quả, tổng số ô prefix đã sửa)</code>.</p>
+<p><strong>2.5. <code>answer_requests_brute(prices, requests)</code></strong>: bản đối chiếu không dùng mảng cộng dồn ("sum" cộng trực tiếp; "set" cho 1 nếu đổi được, 0 nếu không). Trả danh sách kết quả.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Khoảng không hợp lệ.</strong> <code>lo &gt; hi</code>, <code>lo &lt; 0</code>, <code>hi</code> vượt đêm cuối, bảng giá rỗng: <code>None</code>.</p>
+<p><strong>Bẫy 2 — Sửa đúng phần bị ảnh hưởng.</strong> Đổi giá đêm 3 trong bảng 7 đêm phải sửa đúng 4 ô; đổi giá đêm cuối sửa 1 ô; đổi giá đêm 0 sửa cả 7 ô. Sau mỗi lần đổi, <code>prefix</code> phải bằng đúng <code>build_prefix(prices)</code>.</p>
+<p><strong>Bẫy 3 — Cập nhật không hợp lệ.</strong> Đêm ngoài bảng giá, giá bằng 0 hoặc âm, giá mới bằng giá cũ: trả 0, không ô nào đổi.</p>
+<p><strong>Bẫy 4 — Không đổi dữ liệu của người gọi.</strong> <code>answer_requests</code> làm việc trên bản sao; list <code>prices</code> truyền vào giữ nguyên. Ngược lại <code>update_price</code> phải sửa đúng hai list được truyền, không tạo list mới.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 đêm (nhiều loại phòng nối nhau) và 200.000 câu hỏi tổng trải gần hết bảng: xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python gia_thay_doi.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>[0, 850, 1700, 2620, 3720, 4970, 6220, 7120]&#10;3270 7120 None None&#10;([3270, 4, 3470, 1, 7370, 0, 0, 950], 5)&#10;[3270, 1, 3470, 1, 7370, 0, 0, 950]&#10;[850, 850, 920, 1100, 1250, 1250, 900]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế <code>update_price</code>: các bước (B1, B2, …), lưu đồ; bảng chạy tay mảng cộng dồn trước và sau yêu cầu <code>("set", 3, 1300)</code> trên kịch bản, đánh dấu các ô đổi.</li>
+<li>Giải thích vì sao đổi giá đêm <code>night</code> thì các ô từ <code>night + 1</code> trở đi đều đổi cùng một lượng, và các ô trước đó giữ nguyên.</li>
+<li>Bảng Big-O của "sum" và "set" theo hai cách (cộng dồn, cộng trực tiếp), trường hợp tốt nhất và xấu nhất của "set".</li>
+<li>Bộ dữ liệu thử: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>gia_thay_doi.py</code>. Không đổi tên, tham số; không dùng <code>itertools</code>, NumPy.</li>
+<li>Xử lý đủ 5 bẫy; <code>python gia_thay_doi.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: bảng 20.000 đêm, 2.000 yêu cầu sinh ngẫu nhiên với tỉ lệ "set" lần lượt 0%, 1%, 10%, 50%, 90%, làm với hai độ rộng câu hỏi tổng (10 đêm và 1.000 đêm). Đo bằng <code>timeit</code> thời gian của <code>answer_requests</code> và <code>answer_requests_brute</code>; ghi tổng số ô đã sửa. Ghi phiên bản Python và máy đo.</li>
+<li>Lập bảng và chỉ ra <strong>điểm hòa vốn</strong>: với mỗi độ rộng, từ tỉ lệ cập nhật nào thì cộng trực tiếp nhanh hơn mảng cộng dồn? Giải thích bằng số ô phải sửa trung bình mỗi lần cập nhật.</li>
+<li>So sánh với đề xuất "đổi giá là dựng lại cả mảng": cách sửa tại chỗ tiết kiệm được bao nhiêu trong trường hợp trung bình, và trong trường hợp xấu nhất?</li>
+<li>Tìm hiểu và nêu <strong>tên</strong> một cấu trúc dữ liệu cho cả "sum" và "set" đều nhanh hơn O(n) (không cần cài), kèm một câu về ý tưởng và nguồn đã đọc.</li>
+<li>Kết luận gửi nhóm: khách sạn loại nào nên dùng cách nào.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex18</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-18">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-18</a> rồi chép các tệp vào kho: <code>gia_thay_doi.py</code>, <code>test_gia_thay_doi.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>gia_thay_doi.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

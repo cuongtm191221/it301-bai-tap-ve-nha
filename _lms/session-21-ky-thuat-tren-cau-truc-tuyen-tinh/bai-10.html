@@ -1,0 +1,45 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Công ty lữ hành gửi nhiều ngân sách cùng lúc; hệ thống xếp phòng theo giá một lần rồi ghép bằng hai con trỏ." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-10/minh_hoa.png" /></p>
+<p><em>Công ty lữ hành gửi nhiều ngân sách cùng lúc; hệ thống xếp phòng theo giá một lần rồi ghép bằng hai con trỏ.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng đoàn của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Công ty lữ hành gửi cho iVIVU nhiều <strong>yêu cầu ghép phòng</strong> cùng lúc: mỗi yêu cầu là một ngân sách (nghìn đồng mỗi đêm) cho <strong>hai phòng khác nhau</strong> của cùng một khách sạn, tổng giá phải <strong>bằng đúng</strong> ngân sách được duyệt. Khách sạn gửi danh sách phòng còn trống là list các bộ <code>(mã phòng, giá)</code> theo <strong>thứ tự tầng</strong>, chưa xếp theo giá; iVIVU không được đổi thứ tự list này vì màn hình sơ đồ tầng đang dùng nó.</p>
+<p>Chuỗi khách sạn lớn có 20.000 phòng, mỗi lần có 100 yêu cầu. Bộ nhớ của máy chủ ghép phòng bị giới hạn, nên nhóm chọn <strong>xếp một bản sao theo giá rồi dùng hai con trỏ</strong> (Lesson 02; <code>sorted</code> với <code>key</code> của Session 17): xếp một lần O(n log n), mỗi yêu cầu O(n) và không cần thêm từ điển cho từng yêu cầu.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>sort_rooms(rooms)</code></strong>: trả <strong>list mới</strong> xếp tăng dần theo giá, cùng giá thì theo mã phòng (dùng khóa <code>by_price</code> có sẵn). List <code>rooms</code> giữ nguyên.</p>
+<p><strong>2.2. <code>find_pair(sorted_rooms, budget)</code></strong>: hai con trỏ trên list đã xếp, trả <code>((lo, hi), số bước)</code> với <code>lo &lt; hi</code>, hoặc <code>(None, số bước)</code>. Số bước là số lần tính tổng hai giá, kể cả lần tìm thấy.</p>
+<p><strong>2.3. <code>pair_rooms(rooms, budget)</code></strong>: trả dòng <code>Ngân sách 1310: P204 (610) + P101 (700), 6 bước</code> (phòng rẻ đứng trước) hoặc <code>Ngân sách 1040: không ghép được, 6 bước</code>.</p>
+<p><strong>2.4. <code>pair_many(rooms, budgets)</code></strong>: list dòng kết quả theo thứ tự ngân sách; danh sách phòng <strong>chỉ được xếp một lần</strong>: hàm gọi <code>sort_rooms</code> đúng một lần rồi dùng kết quả cho mọi ngân sách.</p>
+<p>Nhắc lại kiến thức (Lesson 02): tổng hai đầu lớn hơn ngân sách thì phòng đắt nhất còn lại không thể thuộc cặp nào, vì ghép với phòng rẻ nhất còn lại đã vượt; tổng nhỏ hơn thì phòng rẻ nhất còn lại bị loại. Mỗi bước loại đúng một phòng nên n phòng cần nhiều nhất n - 1 bước. Lập luận này chỉ đúng khi list đã xếp tăng dần theo giá.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — List chưa xếp.</strong> Hai con trỏ chỉ đúng trên dữ liệu đã xếp; gọi thẳng trên <code>rooms</code> theo thứ tự tầng sẽ bỏ sót cặp mà không báo lỗi.</p>
+<p><strong>Bẫy 2 — Giữ nguyên list gốc.</strong> Sau khi gọi các hàm, <code>rooms</code> vẫn theo thứ tự tầng (không dùng <code>rooms.sort()</code>).</p>
+<p><strong>Bẫy 3 — Một phòng, hai phòng cùng giá.</strong> Một phòng 700 không ghép được với chính nó cho ngân sách 1400; hai phòng khác mã cùng giá 700 thì ghép được, in mã nhỏ trước.</p>
+<p><strong>Bẫy 4 — Không có cặp, rỗng.</strong> Ngân sách không khớp cặp nào: <code>không ghép được</code> kèm số bước (nhiều nhất n - 1). Khách sạn hết phòng: 0 bước.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 20.000 phòng, 100 ngân sách: <code>pair_many</code> xong trong <strong>2 giây</strong>, và chỉ gọi <code>sort_rooms</code> một lần.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python ghep_phong_doan.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Ngân sách 1310: P204 (610) + P101 (700), 6 bước&#10;Ngân sách 1400: P102 (450) + P203 (950), 1 bước&#10;Ngân sách 1040: không ghép được, 6 bước&#10;Ngân sách 2000: không ghép được, 6 bước&#10;Ngân sách 1400: P501 (700) + P502 (700), 1 bước&#10;Ngân sách 1400: không ghép được, 0 bước&#10;('P101', 700)&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>find_pair</code> từng bước (B1, B2, …) và lưu đồ; bảng chạy tay sáu bước với ngân sách 1310 trên kịch bản (sau khi xếp).</li>
+<li>Giải thích bằng lời vì sao khi tổng lớn hơn ngân sách thì bỏ được phòng đắt nhất còn lại; chỉ ra câu nào trong lập luận cần dữ liệu đã xếp, kèm một ví dụ ba phòng chưa xếp cho kết quả sai.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, ghi kết quả mong đợi (tính tay) và kết quả chạy thật.</li>
+<li>Độ phức tạp của <code>pair_many</code> theo n phòng và q ngân sách; so với cách xếp lại trong từng yêu cầu và với vét cạn.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>ghep_phong_doan.py</code>. Không đổi tên, tham số, chuỗi thông báo; hàm ghi "Có sẵn" giữ nguyên; được thêm hàm phụ.</li>
+<li><code>find_pair</code> chỉ có một vòng lặp <code>while</code>, không dùng <code>dict</code>, <code>set</code>, vòng lặp lồng nhau; xếp bằng <code>sorted</code> với khóa có sẵn, không tự viết thuật toán sắp xếp.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python ghep_phong_doan.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở hai nhánh dịch con trỏ.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex10</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-10</a> rồi chép các tệp vào kho: <code>ghep_phong_doan.py</code>, <code>test_ghep_phong_doan.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>ghep_phong_doan.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

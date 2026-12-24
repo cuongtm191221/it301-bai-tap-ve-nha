@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Bộ đối chiếu báo hàm đúng sai ở bốn trong sáu bộ dữ liệu, nên không phân biệt được hàm đúng với hàm sai." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-07/minh_hoa.png" /></p>
+<p><em>Bộ đối chiếu báo hàm đúng sai ở bốn trong sáu bộ dữ liệu, nên không phân biệt được hàm đúng với hàm sai.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm thanh toán của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Tính năng "dùng hết voucher cho hai dịch vụ" (tìm hai giá có tổng bằng đúng giá trị voucher) đang được viết lại cho nhanh hơn. Theo <strong>bước 4 của quy trình tối ưu</strong> (Lesson 01), mọi hàm mới phải qua <strong>bộ đối chiếu</strong>: chạy hàm mới và hàm vét cạn trên nhiều bộ dữ liệu nhỏ, rồi kiểm tra kết quả của hàm mới có <strong>hợp lệ</strong> không. Tệp <code>doi_chieu_ghep.py</code> có:</p>
+<ul>
+<li>Hai hàm cần kiểm tra (có sẵn, không sửa): <code>find_hash</code> duyệt một lượt với từ điển, nhóm tin là đúng; <code>adjacent_only</code> chỉ xét hai giá kề nhau, nhóm biết là sai, dùng để thử xem bộ đối chiếu có bắt được không.</li>
+<li><code>brute(prices, budget)</code>: bản đối chiếu vét cạn, trả cặp <code>(i, j)</code> đầu tiên với <code>i &lt; j</code>, hoặc <code>None</code>.</li>
+<li><code>is_valid(prices, budget, result)</code>: <code>True</code> khi <code>result</code> là một đáp án đúng. Không có cặp nào thì đáp án đúng duy nhất là <code>None</code>. Có cặp thì <code>result</code> phải là <strong>một cặp hợp lệ bất kỳ</strong>: <code>0 &lt;= i &lt; j &lt; len(prices)</code> và <code>prices[i] + prices[j] == budget</code>.</li>
+<li><code>cross_check(func, cases)</code>: trả list số thứ tự (từ 1) của các bộ mà <code>func</code> trả kết quả không hợp lệ.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp) có sáu bộ: list rỗng; một giá 480 với voucher 960; hai giá 480; sáu dịch vụ với voucher 730; bộ <code>[400, 100, 500, 200]</code> với 600 (có <strong>hai cặp đúng</strong>: vị trí 0 và 3, vị trí 1 và 2); bộ <code>[100, 500, 300, 400]</code> với 500 (cặp đúng <strong>không kề nhau</strong>).</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>find_hash: đạt mọi bộ&#10;adjacent_only: sai ở bộ 6&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Trưởng nhóm phản ánh sau lần chạy đầu:</p>
+<ul>
+<li>Bộ đối chiếu báo <code>find_hash</code> sai ở bốn trong sáu bộ, dù chạy tay từng bộ thì kết quả của nó đều là cặp có tổng đúng. Nhóm suýt bỏ một hàm đúng.</li>
+<li>Ở bộ 2 (chỉ có một giá 480, voucher 960), <code>find_hash</code> trả <code>None</code> là đúng mà vẫn bị báo sai.</li>
+<li><code>adjacent_only</code> bị báo sai ở năm bộ, kể cả những bộ nó trả một cặp có tổng đúng, nên kết quả không giúp phân biệt hàm đúng với hàm sai.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Bản đối chiếu sai thì mọi lần đối chiếu sai theo: hàm vét cạn cũng phải qua bộ dữ liệu nhỏ (rỗng, một phần tử, hai phần tử trùng).</li>
+<li>Một bài toán có thể có nhiều đáp án đúng. Hai hàm đúng có thể trả hai cặp khác nhau, nên <strong>không so hai kết quả bằng <code>==</code></strong>; kiểm tra tính hợp lệ của kết quả.</li>
+<li>Bộ dữ liệu nhỏ phải có trường hợp cặp đúng đứng xa nhau và trường hợp có hai cặp đúng.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>doi_chieu_ghep.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_hash(prices, budget):&#10;    # Hàm cần kiểm tra thứ nhất: duyệt một lượt với từ điển.&#10;    seen = {}&#10;    for j in range(len(prices)):&#10;        need = budget - prices[j]&#10;        if need in seen:&#10;            return seen[need], j&#10;        seen[prices[j]] = j&#10;    return None&#10;&#10;&#10;def adjacent_only(prices, budget):&#10;    # Hàm cần kiểm tra thứ hai: chỉ xét hai giá đứng kề nhau.&#10;    for i in range(len(prices) - 1):&#10;        if prices[i] + prices[i + 1] == budget:&#10;            return i, i + 1&#10;    return None&#10;&#10;&#10;def brute(prices, budget):&#10;    # Bản đối chiếu vét cạn: trả (i, j) đầu tiên có tổng bằng budget, hoặc None.&#10;    for i in range(len(prices)):&#10;        for j in range(i, len(prices)):&#10;            if prices[i] + prices[j] == budget:&#10;                return i, j&#10;    return None&#10;&#10;&#10;def is_valid(prices, budget, result):&#10;    # True nếu result là một đáp án đúng.&#10;    return result == brute(prices, budget)&#10;&#10;&#10;def cross_check(func, cases):&#10;    # Trả list số thứ tự (từ 1) của các bộ mà func trả kết quả không hợp lệ.&#10;    wrong = []&#10;    for k in range(len(cases)):&#10;        prices, budget = cases[k]&#10;        if not is_valid(prices, budget, func(prices, budget)):&#10;            wrong.append(k + 1)&#10;    return wrong&#10;&#10;&#10;def summary(name, wrong):&#10;    # Dòng tổng kết cho một hàm.&#10;    if not wrong:&#10;        return f&quot;{name}: đạt mọi bộ&quot;&#10;    return f&quot;{name}: sai ở bộ &quot; + &quot;, &quot;.join(str(k) for k in wrong)&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    cases = [([], 500), ([480], 960), ([480, 480], 960), ([150, 320, 480, 250, 600, 410], 730),&#10;             ([400, 100, 500, 200], 600), ([100, 500, 300, 400], 500)]&#10;    print(summary(&quot;find_hash&quot;, cross_check(find_hash, cases)))&#10;    print(summary(&quot;adjacent_only&quot;, cross_check(adjacent_only, cases)))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>find_hash: sai ở bộ 2, 3, 4, 5&#10;adjacent_only: sai ở bộ 2, 3, 4, 5, 6&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: <code>find_hash</code> đáng lẽ đạt mọi bộ; <code>adjacent_only</code> chỉ sai ở bộ 6. Hai hàm cần kiểm tra không đổi, nên lỗi nằm trong chính bộ đối chiếu: <code>brute</code> và <code>is_valid</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Với bộ 2 (<code>[480]</code>, 960), <code>brute</code> hiện tại trả về gì? Chạy tay hai vòng lặp và chỉ ra dòng sai. Vì sao bản đối chiếu sai lại nguy hiểm hơn hàm cần kiểm tra sai?</li>
+<li>Với bộ 5 (<code>[400, 100, 500, 200]</code>, 600), <code>brute</code> trả cặp nào, <code>find_hash</code> trả cặp nào? Cả hai có đúng không? Dòng nào của <code>is_valid</code> làm <code>find_hash</code> bị báo sai?</li>
+<li>Viết ra bằng lời ba điều kiện để một cặp <code>(i, j)</code> là đáp án hợp lệ. Mỗi điều kiện loại được kết quả sai nào (cho một ví dụ mỗi điều kiện)?</li>
+<li>Khi không có cặp nào, vì sao <code>is_valid</code> vẫn phải gọi <code>brute</code>? Hàm cần kiểm tra trả <code>(0, 1)</code> cho list rỗng thì bị bắt ở nhánh nào?</li>
+<li>Sau khi sửa, <code>adjacent_only</code> chỉ sai ở bộ 6. Vì sao nó qua được bộ 4 và bộ 5? Nếu bỏ bộ 6 khỏi danh sách thì điều gì xảy ra?</li>
+<li>Đề xuất thêm hai bộ dữ liệu nhỏ để bắt một hàm trả vị trí theo thứ tự ngược <code>(j, i)</code> và một hàm ghép một giá với chính nó.</li>
+<li>Chi phí của <code>cross_check</code> với m bộ, mỗi bộ n giá; vì sao bộ đối chiếu chỉ dùng dữ liệu nhỏ?</li>
+<li>Ghi kết quả <code>cross_check</code> sau khi sửa với ba hàm: <code>find_hash</code>, <code>adjacent_only</code>, và một hàm luôn trả <code>None</code>.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>brute</code> và <code>is_valid</code> trong <code>doi_chieu_ghep.py</code> đúng đặc tả. Không đổi tên hàm, tham số; không sửa <code>find_hash</code>, <code>adjacent_only</code>, <code>cross_check</code>, <code>summary</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python doi_chieu_ghep.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex07</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-07</a> rồi chép các tệp vào kho: <code>doi_chieu_ghep.py</code>, <code>test_doi_chieu_ghep.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>doi_chieu_ghep.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,54 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Quản lý rạp Galaxy Cinema xem số vé bán theo khoảng ngày" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-02/minh_hoa.png" /></p>
+<p><em>Quản lý rạp Galaxy Cinema xem số vé bán theo khoảng ngày</em></p>
+<p>Quản lý cụm rạp <strong>Galaxy Cinema</strong> thường hỏi nhanh: "từ ngày 5 đến ngày 7 bán bao nhiêu vé?", "trung bình hai tuần qua mỗi ngày bao nhiêu?". Chương trình ở quầy trả lời bằng cách <strong>cộng lại từng ngày</strong> cho mỗi câu hỏi.</p>
+<p>Với 14 ngày thì không ai để ý. Khi chuỗi rạp nạp dữ liệu nhiều năm của mọi phòng chiếu (300.000 dòng) và bảng điều khiển gửi 200.000 câu hỏi mỗi lần tải, chương trình đứng hình. Bản cũ còn tính <strong>thiếu ngày đầu</strong> của khoảng. Yêu cầu mới: dùng <strong>mảng cộng dồn</strong> (Session 21): dựng một lần, mỗi câu hỏi <strong>một phép trừ</strong>; thêm ngày mới thì chỉ <strong>nối thêm một ô</strong>.</p>
+<p>Bạn xây dựng <strong>"Galaxy Ticket Report CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_sales()</code> là số vé của 14 ngày. <strong>Ngày tính từ 1</strong>; khoảng ngày gồm <strong>cả hai đầu</strong>. <code>check_day</code> có sẵn.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem số vé từng ngày</strong>: <code>Ngày &lt;d&gt;: &lt;số&gt; vé</code>, cuối cùng <code>Có &lt;n&gt; ngày</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tổng vé trong khoảng ngày</strong>: in <code>Ngày &lt;a&gt; đến &lt;b&gt;: &lt;tổng&gt; vé</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Trung bình trong khoảng ngày</strong>: in <code>Trung bình ngày &lt;a&gt; đến &lt;b&gt;: &lt;x&gt; vé/ngày</code> (1 chữ số thập phân).</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thêm ngày mới</strong> (số vé từ 0 đến 100.000): in <code>Đã thêm ngày &lt;d&gt;: &lt;số&gt; vé</code>; các chức năng 2, 3 dùng được ngày mới ngay.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Tổng &lt;t&gt; vé trong &lt;n&gt; ngày. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Ngày phải là số nguyên từ 1 đến &lt;n&gt;</code>, <code>Khoảng ngày không hợp lệ: &lt;a&gt; - &lt;b&gt;</code>, <code>Số vé phải là số nguyên từ 0 đến 100000</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== GALAXY CINEMA - SỐ VÉ THEO KHOẢNG NGÀY =====&#10;1. Xem số vé từng ngày&#10;2. Tổng vé trong khoảng ngày&#10;3. Trung bình trong khoảng ngày&#10;4. Thêm ngày mới&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;Ngày 1: 120 vé&#10;Ngày 2: 95 vé&#10;Ngày 3: 80 vé&#10;Ngày 4: 150 vé&#10;Ngày 5: 210 vé&#10;Ngày 6: 340 vé&#10;Ngày 7: 310 vé&#10;Ngày 8: 130 vé&#10;Ngày 9: 90 vé&#10;Ngày 10: 85 vé&#10;Ngày 11: 160 vé&#10;Ngày 12: 230 vé&#10;Ngày 13: 360 vé&#10;Ngày 14: 330 vé&#10;Có 14 ngày&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Từ ngày: 5&#10;Đến ngày: 7&#10;Ngày 5 đến 7: 860 vé&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Từ ngày: 7&#10;Đến ngày: 7&#10;Ngày 7 đến 7: 310 vé&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cả hai đầu được tính.</strong> Ngày 5 đến 7 là ba ngày 210 + 340 + 310; khoảng một ngày (7 đến 7) cho đúng số vé của ngày đó.</p>
+<p><strong>Bẫy 2 — Khoảng ngược, ngày ngoài dữ liệu.</strong> Từ ngày lớn hơn đến ngày: báo lỗi; ngày 0 hoặc lớn hơn số ngày: báo lỗi, không lỗi chỉ số.</p>
+<p><strong>Bẫy 3 — Thêm ngày mới.</strong> Sau khi thêm ngày 15, khoảng 14 đến 15 tính được ngay; mảng cộng dồn được cập nhật <strong>tại chỗ</strong>, không dựng lại; số vé sai thì không thêm gì.</p>
+<p><strong>Bẫy 4 — Ngày không bán vé.</strong> Số vé 0 là hợp lệ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 300.000 ngày, 200.000 câu hỏi trong 2 giây; <code>tickets_between</code> không có vòng lặp, không gọi <code>sum</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng mảng cộng dồn của 14 ngày mẫu; công thức tổng từ ngày <code>a</code> đến ngày <code>b</code> theo hai ô của mảng, giải thích vì sao là ô <code>a - 1</code> chứ không phải ô <code>a</code> (chạy tay khoảng 5 đến 7 và 7 đến 7).</li>
+<li>Vì sao thêm một ngày chỉ cần một lần <code>append</code>; nếu <strong>sửa</strong> số vé của một ngày cũ thì phải làm gì.</li>
+<li>Số phép cộng của bản cũ cho 200.000 câu hỏi trên 300.000 ngày (trường hợp xấu nhất) so với bản mới; Big-O của dựng mảng, của một câu hỏi, của thêm ngày.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>doanh_thu_rap.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH02</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-02</a> rồi chép các tệp vào kho: <code>doanh_thu_rap.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

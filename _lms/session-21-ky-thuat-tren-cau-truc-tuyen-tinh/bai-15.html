@@ -1,0 +1,57 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhóm nhận hai hàm gộp danh sách khách do AI viết; ba test đều xanh nhưng chưa ai thử dữ liệu chép từ Excel." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-15/minh_hoa.png" /></p>
+<p><em>Nhóm nhận hai hàm gộp danh sách khách do AI viết; ba test đều xanh nhưng chưa ai thử dữ liệu chép từ Excel.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng đoàn của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Một đoàn lớn thường do <strong>hai đại lý</strong> cùng bán. Trước ngày khởi hành, mỗi đại lý gửi một danh sách <strong>mã khách</strong> (chép từ Excel, mỗi dòng một mã). Điều phối viên cần:</p>
+<ul>
+<li><strong>Danh sách gộp</strong> để in thẻ nhận phòng: mỗi khách một dòng, theo <strong>thứ tự xuất hiện đầu tiên</strong> (đại lý thứ nhất trước).</li>
+<li><strong>Số khách có ở cả hai danh sách</strong> để đối soát hoa hồng: mỗi khách chỉ đếm <strong>một lần</strong>, dù một đại lý chép lặp mã đó nhiều lần.</li>
+<li>Mã khách <strong>không phân biệt chữ hoa, chữ thường và khoảng trắng hai đầu</strong>: <code>" kh11"</code> và <code>"KH11"</code> là một khách; kết quả dùng mã đã chuẩn hóa (bỏ khoảng trắng, chữ hoa).</li>
+<li>Đoàn hội nghị có tới 60.000 mã mỗi danh sách; mỗi hàm phải xong trong 2 giây.</li>
+</ul>
+<p>Một bạn trong nhóm nhờ trợ lý AI viết hai hàm. Đây là bài <strong>phản biện mã do AI sinh</strong> (mức AI-2): mã chạy được, ba test đi kèm đều xanh, nhưng bạn phải tự tìm dữ liệu làm lộ lỗi, sửa, và chứng minh bằng số đo.</p>
+<h2><strong>2. Mã do AI sinh</strong></h2>
+<p>Tệp <code>gop_khach_ai.py</code> trong thư mục khởi đầu:</p>
+<pre><code>def merge_guests(first, second):&#10;    &quot;&quot;&quot;Gộp hai danh sách mã khách, bỏ mã trùng, giữ thứ tự xuất hiện đầu tiên.&quot;&quot;&quot;&#10;    result = []&#10;    for code in first + second:&#10;        if code not in result:&#10;            result.append(code)&#10;    return result&#10;&#10;&#10;def count_shared(first, second):&#10;    &quot;&quot;&quot;Số khách có mặt ở cả hai danh sách.&quot;&quot;&quot;&#10;    count = 0&#10;    for code in first:&#10;        if code in second:&#10;            count += 1&#10;    return count&#10;&#10;&#10;def summary(first, second):&#10;    &quot;&quot;&quot;Dòng tổng kết cho điều phối viên đoàn.&quot;&quot;&quot;&#10;    return f&quot;Gộp: {len(merge_guests(first, second))} khách | Trùng giữa hai đại lý: {count_shared(first, second)}&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    first = [&quot;KH07&quot;, &quot;KH11&quot;, &quot;KH20&quot;, &quot;KH07&quot;]&#10;    second = [&quot;KH11&quot;, &quot;KH35&quot;, &quot;KH20&quot;]&#10;    print(merge_guests(first, second))&#10;    print(count_shared(first, second))&#10;    print(summary(first, second))&#10;</code></pre>
+<p>Lời giải thích AI gửi kèm: "Toán tử <code>in</code> của Python được tối ưu sẵn nên tra rất nhanh. Mỗi hàm chỉ có một vòng lặp, vì vậy độ phức tạp là O(n). Mã khách do hệ thống sinh nên luôn đúng định dạng, không cần xử lý thêm."</p>
+<p>Ba test trong <code>test_gop_khach_ai.py</code>: gộp cơ bản; đếm khách chung; danh sách rỗng. Kết quả <code>pytest -q</code>: <code>3 passed in 0.01s</code>. Chạy đoạn cuối tệp:</p>
+<pre><code>['KH07', 'KH11', 'KH20', 'KH35']&#10;2&#10;Gộp: 4 khách | Trùng giữa hai đại lý: 2&#10;</code></pre>
+<h2><strong>3. Các hướng cần kiểm chứng</strong></h2>
+<p>Đề không cho biết tình huống nào làm lộ lỗi; bạn phải tự chạy tay hoặc chạy thử để biết.</p>
+<p><strong>Hướng 1 — Dữ liệu chép từ Excel:</strong> mã có khoảng trắng ở đầu hoặc cuối, mã viết thường, cùng một khách viết hai kiểu ở hai danh sách.</p>
+<p><strong>Hướng 2 — Mã lặp trong một danh sách:</strong> một đại lý chép lặp một mã; mã lặp đó có hoặc không có ở danh sách kia.</p>
+<p><strong>Hướng 3 — Chi phí thật của <code>in</code>:</strong> <code>code not in result</code> với <code>result</code> là list tốn bao nhiêu phép so khi list có m phần tử? Đo thời gian <code>merge_guests</code> bằng <code>timeit</code> với 2.000, 4.000, 8.000 mã mỗi danh sách: khi n gấp đôi, thời gian gấp mấy? Con số đó khớp với O(n) hay O(n²)?</p>
+<p><strong>Hướng 4 — So với một cách làm khác:</strong> theo Lesson 03, cấu trúc nào trả lời câu hỏi "đã gặp chưa" trong thời gian trung bình O(1)?</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò người duyệt mã, bạn phải thực hiện đầy đủ bốn phần sau:</p>
+<p><strong>(1) Tìm dữ liệu làm lộ lỗi</strong></p>
+<ul>
+<li>Theo các hướng ở mục 3, tự nghĩ ra <strong>ít nhất 6 bộ dữ liệu thử</strong>. Với mỗi bộ: dự đoán kết quả đúng trước, rồi chạy mã của AI và ghi kết quả.</li>
+<li>Ghi vào bảng trong <code>PHAN_TICH.md</code>. Các bộ dữ liệu và số đo phải làm lộ <strong>cả 3 lỗi</strong> của mã AI (hai lỗi kết quả, một lỗi hiệu năng).</li>
+</ul>
+<p><strong>(2) Phân tích (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Với mỗi lỗi: dòng lệnh gây lỗi, nguyên nhân, và dữ liệu ngắn nhất làm lộ lỗi.</li>
+<li>Bảng số đo <code>timeit</code> của mã AI ở n = 2.000, 4.000, 8.000 (ghi phiên bản Python và máy đo) và tỉ lệ khi n gấp đôi; ước lượng thời gian với 60.000 mã.</li>
+<li>Đánh giá từng câu trong lời giải thích của AI: câu nào đúng, câu nào sai, vì sao. Vì sao cả ba test đều xanh?</li>
+<li>Điền bảng <strong>"Nhật ký giữ – sửa – loại bỏ"</strong>: phần nào trong mã của AI bạn giữ, phần nào sửa, phần nào bỏ, kèm lý do.</li>
+</ul>
+<p><strong>(3) Sửa mã (trong <code>gop_khach_ai.py</code>)</strong></p>
+<ul>
+<li>Sửa <code>merge_guests</code> và <code>count_shared</code> để hết mọi lỗi bạn tìm được; không đổi tên hàm, tham số, chuỗi của <code>summary</code>; được thêm hàm phụ (ví dụ hàm chuẩn hóa mã).</li>
+<li>Mỗi hàm duyệt mỗi danh sách một lượt, ghi nhớ bằng tập hợp hoặc từ điển; không dùng <code>collections</code>; không đổi hai list đầu vào.</li>
+</ul>
+<p><strong>(4) Kiểm chứng sau khi sửa</strong></p>
+<ul>
+<li>Chạy lại toàn bộ bộ dữ liệu thử ở phần (1), ghi vào cột "Sau khi sửa". Mọi dòng phải đúng.</li>
+<li>Đo lại bằng <code>timeit</code> ở ba cỡ dữ liệu như trên và với 60.000 mã mỗi danh sách; ghi vào bảng số đo.</li>
+<li><code>pytest -q</code> vẫn xanh cả 3 test của AI.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex15</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-15">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-15</a> rồi chép các tệp vào kho: <code>gop_khach_ai.py</code>, <code>test_gop_khach_ai.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>gop_khach_ai.py</code>.</li>
+<li>Mức AI của bài: AI-2 (được dùng AI để hỏi, giải thích; mọi kết luận phải tự kiểm chứng bằng chạy thật).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

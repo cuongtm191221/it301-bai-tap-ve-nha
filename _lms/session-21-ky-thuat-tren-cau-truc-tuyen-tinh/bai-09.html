@@ -1,0 +1,46 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách có nhiều voucher; hệ thống gợi ý ngay một cặp dịch vụ dùng hết từng voucher." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-09/minh_hoa.png" /></p>
+<p><em>Khách có nhiều voucher; hệ thống gợi ý ngay một cặp dịch vụ dùng hết từng voucher.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm thanh toán của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Mỗi đơn đặt phòng được tặng một <strong>voucher dịch vụ</strong> (nghìn đồng), chỉ dùng được cho <strong>đúng hai dịch vụ khác nhau</strong> có tổng giá <strong>bằng đúng</strong> giá trị voucher. Nhiều khách bỏ voucher vì không tự tìm được cặp dịch vụ, nên màn hình thanh toán cần mục "Gợi ý combo": với mỗi voucher của khách, hiện ngay một cặp dịch vụ dùng hết voucher.</p>
+<p>Danh sách dịch vụ của khách sạn là list các bộ <code>(tên, giá)</code> theo <strong>thứ tự hiển thị</strong> (khách sạn tự sắp theo ý muốn quảng bá), không được xếp lại. Khách sạn lớn có tới 100.000 dòng dịch vụ (gộp theo ngày và khung giờ), một khách có thể có 30 voucher, nên lời giải vét cạn O(n²) của Lesson 01 quá chậm. Theo quy trình tối ưu, nhóm vẫn <strong>giữ vét cạn làm bản đối chiếu</strong> và viết bản chạy thật bằng <strong>bảng băm duyệt một lượt</strong> (Lesson 03).</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>find_combo_brute(prices, voucher)</code></strong>: vét cạn, trả <code>(i, j)</code> đầu tiên theo thứ tự hai vòng lặp, <code>i &lt; j</code>; không có thì <code>None</code>.</p>
+<p><strong>2.2. <code>find_combo_hash(prices, voucher)</code></strong>: duyệt một lượt với từ điển, trả một cặp <code>(i, j)</code> hợp lệ với <code>i &lt; j</code>; không có thì <code>None</code>. Khi nhiều dịch vụ cùng giá, từ điển giữ <strong>vị trí đầu tiên</strong> của giá đó.</p>
+<p><strong>2.3. <code>suggest(services, voucher)</code></strong>: dùng <code>find_combo_hash</code>, trả <code>Voucher 730: Spa + Tour nửa ngày (480 + 250)</code> (tên theo thứ tự vị trí nhỏ trước) hoặc <code>Voucher 960: chưa có combo phù hợp</code>.</p>
+<p><strong>2.4. <code>suggest_all(services, vouchers)</code></strong>: list dòng gợi ý theo thứ tự voucher, thêm dòng cuối <code>Có combo: &lt;số voucher có combo&gt;/&lt;tổng số voucher&gt; voucher</code>.</p>
+<p>Hàm <code>clean_prices</code> (có sẵn) lấy list giá từ danh sách dịch vụ.</p>
+<p>Lưu ý: voucher 730 có hai combo đúng, "Bữa tối + Massage chân" (320 + 410) và "Spa + Tour nửa ngày" (480 + 250). Vét cạn gặp cặp thứ nhất trước, còn duyệt một lượt gặp cặp thứ hai trước vì dịch vụ thứ hai của nó (vị trí 4) đứng sớm hơn. Cả hai đều hợp lệ; màn hình dùng kết quả của <code>find_combo_hash</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Ghép với chính nó.</strong> Chỉ có một dịch vụ 480 thì voucher 960 không có combo. Hai dịch vụ khác nhau cùng giá 250 thì voucher 500 <strong>có</strong> combo.</p>
+<p><strong>Bẫy 2 — Dịch vụ chưa có giá.</strong> Dữ liệu khách sạn có dòng giá 0 hoặc âm (chưa nhập giá). Các dòng này <strong>không được tham gia combo</strong> ở cả hai hàm: voucher 150 không được ghép "Đưa đón sân bay 150" với "Thuê xe máy 0".</p>
+<p><strong>Bẫy 3 — Rỗng.</strong> Khách sạn chưa có dịch vụ: mọi voucher đều <code>chưa có combo phù hợp</code>. Khách không có voucher: chỉ có dòng tổng <code>Có combo: 0/0 voucher</code>.</p>
+<p><strong>Bẫy 4 — Hai hàm phải cùng kết luận.</strong> Với mọi dữ liệu, <code>find_combo_hash</code> trả <code>None</code> đúng khi <code>find_combo_brute</code> trả <code>None</code>; khi có cặp, hai hàm có thể trả hai cặp khác nhau nhưng đều phải hợp lệ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 dịch vụ, 30 voucher: <code>suggest_all</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python combo_voucher.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Voucher 730: Spa + Tour nửa ngày (480 + 250)&#10;Voucher 500: Tour nửa ngày + Tour đêm (250 + 250)&#10;Voucher 960: chưa có combo phù hợp&#10;Voucher 150: chưa có combo phù hợp&#10;Voucher 1080: Spa + Bữa tối trên du thuyền (480 + 600)&#10;Có combo: 3/5 voucher&#10;['Voucher 500: chưa có combo phù hợp', 'Có combo: 0/1 voucher']&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Áp dụng quy trình bốn bước của Lesson 01: (1) lời giải vét cạn; (2) phần việc lặp thừa của nó; (3) kỹ thuật được chọn và lý do không chọn hai con trỏ; (4) cách đối chiếu.</li>
+<li>Giải thuật <code>find_combo_hash</code> từng bước (B1, B2, …) và lưu đồ; chạy tay với voucher 730 và 500 trên kịch bản, ghi nội dung từ điển sau từng bước.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, mỗi dòng ghi kết quả mong đợi (tính tay) và kết quả chạy thật của <strong>cả hai hàm</strong>.</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của hai hàm; ước lượng số cặp vét cạn phải xét với n = 100.000.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>combo_voucher.py</code>. Không đổi tên, tham số, chuỗi thông báo; hàm ghi "Có sẵn" giữ nguyên; được thêm hàm phụ.</li>
+<li><code>find_combo_hash</code> chỉ có một vòng lặp, tra trước ghi sau, không xếp lại danh sách; không dùng <code>collections</code>.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python combo_voucher.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở chỗ tra, chỗ ghi và chỗ bỏ qua dịch vụ chưa có giá.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex09</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-09</a> rồi chép các tệp vào kho: <code>combo_voucher.py</code>, <code>test_combo_voucher.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>combo_voucher.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

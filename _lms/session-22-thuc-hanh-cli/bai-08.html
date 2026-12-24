@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Chủ cửa hàng xem kỳ nào tài khoản Techcombank bị hụt tiền nhiều nhất" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-08/minh_hoa.png" /></p>
+<p><em>Chủ cửa hàng xem kỳ nào tài khoản Techcombank bị hụt tiền nhiều nhất</em></p>
+<p>Ứng dụng quản lý tài chính cho hộ kinh doanh của <strong>Techcombank</strong> ghi <strong>dòng tiền ròng mỗi ngày</strong> (thu trừ chi, triệu đồng; số âm nghĩa là chi nhiều hơn thu). Chủ cửa hàng muốn biết <strong><code>k</code> ngày liên tiếp nào hụt tiền nhiều nhất</strong>, tức có tổng dòng tiền ròng <strong>nhỏ nhất</strong>, để chuẩn bị vốn lưu động cho kỳ tương tự năm sau.</p>
+<p>Bản đầu tiên cộng lại <code>k</code> ngày cho từng ngày bắt đầu: đúng, nhưng với lịch sử 300.000 dòng thì chờ rất lâu. Một bản "tối ưu" trước đó lại sai vì lấy <strong>số 0 làm kỷ lục ban đầu</strong>. Đội kỹ thuật cần <strong>hai giải pháp cùng kết quả</strong> <code>worst_period_v1</code> (cộng lại từng kỳ) và <code>worst_period_v2</code> (cửa sổ trượt, Session 21), đổi được giữa chừng, và <strong>đo</strong> để quyết định.</p>
+<p>Bạn xây dựng <strong>"Techcombank Cash Flow CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>make_flows()</code> cho dòng tiền ròng của 15 ngày, <strong>ngày tính từ 1</strong>. Hai hàm trả <code>(ngày bắt đầu, tổng)</code> của kỳ có tổng nhỏ nhất, bằng nhau thì chọn kỳ <strong>sớm nhất</strong>; không sửa list.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem dòng tiền từng ngày.</strong></p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Chọn giải pháp</strong> (menu phụ; chương trình bắt đầu với giải pháp 2): in <code>Đang dùng giải pháp &lt;1 hoặc 2&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Tìm kỳ thấp nhất</strong>: nhập số ngày <code>k</code>, in <code>Kỳ &lt;k&gt; ngày: ngày &lt;s&gt; đến &lt;e&gt;, dòng tiền ròng &lt;tổng có dấu&gt; triệu</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tìm cho nhiều độ dài kỳ</strong>: nhập <code>3; 5; 7</code>, in một dòng cho mỗi độ dài.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đo</strong> n = 2.000, 4.000, 8.000 ngày, kỳ n/4 ngày (<code>benchmark</code> có sẵn).</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giải pháp phải là 1 hoặc 2</code>, <code>Số ngày phải là số nguyên từ 1 đến &lt;n&gt;</code>, <code>Số thứ &lt;m&gt;: &lt;lỗi&gt;</code>, <code>Chưa nhập số ngày nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== TECHCOMBANK - KỲ DÒNG TIỀN THẤP NHẤT =====&#10;1. Xem dòng tiền từng ngày&#10;2. Chọn giải pháp&#10;3. Tìm kỳ thấp nhất&#10;4. Tìm cho nhiều độ dài kỳ&#10;5. Đo so sánh hai giải pháp&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;Dòng tiền ròng (triệu đồng): +12, -5, -8, +20, -3, -15, -9, -17, +30, -2, -6, -11, -4, +25, -20&#10;Có 15 ngày&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Số ngày của kỳ: 3&#10;Kỳ 3 ngày: ngày 6 đến 8, dòng tiền ròng -41 triệu&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Số ngày của kỳ: 1&#10;Kỳ 1 ngày: ngày 15 đến 15, dòng tiền ròng -20 triệu&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms)&#10;n=2000 | 29.4 | 0.18&#10;n=4000 | 111.0 | 0.35&#10;n=8000 | 466.5 | 0.67&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Kỷ lục ban đầu.</strong> Với <code>[4, 9, 6]</code> và <code>k = 2</code>, mọi tổng đều dương: kết quả là <code>(1, 13)</code>, không phải 0.</p>
+<p><strong>Bẫy 2 — Bằng nhau chọn kỳ sớm nhất.</strong> Với <code>[5, -2, -2, 5, -4]</code> và <code>k = 2</code>, hai kỳ cùng tổng -4: chọn kỳ bắt đầu ngày 2.</p>
+<p><strong>Bẫy 3 — Kỳ một ngày, kỳ bằng cả dữ liệu.</strong> <code>k = 1</code> là ngày hụt nhiều nhất; <code>k = 15</code> cho đúng một kỳ.</p>
+<p><strong>Bẫy 4 — Số ngày không hợp lệ.</strong> Hàm nghiệp vụ trả <code>None</code> với <code>k &lt;= 0</code>, <code>k</code> lớn hơn số ngày, list rỗng.</p>
+<p><strong>Bẫy 5 — Lịch sử dài.</strong> Giải pháp 2 với 300.000 ngày, kỳ 100.000 ngày trong 2 giây.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, hình trên dữ liệu mẫu với kỳ 3 ngày, mã giả); với giải pháp 2: kỷ lục ban đầu là gì và vì sao không được là 0; công thức đổi vị trí <code>right</code> sang ngày bắt đầu (tính từ 1).</li>
+<li>Bảng chạy tay giải pháp 2 với kỳ 3 ngày cho sáu kỳ đầu (ngày thêm vào, ngày bỏ ra, tổng, kỷ lục).</li>
+<li>Cửa sổ trượt có còn đúng khi dữ liệu có số âm không, vì sao.</li>
+<li>Bảng so sánh 5 tiêu chí (tốc độ, bộ nhớ, độ dễ đọc, dễ bảo trì, phù hợp bối cảnh) kèm số đo chức năng 5 trên máy bạn; Big-O hai giải pháp; chọn giải pháp và giải thích.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>dong_tien.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH08</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-08</a> rồi chép các tệp vào kho: <code>dong_tien.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

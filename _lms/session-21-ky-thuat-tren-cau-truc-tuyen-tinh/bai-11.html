@@ -1,0 +1,45 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách chỉ biết số đêm và ngân sách; hệ thống trượt qua bảng giá để tìm ngày nhận phòng rẻ nhất." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-11/minh_hoa.png" /></p>
+<p><em>Khách chỉ biết số đêm và ngân sách; hệ thống trượt qua bảng giá để tìm ngày nhận phòng rẻ nhất.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm tìm kiếm của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Nhiều khách <strong>linh hoạt ngày đi</strong>: họ biết muốn ở mấy đêm, nhưng ngày nào cũng được, miễn rẻ. Trang khách sạn cần mục "Kỳ nghỉ rẻ nhất": khách nhập số đêm k và ngân sách, hệ thống trả ngày nhận phòng có tổng giá thấp nhất, kèm mọi ngày nhận phòng vừa ngân sách.</p>
+<p>Khách sạn gửi bảng giá <code>nightly</code>: <code>nightly[d]</code> là giá (nghìn đồng) của đêm thứ d, đếm từ 0. Khách nhận phòng ngày d và ở k đêm thì trả tổng <code>nightly[d] + ... + nightly[d + k - 1]</code>. Chuỗi khách sạn gửi bảng giá gộp dài tới 365.000 đêm, và k có thể tới 90.000 (gói thuê dài hạn của doanh nghiệp), nên cộng lại k đêm cho từng ngày nhận phòng là quá chậm. Nhóm dùng <strong>cửa sổ trượt kích thước cố định</strong> của Lesson 04: mỗi lần dời ngày nhận phòng một ngày chỉ cần cộng một đêm mới và trừ một đêm cũ.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>window_totals(nightly, k)</code></strong>: list tổng giá của mọi kỳ nghỉ k đêm liên tiếp; phần tử thứ d là kỳ nghỉ nhận phòng ngày d. Có <code>len(nightly) - k + 1</code> kỳ nghỉ.</p>
+<p><strong>2.2. <code>cheapest_stay(nightly, k)</code></strong>: trả <code>(ngày nhận phòng, tổng giá)</code> của kỳ nghỉ rẻ nhất; không có kỳ nghỉ nào thì <code>None</code>.</p>
+<p><strong>2.3. <code>stays_within(nightly, k, budget)</code></strong>: list ngày nhận phòng, tăng dần, của các kỳ nghỉ có tổng giá <strong>không vượt</strong> ngân sách (bằng ngân sách vẫn tính).</p>
+<p><strong>2.4. <code>stay_report(nightly, k, budget)</code></strong>: hai dòng <code>3 đêm rẻ nhất: nhận ngày 5, tổng 2300</code> và <code>Vừa ngân sách 2500: nhận ngày 5, 6, 7</code>; không ngày nào vừa thì dòng hai ghi <code>nhận ngày không có ngày nào</code>.</p>
+<p>Nhắc lại kiến thức (Lesson 04): khi cửa sổ trượt sang phải một vị trí, tổng mới là <code>total + nightly[i] - nightly[i - k]</code>; số cửa sổ là n - k + 1.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bằng giá.</strong> Hai kỳ nghỉ cùng tổng thấp nhất thì chọn ngày nhận phòng <strong>sớm nhất</strong> (khách thấy phòng còn trống sớm hơn).</p>
+<p><strong>Bẫy 2 — k lớn hơn số đêm.</strong> Bảng giá 14 đêm, khách hỏi 15 đêm: <code>window_totals</code> trả <code>[]</code>, <code>cheapest_stay</code> trả <code>None</code>, <code>stays_within</code> trả <code>[]</code>, báo cáo trả đúng một dòng <code>15 đêm: bảng giá chỉ có 14 đêm</code>. Bảng giá rỗng xử lý như vậy.</p>
+<p><strong>Bẫy 3 — k không hợp lệ.</strong> <code>k &lt;= 0</code> là lỗi nhập liệu: <code>window_totals</code> (và mọi hàm gọi nó) báo <code>ValueError("số đêm phải lớn hơn 0")</code>.</p>
+<p><strong>Bẫy 4 — k bằng 1 và k bằng số đêm.</strong> k = 1 trả chính bảng giá; k = n trả đúng một kỳ nghỉ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 365.000 đêm, k = 90.000: <code>cheapest_stay</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python ky_nghi_re_nhat.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>3 đêm rẻ nhất: nhận ngày 5, tổng 2300&#10;Vừa ngân sách 2500: nhận ngày 5, 6, 7&#10;3 đêm rẻ nhất: nhận ngày 5, tổng 2300&#10;Vừa ngân sách 2000: nhận ngày không có ngày nào&#10;14 đêm rẻ nhất: nhận ngày 0, tổng 13150&#10;Vừa ngân sách 14000: nhận ngày 0&#10;15 đêm: bảng giá chỉ có 14 đêm&#10;Lỗi: số đêm phải lớn hơn 0&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Áp dụng quy trình bốn bước của Lesson 01: lời giải tính lại từ đầu; phần việc lặp thừa giữa hai kỳ nghỉ liền nhau; kỹ thuật bỏ phần lặp; cách đối chiếu.</li>
+<li>Giải thuật <code>window_totals</code> từng bước (B1, B2, …) và lưu đồ; bảng chạy tay với k = 3 trên kịch bản (ít nhất sáu lần trượt đầu: đêm thêm, đêm bớt, tổng mới).</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, ghi kết quả mong đợi (tính tay) và kết quả chạy thật.</li>
+<li>Độ phức tạp của cách tính lại và của cửa sổ trượt; số phép cộng của mỗi cách với n = 365.000, k = 90.000.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>ky_nghi_re_nhat.py</code>. Không đổi tên, tham số, chuỗi thông báo; được thêm hàm phụ.</li>
+<li>Trong vòng lặp trượt không gọi <code>sum()</code> của cả cửa sổ; <code>cheapest_stay</code> và <code>stays_within</code> dùng lại <code>window_totals</code>; không dùng <code>min()</code> với <code>index()</code> để tìm ngày (tự duyệt để kiểm soát trường hợp bằng giá).</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python ky_nghi_re_nhat.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở dòng cập nhật tổng và ở phép so sánh chọn ngày.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex11</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-11">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-11</a> rồi chép các tệp vào kho: <code>ky_nghi_re_nhat.py</code>, <code>test_ky_nghi_re_nhat.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>ky_nghi_re_nhat.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

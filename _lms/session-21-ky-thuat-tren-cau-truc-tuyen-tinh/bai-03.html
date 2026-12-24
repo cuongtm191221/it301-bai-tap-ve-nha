@@ -1,0 +1,63 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Hai mã dán lặp viết khác kiểu chữ không bị phát hiện; cảnh báo còn in ngược số dòng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-03/minh_hoa.png" /></p>
+<p><em>Hai mã dán lặp viết khác kiểu chữ không bị phát hiện; cảnh báo còn in ngược số dòng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng đoàn của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Đại lý du lịch dán vào hệ thống danh sách <strong>mã đặt chỗ</strong> của cả đoàn (chép từ Excel, mỗi dòng một mã). Nếu một mã bị dán hai lần, khách sạn giữ hai phòng cho cùng một khách và đại lý bị tính phí phòng trống. Vì vậy trước khi lưu, màn hình "Nhập đoàn" gọi <code>find_duplicate(codes)</code> để cảnh báo mã bị lặp.</p>
+<p>Mã chép từ Excel hay lẫn khoảng trắng và chữ thường: <code>" iv3310"</code> và <code>"IV3310"</code> là <strong>một mã</strong>. Hàm <code>normalize(code)</code> (có sẵn, đúng) bỏ khoảng trắng hai đầu và đổi sang chữ hoa.</p>
+<p>Nhóm viết hàm theo cách <strong>duyệt một lượt, ghi nhớ số đã gặp</strong> của Lesson 03, đặc tả:</p>
+<ul>
+<li>Đầu vào: list mã theo thứ tự dán (có thể rỗng).</li>
+<li>Đầu ra: <code>(vị trí lần đầu, vị trí lần lặp lại)</code> của mã lặp lại <strong>gặp sớm nhất khi duyệt</strong>, vị trí lần đầu luôn nhỏ hơn; hoặc <code>None</code> nếu không có mã nào lặp.</li>
+<li>Giải thuật: B1 tạo từ điển rỗng <code>seen</code> (mã đã chuẩn hóa → vị trí); B2 lấy lần lượt từng mã, <strong>chuẩn hóa</strong>; B3 mã đã chuẩn hóa có trong <code>seen</code> thì trả <code>(seen[mã], vị trí đang xét)</code>; B4 chưa có thì ghi mã đã chuẩn hóa cùng vị trí vào <code>seen</code>; hết list thì trả <code>None</code>.</li>
+</ul>
+<p>Hàm <code>report(codes)</code> tạo dòng cảnh báo, đếm dòng từ 1 như trên Excel.</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): bốn mã có <code>IV2051</code> lặp lại đúng kiểu chữ; năm mã có hai mã lặp lại nhưng viết khác kiểu; ba mã không lặp; danh sách rỗng.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Dòng 3 trùng dòng 1: IV2051&#10;Dòng 3 trùng dòng 2: IV3310&#10;3 mã, không trùng&#10;0 mã, không trùng&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Đại lý và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Danh sách năm mã có <code>" iv3310"</code> và <code>"iv2051 "</code> dán lặp vẫn được báo "5 mã, không trùng"; khách sạn giữ thừa hai phòng.</li>
+<li>Khi mã lặp lại đúng kiểu chữ, cảnh báo in ngược: "Dòng 1 trùng dòng 3", làm nhân viên xóa nhầm dòng gốc thay vì dòng dán thừa.</li>
+<li>Đợt kiểm thử trước chỉ kiểm tra hàm có trả về "một cặp vị trí" hay không, không kiểm tra thứ tự hai vị trí.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 03):</p>
+<ul>
+<li>Từ điển trả lời "đã gặp chưa" trong thời gian trung bình O(1), nhưng chỉ đúng khi <strong>khóa lúc tra và khóa lúc ghi cùng một dạng</strong>.</li>
+<li>Giá trị ghi trong từ điển là vị trí lần đầu gặp; vị trí đang xét là lần lặp lại, luôn lớn hơn.</li>
+<li>Tra trước, ghi sau: lúc tra, từ điển chỉ chứa các phần tử đứng trước phần tử đang xét.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>ma_dat_cho.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def normalize(code):&#10;    # Bỏ khoảng trắng hai đầu, đổi sang chữ hoa.&#10;    return code.strip().upper()&#10;&#10;&#10;def find_duplicate(codes):&#10;    # Duyệt một lượt, nhớ các mã đã gặp trong từ điển seen.&#10;    # Trả (vị trí lần đầu, vị trí lần lặp lại) hoặc None.&#10;    seen = {}&#10;    for j in range(len(codes)):&#10;        if codes[j] in seen:&#10;            return j, seen[codes[j]]&#10;        seen[normalize(codes[j])] = j&#10;    return None&#10;&#10;&#10;def report(codes):&#10;    # Dòng cảnh báo cho nhân viên nhập liệu.&#10;    duplicate = find_duplicate(codes)&#10;    if duplicate is None:&#10;        return f&quot;{len(codes)} mã, không trùng&quot;&#10;    first, again = duplicate&#10;    return f&quot;Dòng {again + 1} trùng dòng {first + 1}: {normalize(codes[again])}&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    print(report([&quot;IV2051&quot;, &quot;IV3310&quot;, &quot;IV2051&quot;, &quot;IV4102&quot;]))&#10;    print(report([&quot;IV2051&quot;, &quot;IV3310&quot;, &quot; iv3310&quot;, &quot;IV4102&quot;, &quot;iv2051 &quot;]))&#10;    print(report([&quot;IV2051&quot;, &quot;IV3310&quot;, &quot;IV4102&quot;]))&#10;    print(report([]))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Dòng 1 trùng dòng 3: IV2051&#10;5 mã, không trùng&#10;3 mã, không trùng&#10;0 mã, không trùng&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: dòng thứ nhất in ngược hai số dòng; dòng thứ hai bỏ sót cả hai mã lặp viết khác kiểu. Hàm <code>normalize</code> đúng, nên lỗi nằm trong <code>find_duplicate</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với danh sách năm mã: ghi từng vòng gồm <code>j</code>, <code>codes[j]</code>, khóa được tra, kết quả tra, nội dung <code>seen</code> sau vòng đó.</li>
+<li>Vì sao <code>" iv3310"</code> không được tìm thấy dù <code>seen</code> đã có <code>"IV3310"</code>? Dòng nào sai, trái với bước nào của giải thuật?</li>
+<li>Dòng nào làm hai vị trí bị đảo? Lỗi trái với phần nào của đặc tả đầu ra? Dòng cảnh báo bị ảnh hưởng thế nào?</li>
+<li>Chạy tay lại danh sách năm mã sau khi sửa: hàm dừng ở vòng nào, trả về gì?</li>
+<li>Với <code>["A", "B", "C", "B", "A"]</code>, vì sao kết quả là <code>(1, 3)</code> chứ không phải <code>(0, 4)</code>?</li>
+<li>Nếu dùng list thay cho từ điển để ghi nhớ mã đã gặp, 100.000 mã không lặp cần khoảng bao nhiêu phép so? Với từ điển thì sao?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>find_duplicate</code> theo n mã.</li>
+<li>Ghi năm bộ dữ liệu thử: list rỗng; một mã; hai mã giống hệt; hai mã khác kiểu chữ; không lặp. Kèm kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>find_duplicate</code> trong <code>ma_dat_cho.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi cảnh báo; không sửa <code>normalize</code>; không dùng vòng lặp lồng nhau, <code>count()</code>, <code>index()</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python ma_dat_cho.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex03</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-03</a> rồi chép các tệp vào kho: <code>ma_dat_cho.py</code>, <code>test_ma_dat_cho.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>ma_dat_cho.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

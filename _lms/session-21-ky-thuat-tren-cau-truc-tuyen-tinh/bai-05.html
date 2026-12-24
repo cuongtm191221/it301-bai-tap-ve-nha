@@ -1,0 +1,64 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Khoản chuyển 1800 bị báo khớp với một đơn 900 tính hai lần; cuối tháng đối soát chạy mãi không xong." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-05/minh_hoa.png" /></p>
+<p><em>Khoản chuyển 1800 bị báo khớp với một đơn 900 tính hai lần; cuối tháng đối soát chạy mãi không xong.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kế toán của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Đại lý du lịch thường <strong>gộp tiền đặt cọc của hai đơn</strong> vào một lần chuyển khoản mà không ghi mã đơn. Kế toán có sổ đặt cọc trong ngày: <code>amounts[k]</code> là số tiền (nghìn đồng) của đơn thứ k, theo <strong>thứ tự ghi sổ</strong>, chưa xếp, và kế toán cần <strong>đúng vị trí trong sổ</strong> để đánh dấu đã thu. Màn hình "Đối soát" gọi <code>find_two_deposits(amounts, transfer)</code> để tìm hai đơn khác nhau có tổng tiền đặt cọc bằng đúng khoản chuyển.</p>
+<p>Xếp lại sổ để dùng hai con trỏ sẽ làm mất vị trí gốc, nên nhóm chọn cách <strong>duyệt một lượt với bảng băm</strong> của Lesson 03, đặc tả:</p>
+<ul>
+<li>Đầu vào: list số tiền (có thể rỗng, có thể có hai đơn cùng số tiền) và khoản chuyển.</li>
+<li>Đầu ra: <code>((i, j), số khoản đã xét)</code> với <code>i &lt; j</code>, hoặc <code>(None, số khoản đã xét)</code>.</li>
+<li>Giải thuật: B1 tạo từ điển rỗng <code>seen</code> (số tiền → vị trí); B2 lấy lần lượt từng khoản, tăng số khoản đã xét; B3 tính số còn thiếu <code>need = transfer - amounts[j]</code>; B4 <code>need</code> có trong <code>seen</code> thì trả <code>(seen[need], j)</code>; B5 chưa có thì ghi khoản đang xét vào <code>seen</code>; hết sổ thì trả <code>None</code>.</li>
+<li>Sổ cuối tháng có hàng chục nghìn đơn, mỗi lần đối soát phải xong trong 2 giây.</li>
+</ul>
+<p>Hàm <code>report(amounts, transfer)</code> tạo dòng đối soát.</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): sổ sáu đơn <code>[900, 350, 1250, 600, 350, 800]</code>; khoản chuyển 1500 và 1600 (có cặp), 700 (hai đơn cùng đặt cọc 350), 1800 (không khớp: chỉ có một đơn 900); và sổ rỗng.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Chuyển khoản 1500: đơn 0 và 3 (900 + 600), xét 4 khoản&#10;Chuyển khoản 1600: đơn 1 và 2 (350 + 1250), xét 3 khoản&#10;Chuyển khoản 700: đơn 1 và 4 (350 + 350), xét 5 khoản&#10;Chuyển khoản 1800: không khớp hai đơn nào, xét 6 khoản&#10;Chuyển khoản 1500: không khớp hai đơn nào, xét 0 khoản&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Kế toán và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Khoản chuyển 1800 được báo khớp "đơn 0 và 0": đơn 900 bị tính hai lần, kế toán đánh dấu thu đủ trong khi đại lý còn thiếu 900.</li>
+<li>Khoản chuyển 700 được báo khớp "đơn 1 và 1" sau 2 khoản, trong khi hai đơn đặt cọc 350 nằm ở vị trí 1 và 4.</li>
+<li>Cuối tháng, đối soát trên sổ 60.000 đơn chạy rất lâu rồi bị hệ thống ngắt, dù hàm chỉ có một vòng lặp.</li>
+<li>Khoản 1500 và 1600 vẫn ra đúng, nên lỗi không bị phát hiện khi kiểm thử.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 03):</p>
+<ul>
+<li>Tra trước, ghi sau: lúc tra, cấu trúc ghi nhớ chỉ được chứa các phần tử <strong>đứng trước</strong> phần tử đang xét, nếu không một phần tử sẽ ghép với chính nó.</li>
+<li><code>need in seen</code> với <code>seen</code> là list phải dò từng phần tử: n lần tra tốn tới 0 + 1 + ... + (n - 1) phép so, tức O(n²), bằng vét cạn. Với từ điển, mỗi lần tra trung bình O(1).</li>
+<li>Hàm "trông như" duyệt một lượt chưa chắc là O(n): phải xét chi phí của từng thao tác bên trong vòng lặp.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>doi_soat_dat_coc.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_two_deposits(amounts, transfer):&#10;    # Duyệt một lượt, nhớ các khoản đã gặp.&#10;    # Trả ((i, j), số khoản đã xét) hoặc (None, số khoản đã xét).&#10;    seen = []&#10;    steps = 0&#10;    for j in range(len(amounts)):&#10;        steps += 1&#10;        seen.append(amounts[j])&#10;        need = transfer - amounts[j]&#10;        if need in seen:&#10;            return (seen.index(need), j), steps&#10;    return None, steps&#10;&#10;&#10;def report(amounts, transfer):&#10;    # Dòng đối soát cho kế toán.&#10;    orders, steps = find_two_deposits(amounts, transfer)&#10;    if orders is None:&#10;        return f&quot;Chuyển khoản {transfer}: không khớp hai đơn nào, xét {steps} khoản&quot;&#10;    i, j = orders&#10;    return f&quot;Chuyển khoản {transfer}: đơn {i} và {j} ({amounts[i]} + {amounts[j]}), xét {steps} khoản&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    amounts = [900, 350, 1250, 600, 350, 800]&#10;    for transfer in [1500, 1600, 700, 1800]:&#10;        print(report(amounts, transfer))&#10;    print(report([], 1500))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Chuyển khoản 1500: đơn 0 và 3 (900 + 600), xét 4 khoản&#10;Chuyển khoản 1600: đơn 1 và 2 (350 + 1250), xét 3 khoản&#10;Chuyển khoản 700: đơn 1 và 1 (350 + 350), xét 2 khoản&#10;Chuyển khoản 1800: đơn 0 và 0 (900 + 900), xét 1 khoản&#10;Chuyển khoản 1500: không khớp hai đơn nào, xét 0 khoản&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: khoản 700 và 1800 bị ghép một đơn với chính nó; hai khoản đầu đúng. Ngoài ra, test dữ liệu lớn trong <code>test_doi_soat_dat_coc.py</code> không qua vì quá thời gian. Sổ đặt cọc không đổi, nên cả hai lỗi nằm trong <code>find_two_deposits</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với khoản chuyển 700: ghi từng vòng gồm <code>j</code>, <code>amounts[j]</code>, nội dung <code>seen</code> <strong>lúc tra</strong>, <code>need</code>, kết quả tra.</li>
+<li>Dòng nào làm một đơn bị ghép với chính nó? Lỗi trái với bước nào của giải thuật? Vì sao khoản 1500 và 1600 không lộ ra lỗi này?</li>
+<li>Với sổ 60.000 đơn không có cặp nào khớp, mã hiện tại thực hiện khoảng bao nhiêu phép so trong các lần <code>need in seen</code>? Vì sao hàm chỉ có một vòng <code>for</code> mà vẫn là O(n²)?</li>
+<li>Sau khi đổi sang từ điển, vì sao phải ghi <code>seen[amounts[j]] = j</code> (số tiền → vị trí) chứ không chỉ ghi số tiền?</li>
+<li>Chạy tay lại khoản 700 sau khi sửa cả hai lỗi: hàm dừng ở <code>j</code> nào, trả về gì?</li>
+<li>Sổ có hai đơn cùng 350 ở vị trí 1 và 4. Khi <code>j = 4</code>, <code>seen[350]</code> đang là bao nhiêu? Nếu sổ có ba đơn 350 thì hàm trả cặp nào?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của hàm sau khi sửa; so với hai con trỏ, vì sao ở đây không xếp sổ rồi dùng hai con trỏ?</li>
+<li>Ghi năm bộ dữ liệu thử: sổ rỗng; một đơn; hai đơn cùng số tiền; khoản chuyển bằng hai lần một đơn duy nhất; không có cặp. Kèm kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>find_two_deposits</code> trong <code>doi_soat_dat_coc.py</code> đúng đặc tả: kết quả đúng và đủ nhanh. Không đổi tên hàm, tham số, chuỗi thông báo; không xếp lại <code>amounts</code>; không dùng vòng lặp lồng nhau.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python doi_soat_dat_coc.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex05</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-05</a> rồi chép các tệp vào kho: <code>doi_soat_dat_coc.py</code>, <code>test_doi_soat_dat_coc.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>doi_soat_dat_coc.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

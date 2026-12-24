@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Chọn &quot;ngày 7 đến 7&quot; thì doanh thu ra 0; bảng điều khiển của chuỗi khách sạn quay mãi không xong." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-08/minh_hoa.png" /></p>
+<p><em>Chọn "ngày 7 đến 7" thì doanh thu ra 0; bảng điều khiển của chuỗi khách sạn quay mãi không xong.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo cáo của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Trang quản trị dành cho chủ khách sạn có biểu mẫu "Doanh thu theo khoảng ngày": chủ khách sạn chọn <strong>từ ngày</strong> và <strong>đến ngày</strong> trên lịch, hệ thống trả tổng doanh thu (triệu đồng). Trên lịch, <strong>ngày đếm từ 1</strong> và khoảng được chọn <strong>gồm cả hai đầu</strong>: "ngày 3 đến 5" là ba ngày 3, 4, 5. Trong chương trình, <code>revenue[k]</code> là doanh thu của ngày <code>k + 1</code>.</p>
+<p>Bảng điều khiển gửi một lúc rất nhiều câu hỏi (mỗi ô trên biểu đồ là một khoảng ngày), nên nhóm dùng <strong>mảng cộng dồn</strong> của Lesson 04. Đặc tả:</p>
+<ul>
+<li><code>build_prefix(revenue)</code>: list dài <code>len(revenue) + 1</code>, <code>prefix[0] = 0</code>, <code>prefix[k]</code> là tổng k ngày đầu.</li>
+<li><code>period_total(prefix, first_day, last_day)</code>: tổng doanh thu từ ngày <code>first_day</code> đến <strong>hết</strong> ngày <code>last_day</code>, với <code>1 &lt;= first_day &lt;= last_day &lt;= số ngày</code>. Ngày d nằm ở vị trí <code>d - 1</code>, nên đoạn cần cộng là <code>revenue[first_day - 1 : last_day]</code>.</li>
+<li><code>answer_all(revenue, queries)</code>: list dòng trả lời, mỗi câu hỏi một dòng. Mảng cộng dồn <strong>dựng một lần</strong> rồi dùng cho mọi câu hỏi: dựng O(n), mỗi câu hỏi O(1).</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): mười ngày doanh thu <code>[42, 38, 51, 60, 75, 80, 47, 39, 55, 63]</code>; năm câu hỏi: cả mười ngày, ngày 3 đến 5, riêng ngày 7, riêng ngày 1, riêng ngày 10.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Ngày 1 đến 10: 550 triệu đồng&#10;Ngày 3 đến 5: 186 triệu đồng&#10;Ngày 7 đến 7: 47 triệu đồng&#10;Ngày 1 đến 1: 42 triệu đồng&#10;Ngày 10 đến 10: 63 triệu đồng&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Chủ khách sạn và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Chọn "ngày 7 đến 7" thì doanh thu là 0, dù ngày 7 thu 47 triệu. Mọi khoảng một ngày đều ra 0.</li>
+<li>"Ngày 3 đến 5" ra 135 triệu, trong khi cộng tay 51 + 60 + 75 là 186 triệu. Tổng cả mười ngày ra 508 thay vì 550.</li>
+<li>Bảng điều khiển của chuỗi khách sạn có dữ liệu 20.000 ngày (gộp nhiều cơ sở) và gửi 20.000 câu hỏi mỗi lần mở: trang quay mãi rồi bị ngắt. Nhóm đã dùng mảng cộng dồn mà vẫn chậm.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li><code>prefix[hi] - prefix[lo]</code> là tổng <code>a[lo:hi]</code>: vị trí <code>lo</code> <strong>được tính</strong>, vị trí <code>hi</code> <strong>không được tính</strong>; số phần tử là <code>hi - lo</code>.</li>
+<li>Khi nghiệp vụ dùng ngày đếm từ 1 và gồm cả hai đầu, phải đổi sang vị trí trước khi trừ: viết rõ đoạn <code>a[lo:hi]</code> tương ứng rồi mới viết phép trừ.</li>
+<li>Lợi ích của mảng cộng dồn chỉ có khi nó được dựng <strong>một lần</strong>. Dựng lại cho mỗi câu hỏi là O(n) mỗi câu, không hơn gì cộng lại từ đầu.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>doanh_thu_ngay.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def build_prefix(revenue):&#10;    # Mảng cộng dồn dài len(revenue) + 1: prefix[0] = 0, prefix[k] = tổng doanh thu k ngày đầu.&#10;    prefix = [0]&#10;    for amount in revenue:&#10;        prefix.append(prefix[-1] + amount)&#10;    return prefix&#10;&#10;&#10;def period_total(prefix, first_day, last_day):&#10;    # Tổng doanh thu từ ngày first_day đến hết ngày last_day; ngày đếm từ 1.&#10;    return prefix[last_day] - prefix[first_day]&#10;&#10;&#10;def answer_all(revenue, queries):&#10;    # List dòng trả lời cho từng (first_day, last_day).&#10;    lines = []&#10;    for first_day, last_day in queries:&#10;        prefix = build_prefix(revenue)&#10;        lines.append(f&quot;Ngày {first_day} đến {last_day}: {period_total(prefix, first_day, last_day)} triệu đồng&quot;)&#10;    return lines&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    revenue = [42, 38, 51, 60, 75, 80, 47, 39, 55, 63]&#10;    for line in answer_all(revenue, [(1, 10), (3, 5), (7, 7), (1, 1), (10, 10)]):&#10;        print(line)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Ngày 1 đến 10: 508 triệu đồng&#10;Ngày 3 đến 5: 135 triệu đồng&#10;Ngày 7 đến 7: 0 triệu đồng&#10;Ngày 1 đến 1: 0 triệu đồng&#10;Ngày 10 đến 10: 0 triệu đồng&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: mọi dòng đều thiếu doanh thu của ngày đầu khoảng; ba khoảng một ngày ra 0. Ngoài ra, test dữ liệu lớn trong <code>test_doanh_thu_ngay.py</code> không qua vì quá thời gian. <code>build_prefix</code> đúng, nên lỗi nằm trong <code>period_total</code> và <code>answer_all</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Viết mảng cộng dồn của mười ngày mẫu. Với "ngày 3 đến 5", mã hiện tại trừ hai phần tử nào, và thực chất cộng những ngày nào?</li>
+<li>Đổi "ngày 3 đến hết ngày 5" sang đoạn <code>revenue[lo:hi]</code>: <code>lo</code>, <code>hi</code> bằng bao nhiêu? Viết công thức tổng quát theo <code>first_day</code>, <code>last_day</code>.</li>
+<li>Vì sao mọi khoảng một ngày ra 0? Sau khi sửa, <code>period_total(prefix, 1, 1)</code> trừ hai phần tử nào?</li>
+<li>Vì sao công thức đúng không bao giờ truy cập ngoài mảng khi <code>1 &lt;= first_day &lt;= last_day &lt;= n</code>? Phần tử nào được dùng khi <code>first_day = 1</code>?</li>
+<li>Dòng nào làm 20.000 câu hỏi trên 20.000 ngày chạy quá lâu? Mã hiện tại thực hiện khoảng bao nhiêu phép cộng? Sau khi sửa còn bao nhiêu?</li>
+<li>Nếu doanh thu của một ngày được sửa sau khi đã dựng mảng cộng dồn thì điều gì xảy ra với các câu trả lời? (Chỉ nêu nhận xét, không cần cài đặt.)</li>
+<li>Độ phức tạp của <code>answer_all</code> theo n ngày và q câu hỏi, trước và sau khi sửa.</li>
+<li>Ghi năm bộ dữ liệu thử: một ngày đầu; một ngày cuối; cả kỳ; hai ngày liền nhau; danh sách câu hỏi rỗng. Kèm kết quả mong đợi (cộng tay) và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>period_total</code> và <code>answer_all</code> trong <code>doanh_thu_ngay.py</code> đúng đặc tả: kết quả đúng và đủ nhanh. Không đổi tên hàm, tham số, chuỗi trả lời; <code>period_total</code> vẫn chỉ là một phép trừ.</li>
+<li>Không sửa <code>build_prefix</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python doanh_thu_ngay.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex08</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-08</a> rồi chép các tệp vào kho: <code>doanh_thu_ngay.py</code>, <code>test_doanh_thu_ngay.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>doanh_thu_ngay.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

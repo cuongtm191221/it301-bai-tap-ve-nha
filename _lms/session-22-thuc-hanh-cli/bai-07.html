@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhóm khuyến mãi Sendo kiểm tra một mã giảm giá có bao nhiêu cách dùng hết" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-07/minh_hoa.png" /></p>
+<p><em>Nhóm khuyến mãi Sendo kiểm tra một mã giảm giá có bao nhiêu cách dùng hết</em></p>
+<p>Mã giảm giá của sàn <strong>Sendo</strong> chỉ dùng được khi giỏ hàng có <strong>đúng hai sản phẩm của cùng một gian hàng</strong> và tổng giá <strong>bằng đúng</strong> giá trị mã. Trước khi phát mã, nhóm khuyến mãi cần biết với mỗi gian hàng có <strong>bao nhiêu cách ghép</strong> như vậy. Hai sản phẩm khác nhau có cùng giá là hai lựa chọn khác nhau.</p>
+<p>Bản đầu tiên thử mọi cặp sản phẩm. Kết quả đúng, nhưng gian hàng lớn có 200.000 sản phẩm thì mỗi lượt đếm mất hàng giờ. Đội kỹ thuật cần <strong>hai giải pháp cùng kết quả</strong> <code>count_pairs_v1</code> (thử mọi cặp) và <code>count_pairs_v2</code> (bảng băm, Session 21), đổi được giữa chừng, và <strong>đo</strong> để quyết định.</p>
+<p>Bạn xây dựng <strong>"Sendo Voucher Counter CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>make_prices()</code> cho list giá (nghìn đồng) theo thứ tự đăng bán, có nhiều giá trùng. Một <strong>cách ghép</strong> là một cặp vị trí <code>i &lt; j</code>. Hai hàm đếm không sửa list.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem giá sản phẩm.</strong></p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Chọn giải pháp</strong> (menu phụ; chương trình bắt đầu với giải pháp 2): in <code>Đang dùng giải pháp &lt;1 hoặc 2&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Đếm cho một mã giảm giá</strong>: in <code>Mã &lt;giá trị&gt;: &lt;c&gt; cách ghép</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Đếm cho nhiều mã</strong>: nhập <code>200; 240</code>, in một dòng cho mỗi mã, dùng giải pháp đang chọn.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Đo</strong> n = 500, 1.000, 2.000 sản phẩm (<code>benchmark</code> có sẵn).</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát.</strong></p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giải pháp phải là 1 hoặc 2</code>, <code>Mã giảm giá phải là số nguyên từ 1 đến 100000</code>, <code>Mã thứ &lt;k&gt;: &lt;lỗi&gt;</code>, <code>Chưa nhập mã giảm giá nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== SENDO - ĐẾM CÁCH DÙNG HẾT MÃ GIẢM GIÁ =====&#10;1. Xem giá sản phẩm&#10;2. Chọn giải pháp&#10;3. Đếm cho một mã giảm giá&#10;4. Đếm cho nhiều mã&#10;5. Đo so sánh hai giải pháp&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;Giá (nghìn đồng): 120, 80, 200, 120, 150, 50, 80, 120, 170, 100&#10;Có 10 sản phẩm&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Mã giảm giá (nghìn đồng): 200&#10;Mã 200: 7 cách ghép&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Mã giảm giá (nghìn đồng): 240&#10;Mã 240: 3 cách ghép&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 5 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms)&#10;n=500 | 5.3 | 0.07&#10;n=1000 | 21.7 | 0.11&#10;n=2000 | 87.6 | 0.21&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều sản phẩm cùng giá.</strong> Ba sản phẩm giá 120: mã 240 có 3 cách ghép (chọn 2 trong 3); mã 200 có 7 cách (3 × 2 cách ghép 120 với 80, thêm 150 + 50).</p>
+<p><strong>Bẫy 2 — Không ghép một sản phẩm với chính nó.</strong> Chỉ một sản phẩm giá 50: mã 100 có 0 cách.</p>
+<p><strong>Bẫy 3 — Gian hàng rỗng, một sản phẩm.</strong> Kết quả 0, không lỗi.</p>
+<p><strong>Bẫy 4 — Hai giải pháp cùng kết quả.</strong> Trên dữ liệu mẫu và 300 bộ ngẫu nhiên có nhiều giá trùng.</p>
+<p><strong>Bẫy 5 — Gian hàng lớn.</strong> Giải pháp 2 với 200.000 sản phẩm trong 2 giây, chỉ một vòng lặp; kết quả có thể lên tới hàng chục triệu.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, hình trên dữ liệu mẫu với mã 200, mã giả); với giải pháp 2: từ điển lưu gì, mỗi bước cộng thêm bao nhiêu và vì sao, tra trước hay ghi trước.</li>
+<li>Bảng chạy tay giải pháp 2 với mã 240 (giá đang xét, giá cần tìm, cộng thêm, từ điển sau bước).</li>
+<li>Bảng so sánh 5 tiêu chí (tốc độ, bộ nhớ, độ dễ đọc, dễ bảo trì, phù hợp bối cảnh) kèm số đo chức năng 5 trên máy bạn; Big-O hai giải pháp; tỉ lệ thời gian khi n gấp đôi; chọn giải pháp và giải thích.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>dem_cach_ghep.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH07</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-07</a> rồi chép các tệp vào kho: <code>dem_cach_ghep.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

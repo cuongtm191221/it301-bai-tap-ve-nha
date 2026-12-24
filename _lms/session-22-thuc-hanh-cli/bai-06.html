@@ -1,0 +1,57 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách hàng EVN xem điện tiêu thụ theo từng kỳ trên ứng dụng" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-06/minh_hoa.png" /></p>
+<p><em>Khách hàng EVN xem điện tiêu thụ theo từng kỳ trên ứng dụng</em></p>
+<p>Công tơ điện tử của <strong>EVN</strong> ghi số kWh tiêu thụ <strong>mỗi ngày</strong>. Ứng dụng chăm sóc khách hàng cho phép hỏi: "từ ngày 11 đến 13 dùng bao nhiêu?", "so với ba ngày liền trước tăng hay giảm?", "ba ngày liên tiếp nào dùng nhiều nhất?".</p>
+<p>Bản cũ trả lời mỗi câu bằng cách <strong>cộng lại từng ngày</strong>. Với dữ liệu nhiều năm của cả một trạm (300.000 dòng), màn hình quay mãi. Yêu cầu mới: dựng <strong>mảng cộng dồn</strong> một lần (Session 21, Lesson 04); mọi câu hỏi về một kỳ chỉ là <strong>một phép trừ</strong>.</p>
+<p>Bạn xây dựng <strong>"EVN Daily Usage CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_usage()</code> gồm 20 số kWh. <strong>Ngày tính từ 1</strong>, khoảng ngày gồm cả hai đầu. <code>check_int</code> có sẵn.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem chỉ số từng ngày</strong>, cuối cùng <code>Có &lt;n&gt; ngày, tổng &lt;t&gt; kWh</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tổng điện trong khoảng ngày</strong>: <code>Ngày &lt;a&gt; đến &lt;b&gt;: &lt;t&gt; kWh</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — So với kỳ liền trước</strong> (kỳ có cùng số ngày, kết thúc ngay trước ngày <code>a</code>): <code>Ngày &lt;a&gt; đến &lt;b&gt;: &lt;t&gt; kWh, kỳ trước &lt;p&gt; kWh, chênh &lt;+d hoặc -d&gt; kWh</code>; kỳ trước không đủ ngày: <code>Ngày &lt;a&gt; đến &lt;b&gt;: &lt;t&gt; kWh, chưa đủ dữ liệu kỳ trước</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Kỳ dùng nhiều điện nhất</strong>: nhập số ngày <code>k</code>, in <code>Kỳ &lt;k&gt; ngày dùng nhiều nhất: ngày &lt;s&gt; đến &lt;e&gt;, &lt;t&gt; kWh</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Các kỳ vượt ngưỡng</strong>: nhập <code>k</code> và ngưỡng, in <code>Có &lt;m&gt; kỳ &lt;k&gt; ngày vượt &lt;ngưỡng&gt; kWh, bắt đầu từ ngày: &lt;các ngày&gt;</code> hoặc <code>Không có kỳ &lt;k&gt; ngày nào vượt &lt;ngưỡng&gt; kWh</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Thoát</strong>: <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Ngày phải là số nguyên từ 1 đến &lt;n&gt;</code>, <code>Số ngày phải là số nguyên từ 1 đến &lt;n&gt;</code>, <code>Ngưỡng phải là số nguyên từ 0 đến 1000000</code>, <code>Khoảng ngày không hợp lệ: &lt;a&gt; - &lt;b&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== EVN - ĐIỆN TIÊU THỤ THEO NGÀY =====&#10;1. Xem chỉ số từng ngày&#10;2. Tổng điện trong khoảng ngày&#10;3. So với kỳ liền trước&#10;4. Kỳ dùng nhiều điện nhất&#10;5. Các kỳ vượt ngưỡng&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;Ngày 1: 8 kWh&#10;Ngày 2: 7 kWh&#10;Ngày 3: 9 kWh&#10;Ngày 4: 12 kWh&#10;Ngày 5: 15 kWh&#10;Ngày 6: 14 kWh&#10;Ngày 7: 9 kWh&#10;Ngày 8: 8 kWh&#10;Ngày 9: 8 kWh&#10;Ngày 10: 11 kWh&#10;Ngày 11: 18 kWh&#10;Ngày 12: 21 kWh&#10;Ngày 13: 19 kWh&#10;Ngày 14: 10 kWh&#10;Ngày 15: 9 kWh&#10;Ngày 16: 7 kWh&#10;Ngày 17: 8 kWh&#10;Ngày 18: 16 kWh&#10;Ngày 19: 20 kWh&#10;Ngày 20: 17 kWh&#10;Có 20 ngày, tổng 246 kWh&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 2&#10;Từ ngày: 11&#10;Đến ngày: 13&#10;Ngày 11 đến 13: 58 kWh&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Từ ngày: 11&#10;Đến ngày: 13&#10;Ngày 11 đến 13: 58 kWh, kỳ trước 27 kWh, chênh +31 kWh&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Kỳ trước vừa đủ, không đủ.</strong> Kỳ 4 đến 6 có kỳ trước là ngày 1 đến 3 (vừa đủ); kỳ 3 đến 5 cần cả "ngày 0" nên chưa đủ dữ liệu.</p>
+<p><strong>Bẫy 2 — Chênh lệch có dấu.</strong> Tăng in <code>+31</code>, giảm in <code>-1</code>, bằng nhau in <code>+0</code>.</p>
+<p><strong>Bẫy 3 — Bằng nhau chọn kỳ sớm nhất; vượt là lớn hơn hẳn.</strong> Kỳ bắt đầu ngày 10 có tổng đúng 50 kWh: không vượt ngưỡng 50.</p>
+<p><strong>Bẫy 4 — Số ngày của kỳ.</strong> <code>k</code> bằng cả dữ liệu cho đúng một kỳ; <code>k</code> không hợp lệ: hàm trả <code>None</code> hoặc list rỗng.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 300.000 ngày, kỳ 100.000 ngày trong 2 giây; <code>usage_between</code>, <code>compare_previous</code> không có vòng lặp.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng mảng cộng dồn của 20 ngày mẫu; công thức tổng một kỳ; công thức hai ô của kỳ liền trước và điều kiện "đủ ngày" (chạy tay ba kỳ ở Bẫy 1 và kỳ 11 đến 13).</li>
+<li>Kỳ <code>k</code> ngày bắt đầu ở ngày <code>s</code> ứng với hai ô nào; <code>s</code> chạy từ đâu đến đâu; có bao nhiêu kỳ.</li>
+<li>So sánh hai cách làm chức năng 4: cửa sổ trượt cộng trừ và phép trừ trên mảng cộng dồn (số phép tính, bộ nhớ phụ); Big-O từng chức năng theo cách cũ và cách mới.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>dien_nang.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH06</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-06</a> rồi chép các tệp vào kho: <code>dien_nang.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

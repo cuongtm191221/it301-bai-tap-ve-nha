@@ -1,0 +1,55 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điều phối viên Be xem khung giờ đông chuyến để điều thêm tài xế" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-03/minh_hoa.png" /></p>
+<p><em>Điều phối viên Be xem khung giờ đông chuyến để điều thêm tài xế</em></p>
+<p>Đội điều phối của ứng dụng gọi xe <strong>Be</strong> dựa vào <strong>số chuyến theo từng giờ</strong> để quyết định khung giờ nào cần thưởng thêm cho tài xế. Câu hỏi quen thuộc: "ba giờ liên tiếp nào đông nhất?", "sáu giờ liên tiếp nào vắng nhất để bảo trì hệ thống?".</p>
+<p>Bản cũ <strong>cộng lại từng khung</strong>: với mỗi giờ bắt đầu, cộng <code>k</code> số. Dữ liệu một ngày thì nhanh, nhưng khi phân tích cả năm của mọi quận (300.000 giờ) với khung 100.000 giờ, chương trình chạy hàng giờ. Bản cũ còn có lỗi: hai khung bằng nhau thì báo khung <strong>muộn hơn</strong>, trong khi đội điều phối cần khung sớm hơn để kịp chuẩn bị. Yêu cầu mới: dùng <strong>cửa sổ trượt</strong> (Session 21).</p>
+<p>Bạn xây dựng <strong>"Be Peak Hours CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_trips()</code> gồm 24 số: số chuyến của giờ 0 đến giờ 23. Một <strong>khung <code>k</code> giờ</strong> bắt đầu ở giờ <code>s</code> gồm các giờ <code>s</code> đến <code>s + k - 1</code>, in dạng <code>&lt;s&gt;h-&lt;s + k - 1&gt;h</code>. <code>check_window</code> có sẵn.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem số chuyến từng giờ</strong>: <code>&lt;giờ&gt;h: &lt;số&gt; chuyến</code>, cuối cùng <code>Có &lt;n&gt; giờ</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Khung giờ đông nhất</strong>: nhập <code>k</code>, in <code>Đông nhất: &lt;khung&gt;, &lt;tổng&gt; chuyến</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Khung giờ vắng nhất</strong>: in <code>Vắng nhất: &lt;khung&gt;, &lt;tổng&gt; chuyến</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Trung bình trượt</strong>: in <code>Trung bình trượt &lt;k&gt; giờ (&lt;m&gt; khung): &lt;các giá trị, 1 chữ số thập phân, cách nhau một dấu cách&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Số giờ phải là số nguyên từ 1 đến &lt;n&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== BE - KHUNG GIỜ ĐÔNG CHUYẾN =====&#10;1. Xem số chuyến từng giờ&#10;2. Khung giờ đông nhất&#10;3. Khung giờ vắng nhất&#10;4. Trung bình trượt&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;0h: 40 chuyến&#10;1h: 25 chuyến&#10;2h: 15 chuyến&#10;3h: 10 chuyến&#10;4h: 20 chuyến&#10;5h: 60 chuyến&#10;6h: 180 chuyến&#10;7h: 420 chuyến&#10;8h: 510 chuyến&#10;9h: 300 chuyến&#10;10h: 220 chuyến&#10;11h: 260 chuyến&#10;12h: 340 chuyến&#10;13h: 280 chuyến&#10;14h: 210 chuyến&#10;15h: 230 chuyến&#10;16h: 310 chuyến&#10;17h: 480 chuyến&#10;18h: 510 chuyến&#10;19h: 420 chuyến&#10;20h: 300 chuyến&#10;21h: 210 chuyến&#10;22h: 130 chuyến&#10;23h: 70 chuyến&#10;Có 24 giờ&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Số giờ của khung: 3&#10;Đông nhất: 17h-19h, 1410 chuyến&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Số giờ của khung: 1&#10;Đông nhất: 8h-8h, 510 chuyến&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bằng nhau chọn khung sớm nhất.</strong> Với <code>k = 1</code>, giờ 8 và giờ 18 cùng có 510 chuyến: kết quả là <code>8h-8h</code>.</p>
+<p><strong>Bẫy 2 — Khung một giờ, khung cả ngày.</strong> <code>k = 1</code> cho 24 khung; <code>k = 24</code> cho đúng một khung <code>0h-23h</code>.</p>
+<p><strong>Bẫy 3 — Số giờ không hợp lệ.</strong> 0, 25, chữ: báo lỗi ở chương trình; các hàm nghiệp vụ nhận <code>k</code> không hợp lệ thì trả list rỗng hoặc <code>None</code>, không lỗi chỉ số.</p>
+<p><strong>Bẫy 4 — Không đổi dữ liệu gốc.</strong> List số chuyến giữ nguyên sau mọi chức năng.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 300.000 giờ, khung 100.000 giờ trong 2 giây: mỗi bước chỉ thêm một giờ và bỏ một giờ.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Các bước của <code>window_sums</code> (B1, B2, …) và lưu đồ; bảng chạy tay với <code>k = 3</code> cho năm khung đầu (giờ thêm vào, giờ bỏ ra, tổng mới).</li>
+<li>Số khung khi có <code>n</code> giờ và khung <code>k</code> giờ; vì sao <code>k</code> lớn hơn <code>n</code> thì không có khung nào.</li>
+<li>Trong <code>busiest</code>, dùng <code>&gt;</code> hay <code>&gt;=</code> để giữ khung sớm nhất khi bằng nhau; giải thích bằng ví dụ giờ 8 và giờ 18.</li>
+<li>Số phép cộng của bản cũ và bản mới với n = 300.000, k = 100.000; Big-O hai cách.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>chuyen_theo_gio.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH03</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-03</a> rồi chép các tệp vào kho: <code>chuyen_theo_gio.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

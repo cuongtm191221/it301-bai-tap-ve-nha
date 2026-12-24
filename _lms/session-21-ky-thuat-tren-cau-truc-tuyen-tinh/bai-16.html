@@ -1,0 +1,47 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Mỗi hóa đơn gộp là một khoản tiền phòng cộng một khoản phụ thu nằm ở hai sổ khác nhau." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-16/minh_hoa.png" /></p>
+<p><em>Mỗi hóa đơn gộp là một khoản tiền phòng cộng một khoản phụ thu nằm ở hai sổ khác nhau.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kế toán của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Cuối kỳ, khách sạn gửi iVIVU các <strong>hóa đơn gộp</strong>: mỗi hóa đơn là tổng của <strong>một khoản tiền phòng</strong> (ghi trong sổ của iVIVU) và <strong>một khoản phụ thu</strong> (ghi trong sổ của khách sạn: ăn sáng, giường phụ, trả phòng muộn). Kế toán cần biết mỗi hóa đơn khớp với khoản nào ở mỗi sổ. Hai sổ được xuất từ hai hệ thống, <strong>đều đã xếp tăng dần</strong> theo số tiền (nghìn đồng), độ dài khác nhau, và có thể có các khoản cùng số tiền.</p>
+<p>Khác với các bài ghép cặp trước, hai phần tử ở đây nằm ở <strong>hai list khác nhau</strong>: không có chuyện "ghép với chính nó", và một số tiền xuất hiện ở cả hai sổ vẫn là một cặp hợp lệ. Cuối quý mỗi sổ có 200.000 khoản, nên vét cạn O(n·m) không dùng được. Nhóm cần bạn mở rộng <strong>hai con trỏ</strong> (Lesson 02) sang hai list, cài thêm phương án <strong>bảng băm</strong> (Lesson 03), rồi so sánh để chọn.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>match_brute(rooms, extras, invoice)</code></strong>: vét cạn làm bản đối chiếu, trả <code>(i, j)</code> đầu tiên với <code>rooms[i] + extras[j] == invoice</code>, hoặc <code>None</code>.</p>
+<p><strong>2.2. <code>match_two_pointers(rooms, extras, invoice)</code></strong>: con trỏ <code>i</code> đi <strong>từ đầu</strong> sổ tiền phòng, con trỏ <code>j</code> đi <strong>từ cuối</strong> sổ phụ thu. Tổng nhỏ hơn hóa đơn thì tăng <code>i</code>, lớn hơn thì giảm <code>j</code>, bằng thì trả <code>((i, j), số bước)</code>; một con trỏ đi hết sổ thì trả <code>(None, số bước)</code>. Số bước là số lần tính tổng.</p>
+<p><strong>2.3. <code>match_hash(rooms, extras, invoice)</code></strong>: ghi mọi khoản phụ thu vào từ điển (số tiền → vị trí <strong>đầu tiên</strong>), rồi duyệt sổ tiền phòng một lượt; trả <code>(i, j)</code> hoặc <code>None</code>. Hàm này phải đúng cả khi hai sổ <strong>chưa xếp</strong>.</p>
+<p><strong>2.4. <code>match_line(rooms, extras, invoice)</code></strong>: dùng kết quả của hai con trỏ: <code>Hóa đơn 1080: tiền phòng 700 + phụ thu 380, 5 bước</code> hoặc <code>Hóa đơn 2000: không khớp, 6 bước</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Một sổ rỗng, hai sổ dài khác nhau.</strong> Sổ nào rỗng cũng trả không khớp với 0 bước; điều kiện dừng phải xét <strong>từng con trỏ với sổ của nó</strong>.</p>
+<p><strong>Bẫy 2 — Cùng số tiền ở hai sổ.</strong> <code>[400]</code> và <code>[400]</code> với hóa đơn 800 là khớp <code>(0, 0)</code>. Hai khoản 400 cùng nằm trong sổ tiền phòng thì không được ghép với nhau.</p>
+<p><strong>Bẫy 3 — Không khớp.</strong> Hóa đơn lớn hơn mọi tổng hoặc nhỏ hơn mọi tổng: trả không khớp; số bước không vượt quá tổng độ dài hai sổ.</p>
+<p><strong>Bẫy 4 — Nhiều cặp đúng.</strong> Ba hàm có thể trả ba cặp khác nhau cho cùng một hóa đơn; kiểm tra bằng tính hợp lệ (đúng sổ, đúng tổng), không so bằng <code>==</code>.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 khoản mỗi sổ: hai con trỏ và bảng băm đều xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python doi_soat_hai_so.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Hóa đơn 1080: tiền phòng 700 + phụ thu 380, 5 bước&#10;Hóa đơn 500: tiền phòng 300 + phụ thu 200, 3 bước&#10;Hóa đơn 900: tiền phòng 700 + phụ thu 200, 6 bước&#10;Hóa đơn 2000: không khớp, 6 bước&#10;Hóa đơn 100: không khớp, 5 bước&#10;(3, 2) (3, 2)&#10;Hóa đơn 800: tiền phòng 400 + phụ thu 400, 1 bước | Hóa đơn 500: không khớp, 0 bước | Hóa đơn 500: không khớp, 0 bước&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích đa giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Trình bày <strong>ba giải pháp</strong> (vét cạn, hai con trỏ trên hai list, bảng băm): ý tưởng, các bước (B1, B2, …); hai con trỏ có lưu đồ và bảng chạy tay với hóa đơn 1080 và 900 trên kịch bản.</li>
+<li>Giải thích bằng lời vì sao khi tổng nhỏ hơn hóa đơn thì bỏ được khoản <code>rooms[i]</code>, khi tổng lớn hơn thì bỏ được khoản <code>extras[j]</code>; vì sao <code>j</code> phải bắt đầu từ <strong>cuối</strong> sổ phụ thu (thử cho cả hai con trỏ cùng đi từ đầu với hóa đơn 1080 và nêu điều gì hỏng).</li>
+</ul>
+<p><strong>(2) So sánh và lựa chọn</strong></p>
+<ul>
+<li>Bảng so sánh ba giải pháp theo 5 tiêu chí: thời gian (Big-O theo n và m), bộ nhớ phụ, điều kiện dữ liệu (cần xếp hay không), số bước thực tế trên kịch bản, mức phù hợp với hai sổ 200.000 khoản.</li>
+<li>Kết luận: dùng giải pháp nào khi hai sổ đã xếp sẵn, giải pháp nào khi sổ chưa xếp, và vì sao vẫn giữ vét cạn.</li>
+</ul>
+<p><strong>(3) Thiết kế và triển khai</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>doi_soat_hai_so.py</code>. Không đổi tên, tham số, chuỗi thông báo.</li>
+<li><code>match_two_pointers</code> chỉ có một vòng <code>while</code>, không dùng <code>dict</code>, <code>set</code>, <code>bisect</code>; <code>match_hash</code> duyệt mỗi sổ đúng một lượt, không xếp lại sổ.</li>
+<li>Xử lý đủ 5 bẫy; <code>python doi_soat_hai_so.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+<li>Bộ dữ liệu thử trong <code>PHAN_TICH.md</code>: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả thật của cả ba giải pháp.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex16</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-16">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-16</a> rồi chép các tệp vào kho: <code>doi_soat_hai_so.py</code>, <code>test_doi_soat_hai_so.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>doi_soat_hai_so.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

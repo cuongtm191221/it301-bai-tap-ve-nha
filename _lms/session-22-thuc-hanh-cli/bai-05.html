@@ -1,0 +1,55 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách mua điện thoại ở FPT Shop còn dư ngân sách để mua hai phụ kiện" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-05/minh_hoa.png" /></p>
+<p><em>Khách mua điện thoại ở FPT Shop còn dư ngân sách để mua hai phụ kiện</em></p>
+<p>Sau khi chọn điện thoại, khách của <strong>FPT Shop</strong> thường còn một khoản ngân sách và nhờ nhân viên gợi ý <strong>hai phụ kiện</strong>: vừa đúng số tiền còn lại, hoặc sát nhất mà không vượt. Danh mục phụ kiện trên máy quầy luôn được <strong>xếp tăng dần theo giá</strong> (cùng giá thì theo mã).</p>
+<p>Bản cũ thử <strong>mọi cặp</strong>, không dùng đến thứ tự đã xếp; với danh mục toàn chuỗi (300.000 dòng), mỗi lượt gợi ý mất vài phút. Yêu cầu mới: dùng <strong>hai con trỏ</strong> (Session 21, Lesson 02) đi từ hai đầu danh mục; khi thêm phụ kiện mới phải <strong>chèn đúng chỗ</strong> để danh mục luôn xếp.</p>
+<p>Bạn xây dựng <strong>"FPT Shop Accessory Match CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_catalog()</code> gồm 8 bộ <code>(giá, mã, tên)</code> đã xếp. Số tiền nhập từ 1.000 đến 50.000.000, được viết dấu chấm (<code>check_amount</code> có sẵn). Một cặp in dạng <code>&lt;mã&gt; &lt;tên&gt; (&lt;giá&gt;) + &lt;mã&gt; &lt;tên&gt; (&lt;giá&gt;)</code>, món rẻ hơn in trước.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem danh mục</strong>, cuối cùng <code>Có &lt;n&gt; phụ kiện</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Ghép vừa đúng ngân sách</strong>: in <code>&lt;ngân sách&gt;: &lt;cặp&gt;, &lt;s&gt; bước</code> hoặc <code>&lt;ngân sách&gt;: không có hai món nào vừa đúng, &lt;s&gt; bước</code>. Số bước là số lần tính tổng của hai con trỏ.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Ghép sát ngân sách nhất</strong> (tổng lớn nhất không vượt ngân sách): in <code>&lt;ngân sách&gt;: &lt;cặp&gt;, còn dư &lt;số tiền&gt;</code> hoặc <code>&lt;ngân sách&gt;: không đủ mua hai món</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thêm phụ kiện</strong> (giá, mã <code>FS</code> và 3 chữ số, tên 1 đến 40 ký tự): in <code>Đã thêm &lt;mã&gt; ở vị trí &lt;i&gt;</code> (từ 1).</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Danh mục có &lt;n&gt; phụ kiện. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Số tiền phải là số nguyên từ 1000 đến 50000000</code>, <code>Mã phụ kiện phải có dạng FS và 3 chữ số</code>, <code>Mã phụ kiện đã có: &lt;mã&gt;</code>, <code>Tên phụ kiện phải có từ 1 đến 40 ký tự</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== FPT SHOP - GHÉP PHỤ KIỆN THEO NGÂN SÁCH =====&#10;1. Xem danh mục&#10;2. Ghép vừa đúng ngân sách&#10;3. Ghép sát ngân sách nhất&#10;4. Thêm phụ kiện&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. FS204 | Dán màn hình | 90.000đ&#10;2. FS201 | Ốp lưng | 150.000đ&#10;3. FS207 | Cáp sạc nhanh | 250.000đ&#10;4. FS209 | Giá đỡ điện thoại | 250.000đ&#10;5. FS203 | Củ sạc 20W | 390.000đ&#10;6. FS206 | Chuột không dây | 490.000đ&#10;7. FS202 | Sạc dự phòng | 650.000đ&#10;8. FS205 | Tai nghe không dây | 890.000đ&#10;Có 8 phụ kiện&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Ngân sách: 800000&#10;800.000đ: FS201 Ốp lưng (150.000đ) + FS202 Sạc dự phòng (650.000đ), 3 bước&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Ngân sách: 500.000&#10;500.000đ: FS207 Cáp sạc nhanh (250.000đ) + FS209 Giá đỡ điện thoại (250.000đ), 7 bước&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Không ghép một món với chính nó.</strong> Ngân sách 180.000đ: chỉ có một món 90.000đ nên không có cặp; hai con trỏ dừng khi gặp nhau.</p>
+<p><strong>Bẫy 2 — Hai món cùng giá.</strong> Ngân sách 500.000đ ghép được <code>FS207</code> và <code>FS209</code> (cùng 250.000đ).</p>
+<p><strong>Bẫy 3 — Sát ngân sách.</strong> Tổng bằng đúng ngân sách là sát nhất; ngân sách nhỏ hơn tổng hai món rẻ nhất, danh mục rỗng hoặc một món: không có cặp.</p>
+<p><strong>Bẫy 4 — Thêm vào nhóm cùng giá.</strong> <code>FS208</code> giá 250.000đ đứng giữa <code>FS207</code> và <code>FS209</code>; dữ liệu sai thì không thêm.</p>
+<p><strong>Bẫy 5 — Danh mục lớn.</strong> 300.000 phụ kiện trong 2 giây; số bước không vượt quá số phụ kiện trừ 1; hai hàm ghép chỉ dùng một vòng <code>while</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Các bước của <code>exact_pair</code> (B1, B2, …) và lưu đồ; bảng chạy tay ngân sách 800.000đ và 180.000đ (lo, hi, tổng, dịch con trỏ nào).</li>
+<li>Vì sao khi tổng nhỏ hơn ngân sách thì bỏ được món ở <code>lo</code>, lớn hơn thì bỏ được món ở <code>hi</code>; điều kiện đó cần danh mục có tính chất gì.</li>
+<li>Thiết kế <code>closest_pair</code>: khi nào ghi kỷ lục, khi tổng không vượt thì dịch con trỏ nào và vì sao; chạy tay ngân sách 1.000.000đ.</li>
+<li>Big-O của hai hàm ghép và của thêm phụ kiện; so với bản thử mọi cặp.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>ghep_phu_kien.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH05</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-05</a> rồi chép các tệp vào kho: <code>ghep_phu_kien.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

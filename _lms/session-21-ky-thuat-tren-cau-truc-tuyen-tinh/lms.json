@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Lỗi gợi ý hai dịch vụ dùng hết voucher trên iVIVU",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 8006
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Lỗi ghép hai phòng vừa đúng ngân sách của đoàn trên iVIVU",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7933
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Lỗi cảnh báo mã đặt chỗ bị dán lặp khi nhập đoàn trên iVIVU",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7364
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Lỗi báo giá kỳ lưu trú theo giá từng đêm trên iVIVU",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7471
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Lỗi đối soát hai khoản đặt cọc gộp trong một lần chuyển khoản trên iVIVU",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8196
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Lỗi biểu đồ trung bình trượt lượt tìm kiếm khách sạn trên iVIVU",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7790
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Lỗi bộ đối chiếu loại nhầm hàm đúng của tính năng ghép dịch vụ trên iVIVU",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8675
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Lỗi báo cáo doanh thu theo khoảng ngày của chủ khách sạn trên iVIVU",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7810
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Gợi ý combo hai dịch vụ dùng hết voucher trên iVIVU",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6758
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Ghép hai phòng vừa đúng ngân sách cho đoàn trên iVIVU",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6553
+ },
+ {
+  "n": 11,
+  "t": "Bài 11: Kỳ nghỉ k đêm rẻ nhất cho khách linh hoạt ngày đi trên iVIVU",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6374
+ },
+ {
+  "n": 12,
+  "t": "Bài 12: Báo cáo doanh thu theo tuần và so với kỳ trước cho chủ khách sạn trên iVIVU",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6925
+ },
+ {
+  "n": 13,
+  "t": "Bài 13: Lọc lượt bấm \"Đặt phòng\" bị lặp trong nhật ký trên iVIVU",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6754
+ },
+ {
+  "n": 14,
+  "t": "Bài 14: Ghép hai phòng sát ngân sách nhất cho đoàn trên iVIVU",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6805
+ },
+ {
+  "n": 15,
+  "t": "Bài 15: Phản biện mã do AI viết: gộp danh sách khách của hai đại lý trên iVIVU",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 7084
+ },
+ {
+  "n": 16,
+  "t": "Bài 16: Đối soát hóa đơn gộp với hai sổ đã xếp trên iVIVU",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6754
+ },
+ {
+  "n": 17,
+  "t": "Bài 17: Chọn kỹ thuật tìm hai dịch vụ khớp voucher cho từng khách sạn trên iVIVU",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7033
+ },
+ {
+  "n": 18,
+  "t": "Bài 18: Tổng tiền kỳ lưu trú khi giá phòng thay đổi trong ngày trên iVIVU",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7315
+ },
+ {
+  "n": 19,
+  "t": "Bài 19: Đếm số cách ghép hai dịch vụ dùng hết voucher trên iVIVU",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6772
+ },
+ {
+  "n": 20,
+  "t": "Bài 20: Cảnh báo khoảng giờ cao điểm đặt phòng trên iVIVU",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7318
+ }
+]

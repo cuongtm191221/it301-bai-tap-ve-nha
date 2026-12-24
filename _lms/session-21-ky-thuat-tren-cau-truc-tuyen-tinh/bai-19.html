@@ -1,0 +1,50 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Ba gói spa cùng giá 300, hai suất ăn sáng cùng giá 150: voucher 600 có bao nhiêu cách dùng hết?" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-19/minh_hoa.png" /></p>
+<p><em>Ba gói spa cùng giá 300, hai suất ăn sáng cùng giá 150: voucher 600 có bao nhiêu cách dùng hết?</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm khuyến mãi của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Trước khi phát hành một voucher, nhóm khuyến mãi muốn biết voucher đó "dễ dùng" đến đâu ở từng khách sạn: có <strong>bao nhiêu cách</strong> chọn hai dịch vụ để tổng giá <strong>bằng đúng</strong> giá trị voucher. Voucher có quá ít cách ghép sẽ bị khách phàn nàn; voucher có quá nhiều cách ghép thì khách sạn muốn xem lại bảng giá.</p>
+<p>Điểm khó là bảng giá dịch vụ có rất nhiều <strong>giá trùng nhau</strong>: ba gói spa cùng giá 300, hai suất ăn sáng cùng giá 150. Hai dịch vụ khác nhau có cùng giá vẫn là hai lựa chọn khác nhau của khách. Hàm <code>find_pair_sum_hash</code> ở Lesson 03 dừng ở cặp đầu tiên nên không trả lời được câu hỏi "bao nhiêu". Chuỗi khách sạn lớn có 200.000 dòng giá, nên đếm bằng vét cạn không dùng được.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Giá tính bằng nghìn đồng, là số nguyên dương. Mỗi dịch vụ là một <strong>vị trí</strong> trong list.</p>
+<p><strong>2.1. <code>count_pairs_brute(prices, voucher)</code></strong>: vét cạn làm bản đối chiếu, đếm số cặp vị trí <code>(i, j)</code> với <code>i &lt; j</code> và tổng bằng voucher.</p>
+<p><strong>2.2. <code>count_pairs(prices, voucher)</code></strong>: trả đúng con số như 2.1 nhưng chỉ <strong>duyệt một lượt</strong>, dùng từ điển ghi <strong>số lần</strong> mỗi giá đã xuất hiện.</p>
+<p><strong>2.3. <code>distinct_combos(prices, voucher)</code></strong>: danh sách các <strong>tổ hợp giá khác nhau</strong> <code>(a, b)</code> với <code>a &lt;= b</code> và <code>a + b == voucher</code>, xếp tăng dần theo <code>a</code>. Tổ hợp <code>(a, a)</code> chỉ hợp lệ khi giá <code>a</code> xuất hiện ít nhất hai lần.</p>
+<p><strong>2.4. <code>combo_report(prices, voucher)</code></strong>: <code>Voucher 600: 6 cách ghép, 3 tổ hợp giá: 150 + 450, 200 + 400, 300 + 300</code>, hoặc <code>Voucher 999: không có cách ghép</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều dịch vụ cùng giá.</strong> Bốn dịch vụ giá 250, voucher 500: có 6 cách ghép (chọn 2 trong 4) nhưng chỉ 1 tổ hợp giá. Với <code>[100, 400, 100, 400, 100]</code>, voucher 500: 3 × 2 = 6 cách ghép.</p>
+<p><strong>Bẫy 2 — Không ghép một dịch vụ với chính nó.</strong> Chỉ một dịch vụ giá 300 thì voucher 600 có 0 cách ghép và không có tổ hợp <code>(300, 300)</code>.</p>
+<p><strong>Bẫy 3 — Rỗng, không có cặp.</strong> Trả 0, list rỗng, và dòng <code>không có cách ghép</code>.</p>
+<p><strong>Bẫy 4 — Thứ tự và dữ liệu gốc.</strong> <code>distinct_combos</code> trả list đã xếp tăng dần theo giá nhỏ; list <code>prices</code> không bị đổi thứ tự.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 giá với rất nhiều giá lặp: cả hai hàm xong trong <strong>2 giây</strong>; kết quả đếm có thể lên tới hàng chục triệu.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python dem_cach_ghep.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Voucher 600: 6 cách ghép, 3 tổ hợp giá: 150 + 450, 200 + 400, 300 + 300&#10;Voucher 450: 6 cách ghép, 1 tổ hợp giá: 150 + 300&#10;Voucher 900: không có cách ghép&#10;Voucher 999: không có cách ghép&#10;Voucher 300: 1 cách ghép, 1 tổ hợp giá: 150 + 150&#10;6 6 [(250, 250)]&#10;0 [] 0 []&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế <code>count_pairs</code>: các bước (B1, B2, …), lưu đồ; bảng chạy tay trên <code>[300, 150, 450, 300, 200, 400, 300, 150]</code> với voucher 600, mỗi dòng ghi giá đang xét, giá cần tìm, số cặp cộng thêm và từ điển sau bước đó.</li>
+<li>Giải thích vì sao phải <strong>tra trước, ghi sau</strong>, và vì sao cộng thêm đúng bằng số lần giá cần tìm đã xuất hiện.</li>
+<li>Bảng Big-O thời gian và bộ nhớ phụ của ba hàm.</li>
+<li>Bộ dữ liệu thử: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>dem_cach_ghep.py</code>. Không đổi tên, tham số, chuỗi thông báo; không dùng <code>collections</code> (kể cả <code>Counter</code>), <code>itertools</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python dem_cach_ghep.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Trong <code>nghien_cuu.py</code>, viết <code>count_pairs_naive_two_pointers</code>: xếp list, dùng hai con trỏ của Lesson 02, mỗi lần gặp tổng đúng thì đếm 1 rồi thu cả hai đầu. Chạy trên kịch bản và trên bốn giá 250: kết quả lệch bao nhiêu so với vét cạn? Giải thích vì sao.</li>
+<li>Viết <code>count_pairs_two_pointers</code> đếm đúng khi có giá lặp (gợi ý hướng tìm hiểu: xử lý cả <strong>khối</strong> các giá bằng nhau ở mỗi đầu). Đối chiếu với vét cạn trên ít nhất 200 bộ ngẫu nhiên.</li>
+<li>Đo bằng <code>timeit</code> ba cách (vét cạn; bảng băm; xếp rồi hai con trỏ theo khối) với n = 1.000, 2.000, 4.000; ghi phiên bản Python và máy đo; nhận xét tỉ lệ khi n gấp đôi.</li>
+<li>Kết luận gửi nhóm: nên dùng cách nào cho bài toán đếm, cách nào khi bộ nhớ hạn chế. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex19</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-19">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-19</a> rồi chép các tệp vào kho: <code>dem_cach_ghep.py</code>, <code>test_dem_cach_ghep.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>dem_cach_ghep.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

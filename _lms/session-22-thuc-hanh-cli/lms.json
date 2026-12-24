@@ -1,0 +1,72 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Hệ thống ghép sách dùng hết phiếu quà tặng của Nhà sách Fahasa",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 6183
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Hệ thống báo cáo số vé theo khoảng ngày của Galaxy Cinema",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 5985
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Hệ thống xem khung giờ đông chuyến của ứng dụng gọi xe Be",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6189
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Hệ thống nhập lô mã đơn giao hàng của Ahamove",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 5836
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Hệ thống ghép phụ kiện theo ngân sách của FPT Shop",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6487
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Hệ thống theo dõi điện tiêu thụ theo ngày của EVN",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6447
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Hệ thống đếm cách dùng hết mã giảm giá của sàn Sendo",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 5889
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Hệ thống tìm kỳ dòng tiền thấp nhất trong tài khoản Techcombank",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6345
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Tối ưu báo cáo sản lượng theo ngày của nhà máy Vinamilk",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6376
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Tối ưu gợi ý combo quà tặng của chuỗi mẹ và bé Con Cưng",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6308
+ }
+]

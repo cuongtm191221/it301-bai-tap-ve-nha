@@ -1,0 +1,54 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhân viên Ahamove dán một lô mã đơn từ tệp của chủ shop" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-04/minh_hoa.png" /></p>
+<p><em>Nhân viên Ahamove dán một lô mã đơn từ tệp của chủ shop</em></p>
+<p>Chủ shop gửi cho <strong>Ahamove</strong> một lô mã đơn chép từ bảng tính; nhân viên dán cả lô vào chương trình nhập. Lô thường có mã <strong>bị dán lặp</strong>, mã viết thường, thừa khoảng trắng, và có cả mã đã nhập từ hôm trước. Nhập trùng một mã nghĩa là tài xế đi lấy hàng hai lần.</p>
+<p>Bản cũ so <strong>từng mã với mọi mã đứng trước</strong> và tra mã trong <strong>list</strong>. Lô vài chục mã thì ổn; lô 200.000 mã của sàn thương mại điện tử thì chạy cả buổi. Yêu cầu mới: dùng <strong>bảng băm</strong> (Session 21, Lesson 03): duyệt lô <strong>một lượt</strong>, ghi nhớ mã đã gặp bằng từ điển hoặc tập hợp, tra trước rồi mới ghi.</p>
+<p>Bạn xây dựng <strong>"Ahamove Batch Import CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_stock()</code> gồm 5 mã đã có trong hệ thống. Mã đúng có dạng <code>AH</code> và 6 chữ số; <code>normalize</code> (có sẵn) bỏ khoảng trắng, viết hoa và báo lỗi mã sai. Vị trí tính <strong>từ 1</strong>.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem các mã đã nhập</strong>: <code>&lt;stt&gt;. &lt;mã&gt;</code>, cuối cùng <code>Có &lt;n&gt; mã</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Kiểm tra lô</strong> (các mã cách nhau bởi dấu phẩy, không nhập vào hệ thống): in <code>Lô &lt;n&gt; mã: không có mã lặp</code> hoặc <code>Lô &lt;n&gt; mã: mã thứ &lt;j&gt; lặp lại mã thứ &lt;i&gt; (&lt;mã&gt;)</code> cho <strong>lần lặp gặp đầu tiên</strong>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Nhập lô</strong>: mã chưa có được thêm vào cuối; in <code>Đã nhập &lt;a&gt; mã, bỏ &lt;b&gt; mã trùng</code>, có mã bị bỏ thì in thêm <code>Mã bị bỏ: &lt;các mã, cách nhau bởi dấu phẩy và dấu cách&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Tra một mã</strong>: in <code>Mã &lt;mã&gt; ở vị trí &lt;i&gt;</code> hoặc <code>Chưa có mã &lt;mã&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Hệ thống có &lt;n&gt; mã. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Mã đơn không hợp lệ: &lt;chuỗi đã nhập&gt;</code>, <code>Lô không có mã nào</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== AHAMOVE - NHẬP LÔ MÃ ĐƠN =====&#10;1. Xem các mã đã nhập&#10;2. Kiểm tra lô&#10;3. Nhập lô&#10;4. Tra một mã&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. AH000101&#10;2. AH000102&#10;3. AH000105&#10;4. AH000109&#10;5. AH000112&#10;Có 5 mã&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Các mã (cách nhau bởi dấu phẩy): AH000201, AH000202, ah000201&#10;Lô 3 mã: mã thứ 3 lặp lại mã thứ 1 (AH000201)&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Các mã (cách nhau bởi dấu phẩy): AH000301,AH000302&#10;Lô 2 mã: không có mã lặp&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Viết khác kiểu vẫn là một mã.</strong> <code>ah000201</code> và <code>AH000201</code> là một mã; phải chuẩn hóa trước khi so.</p>
+<p><strong>Bẫy 2 — Lần lặp đầu tiên.</strong> Với lô <code>201, 202, 203, 202, 201</code> kết quả là mã thứ 4 lặp mã thứ 2, không phải mã thứ 5 lặp mã thứ 1.</p>
+<p><strong>Bẫy 3 — Trùng trong lô và trùng với hệ thống.</strong> Khi nhập, mã lặp trong chính lô chỉ được thêm một lần; mã đã có từ trước bị bỏ; list mã bị bỏ theo đúng thứ tự gặp.</p>
+<p><strong>Bẫy 4 — Lô sai.</strong> Lô rỗng hoặc có một mã sai dạng: báo lỗi và <strong>không nhập mã nào</strong> của lô.</p>
+<p><strong>Bẫy 5 — Lô lớn.</strong> 200.000 mã trong 2 giây; tra một mã không duyệt list.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Các bước của <code>first_duplicate</code> (B1, B2, …) và lưu đồ; bảng chạy tay với lô <code>201, 202, 203, 202, 201</code>.</li>
+<li>Vì sao chương trình giữ song song list <code>stock</code>, tập <code>known</code> và từ điển <code>positions</code>; mỗi cấu trúc trả lời câu hỏi nào và phải cập nhật khi nào.</li>
+<li>Số phép so của bản cũ với lô 200.000 mã không lặp; Big-O của kiểm tra lô, nhập lô, tra một mã theo cách cũ và cách mới.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>nhap_lo.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH04</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-04</a> rồi chép các tệp vào kho: <code>nhap_lo.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

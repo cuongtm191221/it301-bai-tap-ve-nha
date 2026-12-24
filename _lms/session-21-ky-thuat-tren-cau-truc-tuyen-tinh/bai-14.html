@@ -1,0 +1,48 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Đoàn muốn dùng gần hết ngân sách cho hai phòng mà không vượt; hệ thống báo cặp tốt nhất và số tiền dư." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-14/minh_hoa.png" /></p>
+<p><em>Đoàn muốn dùng gần hết ngân sách cho hai phòng mà không vượt; hệ thống báo cặp tốt nhất và số tiền dư.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng đoàn của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Ở bài ghép phòng trước, tổng giá hai phòng phải <strong>bằng đúng</strong> ngân sách, nên phần lớn yêu cầu bị trả lời "không ghép được". Các công ty lữ hành đề nghị nới quy tắc: chọn <strong>hai phòng khác nhau có tổng giá lớn nhất mà không vượt ngân sách</strong> (dùng gần hết ngân sách để khách được phòng tốt nhất), và cho biết còn dư bao nhiêu.</p>
+<p>Khách sạn gửi list giá phòng (nghìn đồng mỗi đêm), chưa xếp. Chuỗi khách sạn có 100.000 phòng, mỗi lần 20 ngân sách. Vét cạn thử mọi cặp là O(n²) cho mỗi ngân sách. Nhóm muốn mở rộng <strong>hai con trỏ</strong> của Lesson 02: thay vì dừng khi tổng bằng ngân sách, hai con trỏ đi hết list và <strong>ghi nhớ cặp tốt nhất đã gặp</strong>.</p>
+<p>Gợi ý về lập luận (bạn phải tự hoàn thiện trong phần phân tích): trên list đã xếp, khi tổng hai đầu vượt ngân sách thì phòng đắt nhất còn lại bị loại; khi tổng không vượt, cặp hiện tại là cặp tốt nhất <strong>của phòng rẻ nhất còn lại</strong>, nên ghi nhận rồi loại phòng đó.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>best_pair_brute(prices, budget)</code></strong>: vét cạn làm bản đối chiếu, trả <code>((i, j), tổng)</code> với <code>i &lt; j</code>, tổng lớn nhất không vượt ngân sách; không có thì <code>None</code>.</p>
+<p><strong>2.2. <code>best_pair(sorted_prices, budget)</code></strong>: hai con trỏ trên list <strong>đã xếp tăng dần</strong>, trả <code>((lo, hi), tổng)</code> với <code>lo &lt; hi</code>; không có thì <code>None</code>. Nếu nhiều cặp cùng tổng tốt nhất, trả cặp có <strong><code>lo</code> nhỏ nhất</strong>.</p>
+<p><strong>2.3. <code>best_line(sorted_prices, budget)</code></strong>: <code>Ngân sách 1450: phòng 1 và 5 (520 + 890 = 1410), dư 40</code> hoặc <code>Ngân sách 900: không có hai phòng nào vừa</code>. Vị trí là vị trí trong list đã xếp.</p>
+<p><strong>2.4. <code>answer_groups(prices, budgets)</code></strong>: xếp một <strong>bản sao</strong> của <code>prices</code> một lần (dùng <code>sorted</code>), trả list dòng kết quả theo thứ tự ngân sách.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Không ghép một phòng với chính nó.</strong> Hai phòng 700 và 800 với ngân sách 1400: không có cặp nào vừa (700 + 700 không phải một cặp). Hai phòng khác nhau cùng giá 700 thì vừa đúng 1400.</p>
+<p><strong>Bẫy 2 — Bằng tổng.</strong> <code>[100, 200, 300, 400]</code> với ngân sách 500 có hai cặp cùng tổng 500; trả cặp có <code>lo</code> nhỏ nhất, tức <code>(0, 3)</code>.</p>
+<p><strong>Bẫy 3 — Không dừng sớm.</strong> Gặp một cặp vừa ngân sách chưa chắc là cặp tốt nhất: với ngân sách 1500 trên kịch bản, cặp đầu tiên vừa là 450 + 950 = 1400, nhưng cặp tốt nhất là 610 + 890 = 1500.</p>
+<p><strong>Bẫy 4 — Rỗng, một phòng, mọi cặp đều vượt, list gốc.</strong> Trả <code>None</code> và dòng <code>không có hai phòng nào vừa</code>. <code>answer_groups</code> không đổi thứ tự list <code>prices</code>.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 phòng, 20 ngân sách: <code>answer_groups</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python ghep_sat_ngan_sach.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Ngân sách 1500: phòng 2 và 5 (610 + 890 = 1500), dư 0&#10;Ngân sách 1450: phòng 1 và 5 (520 + 890 = 1410), dư 40&#10;Ngân sách 1000: phòng 0 và 1 (450 + 520 = 970), dư 30&#10;Ngân sách 900: không có hai phòng nào vừa&#10;Ngân sách 5000: phòng 5 và 6 (890 + 950 = 1840), dư 3160&#10;((0, 2), 1000) ((0, 1), 1000)&#10;None None&#10;700&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích đa giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Trình bày <strong>hai giải pháp</strong>: vét cạn và hai con trỏ có ghi nhớ cặp tốt nhất. Mỗi giải pháp có ý tưởng, các bước (B1, B2, …); giải pháp hai con trỏ có lưu đồ và bảng chạy tay với ngân sách 1500 trên kịch bản (sau khi xếp).</li>
+<li>Giải thích bằng lời, không cần ký hiệu: (a) vì sao khi tổng vượt ngân sách thì bỏ được phòng <code>hi</code>; (b) vì sao khi tổng không vượt thì sau khi ghi nhận có thể bỏ phòng <code>lo</code> mà không mất cặp tốt hơn nào của nó; (c) vì sao dấu <code>&gt;</code> khi cập nhật cho đúng quy tắc "lo nhỏ nhất".</li>
+</ul>
+<p><strong>(2) So sánh và lựa chọn</strong></p>
+<ul>
+<li>Bảng so sánh hai giải pháp theo 5 tiêu chí: thời gian (Big-O), bộ nhớ phụ, điều kiện dữ liệu (cần xếp hay không), độ dễ kiểm thử, mức phù hợp với 100.000 phòng.</li>
+<li>Kết luận giải pháp dùng cho bản chạy thật; chi phí tổng của <code>answer_groups</code> theo n phòng và q ngân sách.</li>
+</ul>
+<p><strong>(3) Thiết kế và triển khai</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>ghep_sat_ngan_sach.py</code>. Không đổi tên, tham số, chuỗi thông báo.</li>
+<li><code>best_pair</code> chỉ có một vòng <code>while</code>, không dùng <code>dict</code>, <code>set</code>, vòng lặp lồng nhau, <code>bisect</code>; <code>answer_groups</code> chỉ xếp một lần.</li>
+<li>Xử lý đủ 5 bẫy; <code>python ghep_sat_ngan_sach.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+<li>Bộ dữ liệu thử trong <code>PHAN_TICH.md</code>: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả thật của cả hai giải pháp.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex14</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-14">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-14</a> rồi chép các tệp vào kho: <code>ghep_sat_ngan_sach.py</code>, <code>test_ghep_sat_ngan_sach.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>ghep_sat_ngan_sach.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

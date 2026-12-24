@@ -1,0 +1,46 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Chủ khách sạn xem tổng từng tuần và so một kỳ bất kỳ với kỳ liền trước cùng số ngày." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-12/minh_hoa.png" /></p>
+<p><em>Chủ khách sạn xem tổng từng tuần và so một kỳ bất kỳ với kỳ liền trước cùng số ngày.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo cáo của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Chủ khách sạn mở trang "Doanh thu" mỗi sáng để trả lời hai câu hỏi: <strong>mỗi tuần thu bao nhiêu</strong>, và <strong>một kỳ bất kỳ tăng hay giảm so với kỳ liền trước cùng số ngày</strong> (ví dụ ngày 8 đến 14 so với ngày 1 đến 7). Trên lịch, <strong>ngày đếm từ 1</strong> và mỗi kỳ <strong>gồm cả hai đầu</strong>. Trong chương trình, <code>revenue[k]</code> là doanh thu (triệu đồng) của ngày <code>k + 1</code>.</p>
+<p>Chuỗi khách sạn có sổ doanh thu 100.000 ngày (gộp nhiều cơ sở, nhiều năm) và trang gửi 100.000 kỳ cho các biểu đồ, nên mỗi kỳ không được cộng lại từ đầu. Nhóm dùng <strong>mảng cộng dồn</strong> của Lesson 04: dựng một lần, mỗi tổng là một phép trừ. Chủ khách sạn hay kéo nhầm lịch (ngày kết thúc trước ngày bắt đầu, ngày ngoài sổ), nên khoảng ngày phải được kiểm tra, và một kỳ nhập sai không được làm hỏng cả báo cáo.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>build_prefix(revenue)</code></strong>: list dài n + 1, <code>prefix[0] = 0</code>.</p>
+<p><strong>2.2. <code>period_total(prefix, first_day, last_day)</code></strong>: tổng từ ngày <code>first_day</code> đến hết ngày <code>last_day</code>. Hợp lệ khi <code>1 &lt;= first_day &lt;= last_day &lt;= n</code>; ngược lại báo <code>ValueError("khoảng ngày không hợp lệ")</code>.</p>
+<p><strong>2.3. <code>week_totals(prefix)</code></strong>: list tổng từng tuần 7 ngày tính từ ngày 1 (tuần 1 là ngày 1 đến 7, tuần 2 là ngày 8 đến 14, …). Tuần cuối có thể ít hơn 7 ngày.</p>
+<p><strong>2.4. <code>growth(prefix, first_day, last_day)</code></strong>: trả <code>(tổng kỳ này, tổng kỳ trước, chênh lệch)</code>. Kỳ trước là đoạn <strong>liền trước, cùng số ngày</strong>: kỳ ngày 8 đến 14 (7 ngày) so với ngày 1 đến 7. Nếu kỳ trước không nằm trọn trong sổ, trả <code>(tổng kỳ này, None, None)</code>.</p>
+<p><strong>2.5. <code>period_line(prefix, first_day, last_day)</code></strong>: <code>Ngày 8 đến 14: 458 triệu, kỳ trước 393, chênh +65</code> (chênh lệch luôn có dấu, dùng định dạng <code>+d</code>); hoặc <code>Ngày 3 đến 5: 186 triệu, chưa đủ dữ liệu kỳ trước</code>; hoặc <code>Ngày 5 đến 3: khoảng ngày không hợp lệ</code>.</p>
+<p><strong>2.6. <code>report(revenue, periods)</code></strong>: dòng đầu <code>Tuần 1: 393 | Tuần 2: 458 | Tuần 3: 102</code> (sổ rỗng thì <code>Chưa có doanh thu</code>), sau đó mỗi kỳ một dòng. Mảng cộng dồn <strong>chỉ dựng một lần</strong>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Ngày đếm từ 1, gồm hai đầu.</strong> "Ngày 2 đến 2" là doanh thu của riêng ngày 2; phép trừ đúng là <code>prefix[last_day] - prefix[first_day - 1]</code>.</p>
+<p><strong>Bẫy 2 — Khoảng sai.</strong> Ngày kết thúc trước ngày bắt đầu, ngày 0, ngày vượt quá sổ: <code>period_total</code> báo <code>ValueError</code>; <code>period_line</code> ghi thông báo vào dòng của kỳ đó và các kỳ khác vẫn in bình thường.</p>
+<p><strong>Bẫy 3 — Tuần cuối thiếu ngày, sổ rỗng.</strong> 16 ngày cho ba tuần, tuần 3 chỉ gồm ngày 15 và 16. Sổ rỗng không có tuần nào.</p>
+<p><strong>Bẫy 4 — Kỳ trước chạm đầu sổ.</strong> Kỳ ngày 2 đến 2 có kỳ trước là ngày 1 (đủ dữ liệu); kỳ ngày 3 đến 5 cần kỳ trước ngày 0 đến 2 (không đủ). Kỳ ngày 9 đến 16 có kỳ trước ngày 1 đến 8 (vừa khít, đủ dữ liệu).</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 100.000 ngày, 100.000 kỳ: <code>report</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bao_cao_ky.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Tuần 1: 393 | Tuần 2: 458 | Tuần 3: 102&#10;Ngày 8 đến 14: 458 triệu, kỳ trước 393, chênh +65&#10;Ngày 4 đến 6: 215 triệu, kỳ trước 131, chênh +84&#10;Ngày 15 đến 16: 102 triệu, kỳ trước 143, chênh -41&#10;Ngày 3 đến 5: 186 triệu, chưa đủ dữ liệu kỳ trước&#10;Ngày 1 đến 16: 953 triệu, chưa đủ dữ liệu kỳ trước&#10;Ngày 5 đến 3: khoảng ngày không hợp lệ&#10;Ngày 10 đến 17: khoảng ngày không hợp lệ&#10;Ngày 0 đến 4: khoảng ngày không hợp lệ&#10;['Chưa có doanh thu', 'Ngày 1 đến 1: khoảng ngày không hợp lệ']&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng hàm, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Bảng đổi "ngày trên lịch" sang đoạn <code>revenue[lo:hi]</code> và phép trừ trên <code>prefix</code> cho: một kỳ bất kỳ; tuần thứ w; kỳ liền trước của một kỳ. Viết rõ điều kiện để kỳ trước nằm trọn trong sổ.</li>
+<li>Viết mảng cộng dồn của 16 ngày mẫu và chạy tay ba kỳ: ngày 8 đến 14, ngày 15 đến 16, ngày 3 đến 5.</li>
+<li>Bộ dữ liệu thử: bảng ít nhất 6 đầu vào phủ đủ 5 bẫy ở mục 3, ghi kết quả mong đợi (cộng tay) và kết quả chạy thật.</li>
+<li>Độ phức tạp của <code>report</code> theo n ngày và q kỳ; so với cách cộng lại từ đầu cho từng kỳ.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bao_cao_ky.py</code>. Không đổi tên, tham số, chuỗi thông báo; được thêm hàm phụ.</li>
+<li>Mọi tổng đều lấy từ mảng cộng dồn bằng phép trừ: không dùng <code>sum()</code> trên lát cắt, không cộng lại bằng vòng lặp cho từng kỳ; <code>week_totals</code> và <code>growth</code> gọi lại <code>period_total</code>.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python bao_cao_ky.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở phép trừ và ở điều kiện của kỳ trước.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex12</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-12">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-12</a> rồi chép các tệp vào kho: <code>bao_cao_ky.py</code>, <code>test_bao_cao_ky.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bao_cao_ky.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

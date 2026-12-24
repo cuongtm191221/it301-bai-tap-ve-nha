@@ -1,0 +1,50 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Tổng đài cần biết từ mấy giờ đến mấy giờ lượng đặt phòng dồn dập để xếp thêm người trực." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-20/minh_hoa.png" /></p>
+<p><em>Tổng đài cần biết từ mấy giờ đến mấy giờ lượng đặt phòng dồn dập để xếp thêm người trực.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm vận hành hệ thống của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Mỗi mùa cao điểm, tổng đài chăm sóc khách hàng của iVIVU cần biết trước <strong>khoảng giờ nào trong ngày</strong> lượng đặt phòng dồn dập để xếp thêm người trực. Nhóm vận hành có số <strong>lượt đặt phòng theo từng giờ</strong> (giờ 0 đến giờ 23 của một ngày, hoặc dài hơn với dữ liệu cả mùa). Quy ước của tổng đài: một <strong>cửa sổ <code>k</code> giờ liên tiếp</strong> là cao điểm khi tổng lượt đặt trong cửa sổ <strong>lớn hơn hoặc bằng</strong> ngưỡng. Nhiều cửa sổ cao điểm chồng lên nhau hoặc nối liền nhau phải được báo thành <strong>một khoảng</strong> duy nhất, để điều phối viên đọc được ngay "từ mấy giờ đến mấy giờ".</p>
+<p>Bản tính tay hiện tại cộng lại từng cửa sổ; với dữ liệu cả mùa (300.000 giờ gộp từ nhiều khu vực, cửa sổ 50.000 giờ) thì không chạy nổi. Bạn cần dùng <strong>cửa sổ trượt</strong> (Lesson 04) và viết thêm bước gộp khoảng.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>window_sums(counts, k)</code></strong>: tổng của mọi cửa sổ <code>k</code> giờ liên tiếp, tính bằng cửa sổ trượt (mỗi bước thêm một giờ mới, bỏ một giờ cũ). Phần tử thứ <code>s</code> là tổng của các giờ <code>s</code> đến <code>s + k - 1</code>.</p>
+<p><strong>2.2. <code>hot_windows(counts, k, threshold)</code></strong>: các vị trí bắt đầu <code>s</code> của cửa sổ có tổng <code>&gt;= threshold</code>, tăng dần.</p>
+<p><strong>2.3. <code>merge_alerts(starts, k)</code></strong>: gộp các cửa sổ cao điểm thành list các khoảng <code>(giờ đầu, giờ cuối)</code>, tính cả hai đầu. Hai cửa sổ <strong>chồng lên nhau</strong> hoặc <strong>nối liền nhau</strong> (cửa sổ sau bắt đầu ngay sau giờ cuối của khoảng trước) thuộc cùng một khoảng.</p>
+<p><strong>2.4. <code>alert_report(counts, k, threshold)</code></strong>: <code>Cao điểm (3 giờ, ngưỡng 200): 8h-12h, 18h-21h</code>; không có khoảng nào: <code>Cao điểm (3 giờ, ngưỡng 500): không có</code>; <code>k</code> không hợp lệ: <code>Cửa sổ 25 giờ không hợp lệ</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Cửa sổ không hợp lệ.</strong> <code>k &lt;= 0</code>, <code>k</code> lớn hơn số giờ, dữ liệu rỗng: <code>window_sums</code> và <code>hot_windows</code> trả list rỗng; báo cáo in dòng không hợp lệ.</p>
+<p><strong>Bẫy 2 — Cửa sổ bằng cả dữ liệu, tổng bằng đúng ngưỡng.</strong> <code>k</code> bằng số giờ cho đúng một cửa sổ; tổng <strong>bằng</strong> ngưỡng vẫn là cao điểm.</p>
+<p><strong>Bẫy 3 — Nối liền thì gộp, cách một giờ thì không.</strong> Với <code>k = 3</code>: cửa sổ bắt đầu ở 0 và 3 (giờ 0–2 và 3–5) gộp thành <code>(0, 5)</code>; bắt đầu ở 0 và 4 (giờ 0–2 và 4–6) là hai khoảng.</p>
+<p><strong>Bẫy 4 — Mọi giờ đều cao điểm, không đổi dữ liệu gốc.</strong> Kết quả là một khoảng phủ toàn bộ; list <code>counts</code> giữ nguyên.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 300.000 giờ, cửa sổ 50.000: xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python canh_bao_cao_diem.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>[10, 6, 4, 6, 17, 46, 90, 148, 203, 231, 221, 177, 139, 114, 117, 131, 154, 182, 220, 228, 187, 109]&#10;[8, 9, 10, 18, 19] [(8, 12), (18, 21)]&#10;Cao điểm (3 giờ, ngưỡng 200): 8h-12h, 18h-21h&#10;Cao điểm (3 giờ, ngưỡng 150): 8h-13h, 16h-22h&#10;Cao điểm (3 giờ, ngưỡng 500): không có | Cao điểm (24 giờ, ngưỡng 900): 0h-23h | Cửa sổ 25 giờ không hợp lệ | Cửa sổ 0 giờ không hợp lệ&#10;[(0, 5), (7, 9)] [(0, 2), (4, 6)] []&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Thiết kế <code>window_sums</code> và <code>merge_alerts</code>: các bước (B1, B2, …), lưu đồ cho <code>merge_alerts</code>.</li>
+<li>Bảng chạy tay <code>merge_alerts([8, 9, 10, 18, 19], 3)</code>: mỗi dòng ghi cửa sổ đang xét, khoảng cuối cùng hiện có, quyết định gộp hay mở khoảng mới.</li>
+<li>Viết rõ điều kiện gộp dưới dạng một biểu thức so sánh và giải thích vì sao có "+ 1".</li>
+<li>Bảng Big-O thời gian của cách cộng lại từng cửa sổ và của cửa sổ trượt theo n và k; số phép cộng trừ của mỗi cách với n = 24, k = 3.</li>
+<li>Bộ dữ liệu thử: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>canh_bao_cao_diem.py</code>. Không đổi tên, tham số, chuỗi thông báo; không dùng <code>sum</code> trên lát cắt bên trong vòng lặp, không dùng <code>itertools</code>, NumPy.</li>
+<li>Xử lý đủ 5 bẫy; <code>python canh_bao_cao_diem.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 7 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<p>Nhóm tài chính muốn dùng lại <code>window_sums</code> cho <strong>doanh thu theo giờ tính bằng triệu đồng có phần lẻ</strong> (số thực). Một bạn lo rằng cộng vào, trừ ra hàng trăm nghìn lần trên số thực sẽ làm kết quả lệch dần.</p>
+<ul>
+<li>Tìm hiểu vì sao <code>0.1 + 0.2</code> không bằng đúng <code>0.3</code> trong Python và <code>math.fsum</code> làm gì.</li>
+<li>Tạo <code>nghien_cuu.py</code>: sinh 200.000 giá trị số thực (có vài giờ doanh thu rất lớn xen giữa các giờ nhỏ), k = 24. So ba cách: trượt trực tiếp trên số thực; tính lại từng cửa sổ bằng <code>math.fsum</code> (coi là chuẩn); đổi sang đơn vị nguyên rồi trượt, cuối cùng mới chia. Ghi độ lệch lớn nhất so với chuẩn, độ lệch ở cửa sổ cuối, và thời gian (<code>timeit</code>, kèm phiên bản Python, máy đo).</li>
+<li>Kết luận gửi nhóm tài chính: có dùng được cửa sổ trượt trên số thực không, khi nào phải đổi sang số nguyên. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex20</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-20">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-20</a> rồi chép các tệp vào kho: <code>canh_bao_cao_diem.py</code>, <code>test_canh_bao_cao_diem.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>canh_bao_cao_diem.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

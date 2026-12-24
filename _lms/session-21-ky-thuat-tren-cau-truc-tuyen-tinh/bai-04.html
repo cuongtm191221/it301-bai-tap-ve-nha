@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Khách nhận ngày 2, trả ngày 5 được báo 4 đêm với số tiền sai; đặt cả tuần thì trang báo giá trắng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-04/minh_hoa.png" /></p>
+<p><em>Khách nhận ngày 2, trả ngày 5 được báo 4 đêm với số tiền sai; đặt cả tuần thì trang báo giá trắng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo giá của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Giá phòng thay đổi theo từng đêm (cuối tuần đắt hơn). Khách sạn gửi list <code>nightly</code>: <code>nightly[d]</code> là giá (nghìn đồng) của <strong>đêm thứ d</strong>, tính từ 0. Khách chọn ngày nhận phòng <code>checkin</code> và ngày trả phòng <code>checkout</code>; khách ở các đêm <code>checkin</code>, <code>checkin + 1</code>, ..., <code>checkout - 1</code>. <strong>Đêm của ngày trả phòng không tính</strong>, giống phép cắt <code>nightly[checkin:checkout]</code>.</p>
+<p>Trang tìm kiếm phải báo giá cho hàng nghìn cặp ngày mỗi giây, nên nhóm dùng <strong>mảng cộng dồn</strong> của Lesson 04: dựng một lần, mỗi lần báo giá chỉ còn một phép trừ. Đặc tả:</p>
+<ul>
+<li><code>build_prefix(nightly)</code>: trả list dài <code>len(nightly) + 1</code>, <code>prefix[0] = 0</code>, <code>prefix[k]</code> là tổng giá của k đêm đầu.</li>
+<li><code>stay_total(prefix, checkin, checkout)</code>: trả <code>prefix[checkout] - prefix[checkin]</code>, với <code>0 &lt;= checkin &lt; checkout &lt;= số đêm</code>.</li>
+<li><code>report(nightly, checkin, checkout)</code>: dòng báo giá gồm <strong>số đêm</strong> (<code>checkout - checkin</code>) và tổng tiền.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): một tuần có giá <code>[800, 800, 950, 1200, 1200, 800, 750]</code> (đêm 3 và 4 là cuối tuần); khách nhận ngày 2 trả ngày 5; nhận 5 trả 6 (một đêm); nhận 0 trả 1 (đêm đầu tiên); nhận 0 trả 7 (cả tuần).</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Nhận 2, trả 5: 3 đêm, 3350 nghìn đồng&#10;Nhận 5, trả 6: 1 đêm, 800 nghìn đồng&#10;Nhận 0, trả 1: 1 đêm, 800 nghìn đồng&#10;Nhận 0, trả 7: 7 đêm, 6500 nghìn đồng&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Bộ phận chăm sóc khách hàng phản ánh:</p>
+<ul>
+<li>Khách nhận ngày 2, trả ngày 5 được báo 4 đêm, 3.200 nghìn đồng; khách sạn tính đúng là 3 đêm, 3.350 nghìn đồng, nên hai bên lệch tiền khi nhận phòng.</li>
+<li>Khách ở một đêm (nhận 5, trả 6) được báo 2 đêm, 750 nghìn đồng: sai cả số đêm lẫn số tiền.</li>
+<li>Khách đặt cả tuần (nhận 0, trả 7) thì trang báo giá trắng, nhật ký có <code>IndexError</code>.</li>
+<li>Riêng khách nhận 0 trả 1 được báo đúng 800 nghìn đồng, nên đợt kiểm thử chỉ thử trường hợp này đã không thấy lỗi.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Mảng cộng dồn bắt đầu bằng 0 (tổng của 0 phần tử) và dài hơn dãy gốc một phần tử; nhờ đó <code>prefix[k]</code> đúng là tổng k phần tử đầu.</li>
+<li>Tổng <code>a[lo:hi]</code> là <code>prefix[hi] - prefix[lo]</code>; vị trí <code>hi</code> không được tính; số phần tử của đoạn là <code>hi - lo</code>.</li>
+<li>Một ví dụ đúng do may mắn không chứng minh hàm đúng: đối chiếu với cách cộng trực tiếp trên nhiều đoạn.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>tien_luu_tru.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def build_prefix(nightly):&#10;    # Mảng cộng dồn: prefix[k] = tổng giá k đêm đầu.&#10;    prefix = []&#10;    total = 0&#10;    for price in nightly:&#10;        total += price&#10;        prefix.append(total)&#10;    return prefix&#10;&#10;&#10;def stay_total(prefix, checkin, checkout):&#10;    # Tổng giá các đêm từ checkin đến trước checkout (đêm trả phòng không tính).&#10;    return prefix[checkout] - prefix[checkin]&#10;&#10;&#10;def report(nightly, checkin, checkout):&#10;    # Dòng báo giá cho khách: số đêm và tổng tiền.&#10;    prefix = build_prefix(nightly)&#10;    nights = checkout - checkin + 1&#10;    return f&quot;Nhận {checkin}, trả {checkout}: {nights} đêm, {stay_total(prefix, checkin, checkout)} nghìn đồng&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    nightly = [800, 800, 950, 1200, 1200, 800, 750]&#10;    for checkin, checkout in [(2, 5), (5, 6), (0, 1), (0, 7)]:&#10;        print(report(nightly, checkin, checkout))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Nhận 2, trả 5: 4 đêm, 3200 nghìn đồng&#10;Nhận 5, trả 6: 2 đêm, 750 nghìn đồng&#10;Nhận 0, trả 1: 2 đêm, 800 nghìn đồng&#10;Traceback (most recent call last):&#10;  ...&#10;    return prefix[checkout] - prefix[checkin]&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: số đêm của mọi dòng thừa một; tổng tiền của hai dòng đầu sai; dòng thứ ba đúng tiền do đêm 0 và đêm 1 cùng giá 800; dòng cả tuần làm chương trình dừng. Giá từng đêm không đổi, nên lỗi nằm trong ba hàm của tệp.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>In <code>build_prefix</code> của mã hiện tại với tuần mẫu và so với mảng đúng <code>[0, 800, 1600, 2550, 3750, 4950, 5750, 6500]</code>: hai mảng khác nhau ở đâu?</li>
+<li>Với mảng hiện tại, <code>stay_total(prefix, 2, 5)</code> thực chất cộng những đêm nào? Vì sao ra 3.200?</li>
+<li>Vì sao nhận 0 trả 7 gây <code>IndexError</code>, còn nhận 0 trả 1 lại ra đúng 800? Nếu đêm 1 có giá 950 thì dòng đó in gì?</li>
+<li>Dòng nào làm số đêm thừa một? Khách nhận 2 trả 5 ở những đêm nào?</li>
+<li>Sau khi sửa, chạy tay <code>stay_total(prefix, 5, 6)</code> và <code>stay_total(prefix, 0, 7)</code>: ghi hai phần tử được trừ.</li>
+<li>Một năm 365 đêm, 10.000 lượt báo giá: cộng lại từ đầu mỗi lượt cần khoảng bao nhiêu phép cộng (trường hợp xấu nhất)? Dùng mảng cộng dồn thì sao?</li>
+<li>Độ phức tạp của <code>build_prefix</code> và của <code>stay_total</code>; bộ nhớ phụ của mảng cộng dồn.</li>
+<li>Ghi năm bộ dữ liệu thử: một đêm đầu tuần; một đêm cuối tuần; cả tuần; đêm cuối cùng (nhận 6 trả 7); hai đêm khác giá. Kèm kết quả mong đợi (cộng tay) và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa ba hàm trong <code>tien_luu_tru.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi báo giá; <code>stay_total</code> vẫn chỉ là một phép trừ, không dùng <code>sum()</code> hay vòng lặp.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python tien_luu_tru.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex04</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-04</a> rồi chép các tệp vào kho: <code>tien_luu_tru.py</code>, <code>test_tien_luu_tru.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>tien_luu_tru.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

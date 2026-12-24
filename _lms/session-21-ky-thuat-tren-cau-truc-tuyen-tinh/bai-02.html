@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Màn hình ghép phòng gợi ý một phòng 520 tính hai lần cho ngân sách 1040; nhật ký ghi sai số bước." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-02/minh_hoa.png" /></p>
+<p><em>Màn hình ghép phòng gợi ý một phòng 520 tính hai lần cho ngân sách 1040; nhật ký ghi sai số bước.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm đặt phòng đoàn của iVIVU, nền tảng đặt phòng khách sạn và tour trực tuyến.</p>
+<p>Một công ty đặt <strong>hai phòng</strong> cho hai nhân viên đi công tác và chỉ được duyệt một khoản cố định cho cả hai phòng (nghìn đồng mỗi đêm). Điều phối viên cần hai phòng <strong>khác nhau</strong> có tổng giá <strong>bằng đúng</strong> khoản đó. Khách sạn gửi list giá các phòng còn trống, <strong>đã xếp tăng dần</strong>, và màn hình "Ghép phòng" gọi <code>find_rooms(prices, budget)</code>.</p>
+<p>Nhóm viết hàm theo kỹ thuật <strong>hai con trỏ</strong> của Lesson 02, đặc tả:</p>
+<ul>
+<li>Đầu vào: list giá đã xếp tăng dần (có thể rỗng) và ngân sách.</li>
+<li>Đầu ra: <code>((lo, hi), số bước)</code> với <code>lo &lt; hi</code>, hoặc <code>(None, số bước)</code>. <strong>Số bước</strong> là số lần tính tổng hai giá, <strong>kể cả lần tìm thấy</strong>.</li>
+<li>Giải thuật: B1 đặt con trỏ đầu <code>lo</code> ở phòng rẻ nhất, con trỏ cuối <code>hi</code> ở phòng đắt nhất; B2 hai con trỏ <strong>đã gặp nhau</strong> thì báo không có; B3 tính tổng hai giá, tăng số bước; bằng ngân sách thì trả cặp vị trí; B4 tổng nhỏ hơn thì dịch <code>lo</code> sang phải, ngược lại dịch <code>hi</code> sang trái, quay lại B2.</li>
+</ul>
+<p>Hàm <code>report(prices, budget)</code> tạo dòng thông báo cho điều phối viên.</p>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): bảy phòng giá <code>[450, 520, 610, 700, 780, 890, 950]</code>; ngân sách 1310 và 1400 (có cặp), 1040 (không có cặp: chỉ có một phòng 520), 2000 (lớn hơn mọi tổng), 800 (nhỏ hơn mọi tổng); khách sạn chỉ còn một phòng 700 với ngân sách 1400; và khách sạn hết phòng.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Ngân sách 1310: phòng 2 và 3 (610 + 700), 6 bước&#10;Ngân sách 1400: phòng 0 và 6 (450 + 950), 1 bước&#10;Ngân sách 1040: không có hai phòng nào, 6 bước&#10;Ngân sách 2000: không có hai phòng nào, 6 bước&#10;Ngân sách 800: không có hai phòng nào, 6 bước&#10;Ngân sách 1400: không có hai phòng nào, 0 bước&#10;Ngân sách 1400: không có hai phòng nào, 0 bước&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Điều phối viên và nhóm vận hành phản ánh:</p>
+<ul>
+<li>Với ngân sách 1040, màn hình gợi ý "phòng 1 và 1": một phòng 520 bị tính hai lần. Khách sạn chỉ còn một phòng 700 mà ngân sách 1400 vẫn được báo là ghép được "phòng 0 và 0".</li>
+<li>Nhật ký ghi ngân sách 1400 tìm thấy sau 0 bước, ngân sách 1310 sau 5 bước, ít hơn số lần hàm thật sự tính tổng.</li>
+<li>Khi không có cặp nào, nhật ký ghi 7 bước cho list bảy phòng, trong khi hai con trỏ chỉ có thể dịch nhiều nhất 6 lần.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02):</p>
+<ul>
+<li>Vòng lặp chạy khi <code>lo &lt; hi</code>. Khi <code>lo == hi</code>, hai con trỏ chỉ cùng một phần tử: không còn cặp nào, và tính tổng lúc đó là ghép phần tử với chính nó.</li>
+<li>Mỗi lần tính tổng là một bước; lệnh đếm phải đứng <strong>trước</strong> lệnh <code>return</code> trong vòng lặp.</li>
+<li>Mỗi bước loại đúng một phần tử, nên list n phần tử cần nhiều nhất n - 1 bước.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>ghep_phong.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_rooms(prices, budget):&#10;    # Hai con trỏ trên prices đã xếp tăng dần.&#10;    # Trả ((lo, hi), số bước) hoặc (None, số bước).&#10;    lo = 0&#10;    hi = len(prices) - 1&#10;    steps = 0&#10;    while lo &lt;= hi:&#10;        total = prices[lo] + prices[hi]&#10;        if total == budget:&#10;            return (lo, hi), steps&#10;        steps += 1&#10;        if total &lt; budget:&#10;            lo += 1&#10;        else:&#10;            hi -= 1&#10;    return None, steps&#10;&#10;&#10;def report(prices, budget):&#10;    # Dòng thông báo cho điều phối viên đoàn.&#10;    rooms, steps = find_rooms(prices, budget)&#10;    if rooms is None:&#10;        return f&quot;Ngân sách {budget}: không có hai phòng nào, {steps} bước&quot;&#10;    lo, hi = rooms&#10;    return f&quot;Ngân sách {budget}: phòng {lo} và {hi} ({prices[lo]} + {prices[hi]}), {steps} bước&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    prices = [450, 520, 610, 700, 780, 890, 950]&#10;    for budget in [1310, 1400, 1040, 2000, 800]:&#10;        print(report(prices, budget))&#10;    print(report([700], 1400))&#10;    print(report([], 1400))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Ngân sách 1310: phòng 2 và 3 (610 + 700), 5 bước&#10;Ngân sách 1400: phòng 0 và 6 (450 + 950), 0 bước&#10;Ngân sách 1040: phòng 1 và 1 (520 + 520), 6 bước&#10;Ngân sách 2000: không có hai phòng nào, 7 bước&#10;Ngân sách 800: không có hai phòng nào, 7 bước&#10;Ngân sách 1400: phòng 0 và 0 (700 + 700), 0 bước&#10;Ngân sách 1400: không có hai phòng nào, 0 bước&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: hai dòng tìm thấy thiếu một bước; ngân sách 1040 và trường hợp một phòng bị ghép một phòng với chính nó; hai dòng không có cặp ghi 7 bước thay vì 6. List giá không đổi và đã xếp tăng dần, nên lỗi nằm trong <code>find_rooms</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với ngân sách 1040: ghi từng vòng gồm <code>lo</code>, <code>hi</code>, tổng, <code>steps</code> và quyết định; ghi rõ vòng nào đáng lẽ không được chạy.</li>
+<li>Dòng nào làm một phòng bị ghép với chính nó? Lỗi trái với bước nào của giải thuật? Vì sao ngân sách 1310 không lộ ra lỗi này?</li>
+<li>Dòng nào làm số bước bị thiếu ở lần tìm thấy? Lỗi trái với bước nào?</li>
+<li>Vì sao cùng một lỗi lại làm trường hợp không có cặp ghi <strong>thừa</strong> một bước (7 thay vì 6)?</li>
+<li>Chạy tay lại với ngân sách 1310 sau khi sửa: ghi bảng sáu bước và kết quả.</li>
+<li>Với list 5.000 phòng, số bước nhiều nhất là bao nhiêu? Hàm vét cạn xét nhiều nhất bao nhiêu cặp?</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của <code>find_rooms</code>; hàm còn đúng không nếu list giá chưa xếp? Nêu một ví dụ ba phòng.</li>
+<li>Ghi năm bộ dữ liệu thử: list rỗng; một phòng; hai phòng cùng giá; ngân sách bằng hai lần một giá; ngân sách nhỏ hơn mọi tổng. Kèm kết quả mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>find_rooms</code> trong <code>ghep_phong.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi thông báo; không dùng vòng lặp lồng nhau, <code>dict</code>, <code>set</code>.</li>
+<li>Không sửa đoạn chạy thử.</li>
+<li>Chạy <code>python ghep_phong.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 5 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session21_Ex02</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-21-ky-thuat-tren-cau-truc-tuyen-tinh/bai-02</a> rồi chép các tệp vào kho: <code>ghep_phong.py</code>, <code>test_ghep_phong.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>ghep_phong.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

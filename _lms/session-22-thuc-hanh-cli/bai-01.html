@@ -1,0 +1,54 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Khách hàng Fahasa muốn dùng hết phiếu quà tặng cho hai cuốn sách" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-22-thuc-hanh-cli/bai-01/minh_hoa.png" /></p>
+<p><em>Khách hàng Fahasa muốn dùng hết phiếu quà tặng cho hai cuốn sách</em></p>
+<p>Phiếu quà tặng của <strong>Nhà sách Fahasa</strong> không trả lại tiền thừa, nên khách thường nhờ nhân viên tìm <strong>hai cuốn sách có tổng giá đúng bằng giá trị phiếu</strong>. Quầy thu ngân có một chương trình nhỏ làm việc này.</p>
+<p>Bản cũ thử <strong>mọi cặp sách</strong> (vét cạn). Với vài chục cuốn thì ổn, nhưng khi nạp cả kho 200.000 đầu sách, mỗi lượt tìm mất hàng phút. Bản cũ còn có lần gợi ý <strong>một cuốn tính hai lần</strong>. Yêu cầu mới: dùng kỹ thuật <strong>bảng băm duyệt một lượt</strong> (Session 21), tra trước rồi mới ghi, để mỗi lượt tìm chỉ đi qua danh sách một lần.</p>
+<p>Bạn xây dựng <strong>"Fahasa Gift Voucher CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_books()</code> gồm 8 bộ <code>(mã, tên, giá)</code> theo thứ tự nhập kho, <strong>chưa xếp theo giá</strong>. Số tiền nhập là số nguyên từ 1.000 đến 5.000.000, được viết dấu chấm (<code>check_amount</code> có sẵn).</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem sách</strong>: mỗi dòng <code>&lt;stt&gt;. &lt;mã&gt; | &lt;tên&gt; | &lt;giá&gt;</code>, cuối cùng <code>Có &lt;n&gt; cuốn</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tìm hai cuốn cho một phiếu</strong>: in <code>Phiếu &lt;giá trị&gt;: &lt;mã&gt; &lt;tên&gt; + &lt;mã&gt; &lt;tên&gt;</code> (cuốn đứng trước trong kho in trước) hoặc <code>Phiếu &lt;giá trị&gt;: không có hai cuốn nào vừa đúng</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Tìm cho nhiều phiếu</strong>: nhập <code>200000; 90000</code>, in một dòng cho mỗi phiếu theo thứ tự nhập.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thêm sách</strong> (mã <code>FH</code> và 3 chữ số, tên 1 đến 40 ký tự, giá): in <code>Đã thêm &lt;mã&gt; | &lt;tên&gt; | &lt;giá&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Kho có &lt;n&gt; cuốn. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Số tiền phải là số nguyên từ 1000 đến 5000000</code>, <code>Chưa nhập phiếu nào</code>, <code>Phiếu thứ &lt;k&gt;: &lt;lỗi&gt;</code>, <code>Mã sách phải có dạng FH và 3 chữ số</code>, <code>Mã sách đã có: &lt;mã&gt;</code>, <code>Tên sách phải có từ 1 đến 40 ký tự</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== FAHASA - DÙNG HẾT PHIẾU QUÀ TẶNG =====&#10;1. Xem sách&#10;2. Tìm hai cuốn cho một phiếu&#10;3. Tìm cho nhiều phiếu&#10;4. Thêm sách&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. FH101 | Dế Mèn phiêu lưu ký | 65.000đ&#10;2. FH102 | Tuổi thơ dữ dội | 120.000đ&#10;3. FH103 | Số đỏ | 85.000đ&#10;4. FH104 | Đất rừng phương Nam | 135.000đ&#10;5. FH105 | Truyện Kiều | 85.000đ&#10;6. FH106 | Nhật ký trong tù | 50.000đ&#10;7. FH107 | Vợ nhặt | 45.000đ&#10;8. FH108 | Lão Hạc | 115.000đ&#10;Có 8 cuốn&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Giá trị phiếu: 200000&#10;Phiếu 200.000đ: FH101 Dế Mèn phiêu lưu ký + FH104 Đất rừng phương Nam&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Giá trị phiếu: 170.000&#10;Phiếu 170.000đ: FH103 Số đỏ + FH105 Truyện Kiều&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Không ghép một cuốn với chính nó.</strong> Phiếu 240.000đ: kho chỉ có một cuốn 120.000đ nên không có cặp. Sau khi thêm <code>FH109</code> giá 120.000đ thì có.</p>
+<p><strong>Bẫy 2 — Hai cuốn cùng giá.</strong> Phiếu 170.000đ ghép được <code>FH103</code> và <code>FH105</code> (cùng 85.000đ): hai cuốn khác nhau là hợp lệ.</p>
+<p><strong>Bẫy 3 — Không có cặp, kho rỗng.</strong> Trả <code>None</code>, không lỗi chỉ số.</p>
+<p><strong>Bẫy 4 — Dữ liệu nhập sai.</strong> Số tiền có chữ, ngoài khoảng; danh sách phiếu rỗng; phiếu thứ k sai thì báo đúng số thứ tự và không in dòng nào; sách sai thì không thêm.</p>
+<p><strong>Bẫy 5 — Kho lớn.</strong> 200.000 cuốn, mỗi lượt tìm trong 2 giây; không sửa list sách.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Các bước của <code>find_pair</code> (B1, B2, …) và lưu đồ; bảng chạy tay với phiếu 200.000đ: mỗi dòng ghi cuốn đang xét, giá cần tìm, có trong từ điển chưa, từ điển sau bước đó.</li>
+<li>Vì sao phải tra trước rồi mới ghi (chạy tay phiếu 240.000đ theo thứ tự ngược để thấy lỗi); vì sao hai cuốn cùng giá vẫn tìm được.</li>
+<li>Số cặp bản vét cạn phải thử với 8 cuốn và với 200.000 cuốn; Big-O thời gian và bộ nhớ phụ của hai cách.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>phieu_qua.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session22_TH01</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-01">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-22-thuc-hanh-cli/bai-01</a> rồi chép các tệp vào kho: <code>phieu_qua.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
