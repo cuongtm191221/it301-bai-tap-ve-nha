@@ -1,0 +1,56 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Máy kiểm thử tự động bận nên số đo thời gian nhảy lung tung; nhóm đếm số bước để đọc tỉ lệ khi n gấp đôi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-17/minh_hoa.png" /></p>
+<p><em>Máy kiểm thử tự động bận nên số đo thời gian nhảy lung tung; nhóm đếm số bước để đọc tỉ lệ khi n gấp đôi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hiệu năng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Khi nhập danh mục từ Excel, phần mềm phải báo nếu có <strong>mã vạch lặp</strong>. Nhóm có ba cách: so từng cặp, xếp rồi so các mã kề nhau, và ghi nhớ bằng tập hợp. Máy chạy kiểm thử tự động của công ty bận nhiều việc nên số đo thời gian nhảy lung tung; trưởng nhóm đề nghị <strong>đếm số bước</strong> (Session 01) thay cho bấm giờ: số bước không phụ thuộc máy, vẫn đọc được tỉ lệ khi n gấp đôi như ở Lesson 04. Bạn viết ba hàm có bộ đếm, công cụ đọc tỉ lệ, rồi nghiên cứu xem số bước nói đúng tới đâu so với thời gian thật.</p>
+<p>Nhắc lại kiến thức (Lesson 04 và Session 01):</p>
+<ul>
+<li>Đo một hàm ở các kích thước gấp đôi dần, trên <strong>trường hợp xấu nhất</strong>, rồi chia mỗi dòng cho dòng ngay trước. Tỉ lệ quanh 1: O(1) hoặc O(log n); quanh 2: O(n) hoặc O(n log n); quanh 4: O(n²).</li>
+<li>Với hàm tìm phần tử lặp, trường hợp xấu nhất là dữ liệu <strong>không có phần tử lặp</strong>: hàm phải đi hết mới trả lời được.</li>
+<li>Số bước đếm được chỉ phản ánh những thao tác mà bộ đếm tính. Thao tác không được đếm vẫn tốn thời gian thật.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Cả ba hàm trả <code>(có mã lặp hay không, số bước)</code>, dừng ngay khi gặp mã lặp đầu tiên, không sửa danh mục.</p>
+<p><strong>2.1. <code>dup_pairs(codes)</code></strong>: so từng cặp <code>(i, j)</code>, <code>i &lt; j</code>; mỗi phép so hai mã là một bước.</p>
+<p><strong>2.2. <code>dup_sorted(codes)</code></strong>: xếp một <strong>bản sao</strong> rồi so các cặp kề nhau từ trái sang; mỗi phép so cặp kề là một bước (không đếm bước của việc xếp).</p>
+<p><strong>2.3. <code>dup_set(codes)</code></strong>: duyệt một lượt; mỗi lần tra tập hợp là một bước.</p>
+<p><strong>2.4. <code>steps_table(func, sizes)</code></strong>: bảng <code>(n, số bước)</code> trên trường hợp xấu nhất <code>list(range(n))</code>.</p>
+<p><strong>2.5. <code>step_ratios(rows)</code></strong>: tỉ lệ số bước so với dòng ngay trước; dòng trước có 0 bước thì bỏ qua tỉ lệ đó.</p>
+<p><strong>2.6. <code>guess(ratio)</code></strong> như Lesson 04 (dưới 1.5; từ 1.5 đến dưới 3; từ 3 trở lên) và <strong><code>verdict(name, func, sizes)</code></strong> in đúng mẫu ở kịch bản.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đếm cả bước tìm thấy.</strong> <code>dup_pairs(["A1", "B2", "A1", "C3"])</code> là <code>(True, 2)</code>; <code>dup_set</code> trên cùng dữ liệu là <code>(True, 3)</code>.</p>
+<p><strong>Bẫy 2 — Rỗng và một mã.</strong> Cả ba hàm trả <code>(False, 0)</code> với list rỗng; với một mã, <code>dup_set</code> tốn 1 bước, hai hàm kia 0 bước.</p>
+<p><strong>Bẫy 3 — Chia cho 0.</strong> Bảng <code>[(1, 0), (2, 1), (4, 6)]</code> có dòng 0 bước: <code>step_ratios</code> chỉ trả <code>[6.0]</code>.</p>
+<p><strong>Bẫy 4 — Chưa đủ số liệu.</strong> Một kích thước thì <code>verdict</code> ghi <code>chưa đủ số liệu</code>.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 mã: <code>dup_set</code> và <code>dup_sorted</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python dem_buoc.py</code> phải in ra đúng:</p>
+<pre><code>(True, 2) (True, 1) (True, 3)&#10;so từng cặp: 499500, 1999000, 7998000, 31996000 bước → tỉ lệ cuối 4.00 → O(n²)&#10;xếp rồi so kề: 999, 1999, 3999, 7999 bước → tỉ lệ cuối 2.00 → O(n) hoặc O(n log n)&#10;tập hợp: 1000, 2000, 4000, 8000 bước → tỉ lệ cuối 2.00 → O(n) hoặc O(n log n)&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Công thức số bước theo n của ba hàm ở trường hợp xấu nhất; kiểm tra bằng bảng n = 4, 8, 16 tính tay.</li>
+<li>Giải thuật <code>dup_sorted</code> từng bước và lưu đồ; nêu rõ bước nào <strong>không</strong> được bộ đếm tính.</li>
+<li>Bộ dữ liệu thử: ít nhất 6 đầu vào phủ đủ 5 bẫy, ghi kết quả mong đợi và kết quả chạy thật của cả ba hàm.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>dem_buoc.py</code>. Không đổi tên, tham số, chuỗi thông báo; không dùng <code>collections</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python dem_buoc.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 27 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: đo thời gian thật của ba hàm bằng <code>timeit</code> ở n = 1.000, 2.000, 4.000, 8.000 trên <code>list(range(n))</code> (tạo dữ liệu ngoài phần bấm giờ, giữ lần nhỏ nhất). Ghi phiên bản Python và máy đo.</li>
+<li>Lập bảng: với mỗi hàm, tỉ lệ <strong>số bước</strong> và tỉ lệ <strong>thời gian</strong> khi n gấp đôi. Hai tỉ lệ khớp nhau ở hàm nào?</li>
+<li><code>dup_sorted</code> và <code>dup_set</code> có số bước gần bằng nhau. Thời gian thật có bằng nhau không? Phần việc nào của <code>dup_sorted</code> bộ đếm đã bỏ qua? Đo riêng <code>sorted</code> ở n = 8.000 trên danh mục đã xếp sẵn và trên danh mục bị xáo trộn (<code>random.Random(1).shuffle</code>): hai con số khác nhau thế nào, vì sao?</li>
+<li>Kết luận: khi nào đếm bước đủ để kết luận độ phức tạp, khi nào phải đo thời gian. Đề xuất cách đếm công bằng hơn cho <code>dup_sorted</code>. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex17</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-17">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-17</a> rồi chép các tệp vào kho: <code>dem_buoc.py</code>, <code>test_dem_buoc.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>dem_buoc.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

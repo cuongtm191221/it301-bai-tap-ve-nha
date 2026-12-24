@@ -1,0 +1,61 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bảng test của hàm tìm mức giá ở Pharmacity còn thiếu nhiều nhóm biên" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-02/minh_hoa.png" /></p>
+<p><em>Bảng test của hàm tìm mức giá ở Pharmacity còn thiếu nhiều nhóm biên</em></p>
+<p>Ứng dụng của chuỗi nhà thuốc <strong>Pharmacity</strong> có hàm tìm <strong>vị trí đầu tiên</strong> của một mức giá trong bảng giá đã xếp tăng dần. Hàm từng trả sai khi bảng giá rỗng và khi mức giá nằm ở cuối bảng, dù bảng test lúc đó "xanh".</p>
+<p>Anh Hùng đặt quy định mới: bảng test của hàm tìm kiếm chỉ được duyệt khi phủ đủ <strong>sáu nhóm biên</strong>: rỗng, một phần tử, trùng nhau, ở đầu, ở cuối, không có. Đọc bằng mắt từng dòng test thì chậm và dễ sót.</p>
+<p>Bạn xây dựng <strong>"Pharmacity Boundary Check CLI"</strong>: xếp mỗi dòng test vào các nhóm biên và báo nhóm còn thiếu.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Một dòng test là <code>(bảng giá, mức giá cần tìm)</code>, giá tính bằng nghìn đồng. Quy tắc xếp nhóm của <code>groups_of</code> (một dòng có thể thuộc nhiều nhóm, luôn trả theo thứ tự của <code>GROUPS</code>):</p>
+<ul>
+<li><p>rỗng: <strong>bảng giá không có giá nào (khi đó không xét nhóm khác)</strong></p></li>
+<li><p>một phần tử: <strong>bảng giá có đúng một giá</strong></p></li>
+<li><p>trùng nhau: <strong>mức giá cần tìm xuất hiện từ hai lần</strong></p></li>
+<li><p>ở đầu, ở cuối: <strong>bảng có từ hai giá và giá đầu (giá cuối) bằng mức giá cần tìm</strong></p></li>
+<li><p>không có: <strong>bảng có ít nhất một giá và mức giá cần tìm không có trong bảng</strong></p></li>
+</ul>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem bảng test</strong>: mỗi dòng <code>&lt;k&gt;. &lt;bảng giá&gt; tìm &lt;mức giá&gt; | &lt;các nhóm&gt;</code> (không thuộc nhóm nào thì ghi <code>thường</code>), cuối cùng <code>Có &lt;n&gt; dòng test</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Thêm dòng test</strong>: nhập <code>&lt;các giá&gt; ; &lt;mức giá&gt;</code> (mỗi số từ 0 đến 999, tối đa 20 giá, đã xếp tăng dần, bảng giá được để trống). In <code>Đã thêm dòng &lt;k&gt;: &lt;dòng test&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Xem nhóm biên còn thiếu</strong>: in <code>Còn thiếu &lt;m&gt;/6 nhóm biên: &lt;các nhóm&gt;</code> hoặc <code>Bảng test đã phủ đủ 6 nhóm biên</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Xóa dòng test</strong> theo số thứ tự: in <code>Đã xóa: &lt;dòng test&gt;</code>; bảng trống thì in <code>Bảng test đang trống</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Bảng có &lt;n&gt; dòng test, còn thiếu &lt;m&gt; nhóm biên. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Dòng test có dạng: các giá ; mức giá cần tìm</code>, <code>Giá phải là số nguyên từ 0 đến 999: &lt;chữ đã nhập&gt;</code>, <code>Bảng giá có tối đa 20 giá</code>, <code>Bảng giá phải xếp tăng dần</code>, <code>Số thứ tự phải từ 1 đến &lt;n&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== PHARMACITY - NHÓM BIÊN CỦA BẢNG TEST =====&#10;1. Xem bảng test&#10;2. Thêm dòng test&#10;3. Xem nhóm biên còn thiếu&#10;4. Xóa dòng test&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. [12, 25, 25, 40] tìm 25 | trùng nhau&#10;2. [12, 25, 40] tìm 25 | thường&#10;3. [12, 25, 40] tìm 30 | không có&#10;Có 3 dòng test&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Còn thiếu 4/6 nhóm biên: rỗng, một phần tử, ở đầu, ở cuối&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Dòng test (các giá ; mức giá cần tìm): ; 20&#10;Đã thêm dòng 4: [] tìm 20 | rỗng&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bảng giá rỗng.</strong> Dòng <code>; 20</code> hợp lệ và chỉ thuộc nhóm <code>rỗng</code>, không tính thêm <code>không có</code>.</p>
+<p><strong>Bẫy 2 — Một phần tử.</strong> <code>15 ; 15</code> thuộc <code>một phần tử</code>, không tính <code>ở đầu</code>, <code>ở cuối</code>; <code>15 ; 9</code> thuộc <code>một phần tử</code> và <code>không có</code>.</p>
+<p><strong>Bẫy 3 — Một dòng nhiều nhóm.</strong> <code>15 15 30 ; 15</code> thuộc cả <code>trùng nhau</code> và <code>ở đầu</code>.</p>
+<p><strong>Bẫy 4 — Xóa làm thiếu lại.</strong> Xóa dòng duy nhất của một nhóm thì nhóm đó trở lại danh sách thiếu.</p>
+<p><strong>Bẫy 5 — Dữ liệu sai.</strong> Bảng giá chưa xếp, thiếu dấu chấm phẩy, số thứ tự ngoài bảng: báo lỗi, bảng không đổi.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng xếp nhóm cho 8 dòng test tự chọn, có bảng rỗng, một phần tử, một dòng thuộc ba nhóm.</li>
+<li>Với mỗi nhóm biên: một lỗi lập trình mà nhóm đó thường làm lộ ra ở hàm tìm vị trí đầu tiên.</li>
+<li>Vì sao một bảng test nhiều dòng "thường" vẫn chưa đủ tin; Big-O của <code>missing_groups</code> theo số dòng test.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>nhom_bien.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH02</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-02</a> rồi chép các tệp vào kho: <code>nhom_bien.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

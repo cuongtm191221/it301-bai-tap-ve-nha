@@ -1,0 +1,58 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Bảng số đo ghi 0.056 ms cho một hàm thật ra tốn 2 ms, và tỉ lệ khi n gấp đôi không ổn định." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-07/minh_hoa.png" /></p>
+<p><em>Bảng số đo ghi 0.056 ms cho một hàm thật ra tốn 2 ms, và tỉ lệ khi n gấp đôi không ổn định.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hiệu năng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Nhóm dùng hàm <code>measure</code> (Lesson 04) để đo các hàm xử lý danh mục hàng trước mỗi bản phát hành. Đặc tả:</p>
+<ul>
+<li><code>measure(func, make_input, sizes, repeat=5, clock=None)</code>: với mỗi kích thước <code>n</code>: B1 gọi <code>make_input(n)</code> <strong>một lần</strong>, <strong>ngoài phần bấm giờ</strong>; B2 chạy <code>func(data)</code> đúng <code>repeat</code> lần, mỗi lần đọc đồng hồ ngay trước và ngay sau lời gọi; B3 giữ lần <strong>nhỏ nhất</strong> (các lần chậm hơn là do máy bận việc khác); B4 ghi <code>(n, mili giây)</code>. Đồng hồ <code>clock()</code> trả thời điểm tính bằng <strong>giây</strong>; không truyền thì dùng <code>time.perf_counter</code>.</li>
+<li><code>table(rows)</code>: các dòng <code>n | mili giây | tỉ lệ so với dòng trên</code> (đã viết đúng, không cần sửa).</li>
+</ul>
+<p>Để kết quả không phụ thuộc máy chấm, kịch bản kiểm tra dùng <strong>đồng hồ giả lập</strong> <code>SimClock</code> có sẵn: <code>load_catalog(n)</code> "tốn" 0.05 giây cho mỗi 1.000 mã khi tạo danh mục, <code>scan_catalog</code> "tốn" 0.002 giây cho mỗi 1.000 mã khi quét, cộng thêm một khoản máy làm chậm khác nhau ở mỗi lần chạy (<code>NOISE</code>, có lần bằng 0). Hàm quét là O(n), nên bảng đúng phải có thời gian 2, 4, 8, 16 mili giây và tỉ lệ 2.0.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code> 1000 | 2.000 ms&#10; 2000 | 4.000 ms | x2.0&#10; 4000 | 8.000 ms | x2.0&#10; 8000 | 16.000 ms | x2.0&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Trưởng nhóm phản ánh về bảng số đo tuần này:</p>
+<ul>
+<li>Hàm quét danh mục, vốn chỉ vài mili giây, được ghi "0.056 ms" ở n = 1.000; con số nhỏ hơn thực tế hàng chục lần.</li>
+<li>Đo lại nhiều lần thì số nhảy lung tung; tỉ lệ khi n gấp đôi là 1.9, 2.0, 2.0 chứ không ổn định ở 2.0 như hàm O(n) trên đồng hồ giả lập phải có.</li>
+<li>Một kỹ sư đo hàm sắp xếp bằng <code>measure</code> và thấy thời gian "sắp xếp" gần bằng thời gian sinh dữ liệu.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Dữ liệu được tạo <strong>trước</strong> khi bấm giờ; chỉ lời gọi hàm nằm giữa hai lần đọc đồng hồ.</li>
+<li>Chạy vài lần và giữ lần <strong>nhỏ nhất</strong>.</li>
+<li>Đồng hồ trả giây; bảng báo cáo ghi mili giây (nhân 1000).</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>do_hieu_nang.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>class SimClock:&#10;    # Có sẵn. Đồng hồ giả lập: now() trả thời điểm hiện tại (giây), spend(s) cho thời gian trôi thêm s giây.&#10;    def __init__(self):&#10;        self.t = 0.0&#10;&#10;    def now(self):&#10;        return self.t&#10;&#10;    def spend(self, seconds):&#10;        self.t += seconds&#10;&#10;&#10;CLOCK = SimClock()&#10;NOISE = [0.004, 0.0, 0.001, 0.0005, 0.002]  # lần chạy thứ k bị máy làm chậm thêm NOISE[k % 5] giây&#10;RUNS = [0]&#10;&#10;&#10;def load_catalog(n):&#10;    # Có sẵn. Tạo danh mục n mã hàng; việc tạo tốn 0.05 giây cho mỗi 1.000 mã.&#10;    CLOCK.spend(0.05 * n / 1000)&#10;    return list(range(n))&#10;&#10;&#10;def scan_catalog(catalog):&#10;    # Có sẵn. Quét cả danh mục: tốn 0.002 giây cho mỗi 1.000 mã, cộng thêm phần máy làm chậm.&#10;    CLOCK.spend(0.002 * len(catalog) / 1000 + NOISE[RUNS[0] % 5])&#10;    RUNS[0] += 1&#10;&#10;&#10;def measure(func, make_input, sizes, repeat=5, clock=None):&#10;    # Bảng (n, mili giây): mỗi n tạo dữ liệu một lần ngoài phần bấm giờ, chạy func repeat lần, giữ lần nhỏ nhất.&#10;    if clock is None:&#10;        import time&#10;        clock = time.perf_counter&#10;    rows = []&#10;    for n in sizes:&#10;        best = 0&#10;        for _ in range(repeat):&#10;            start = clock()&#10;            data = make_input(n)&#10;            func(data)&#10;            elapsed = clock() - start&#10;            if elapsed &gt; best:&#10;                best = elapsed&#10;        rows.append((n, best))&#10;    return rows&#10;&#10;&#10;def table(rows):&#10;    # Các dòng của bảng số đo: n, mili giây (3 chữ số thập phân), tỉ lệ so với dòng trên (1 chữ số).&#10;    lines = []&#10;    for k, (n, ms) in enumerate(rows):&#10;        ratio = &quot;&quot; if k == 0 else f&quot; | x{ms / rows[k - 1][1]:.1f}&quot;&#10;        lines.append(f&quot;{n:&gt;5} | {ms:.3f} ms{ratio}&quot;)&#10;    return lines&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    rows = measure(scan_catalog, load_catalog, [1000, 2000, 4000, 8000], clock=CLOCK.now)&#10;    for line in table(rows):&#10;        print(line)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code> 1000 | 0.056 ms&#10; 2000 | 0.108 ms | x1.9&#10; 4000 | 0.212 ms | x2.0&#10; 8000 | 0.420 ms | x2.0&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: thời gian phải là 2, 4, 8, 16 mili giây và tỉ lệ đúng 2.0. Đồng hồ giả lập, <code>load_catalog</code>, <code>scan_catalog</code> và <code>table</code> không đổi, nên lỗi nằm trong <code>measure</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Với n = 1.000, tính tay thời gian "thật" của một lần <code>scan_catalog</code> không bị máy làm chậm, và thời gian <code>load_catalog</code>. Mã hiện tại bấm giờ những việc gì giữa hai lần đọc đồng hồ?</li>
+<li>Dòng nào đặt việc tạo dữ liệu vào trong phần bấm giờ? Lỗi này trái với bước nào? Ngoài việc làm sai số đo, nó còn làm <code>make_input</code> bị gọi thừa bao nhiêu lần cho mỗi kích thước?</li>
+<li>Mã hiện tại giữ lần chạy nào trong <code>repeat</code> lần? Vì sao lần đó không đại diện cho chi phí của hàm? Sửa điều kiện và giá trị khởi đầu của <code>best</code> thế nào?</li>
+<li>Vì sao số ở n = 1.000 lại là "0.056"? Thiếu phép đổi đơn vị nào?</li>
+<li>Sau khi sửa, tính tay cả bốn dòng của bảng với dãy <code>NOISE</code> đã cho: lần chạy nào của mỗi kích thước được giữ?</li>
+<li>Vì sao hàm nhận tham số <code>clock</code> thay vì gọi thẳng <code>time.perf_counter</code>? Nêu lợi ích cho việc viết test.</li>
+<li>Ghi năm bộ thử cho <code>measure</code>: <code>repeat = 1</code>; <code>sizes</code> rỗng; lần chậm nhất nằm đầu; lần chậm nhất nằm cuối; <code>make_input</code> rất chậm. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>measure</code> trong <code>do_hieu_nang.py</code> đúng đặc tả. Không đổi tên hàm, tham số.</li>
+<li>Không sửa <code>SimClock</code>, <code>load_catalog</code>, <code>scan_catalog</code>, <code>table</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python do_hieu_nang.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 7 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex07</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-07">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-07</a> rồi chép các tệp vào kho: <code>do_hieu_nang.py</code>, <code>test_do_hieu_nang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>do_hieu_nang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

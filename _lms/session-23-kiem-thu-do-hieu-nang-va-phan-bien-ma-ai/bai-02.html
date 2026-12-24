@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Test chờ ValueError vẫn &quot;đạt&quot; khi hàm dừng vì TypeError, và cả khi hàm không báo lỗi nào." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-02/minh_hoa.png" /></p>
+<p><em>Test chờ ValueError vẫn "đạt" khi hàm dừng vì TypeError, và cả khi hàm không báo lỗi nào.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Chức năng "Đổi giá bán" gọi <code>set_price(prices, code, price)</code>. Theo đặc tả, hàm phải <strong>báo lỗi</strong> trong hai trường hợp: giá không lớn hơn 0 thì báo <code>ValueError("giá phải lớn hơn 0")</code>, mã hàng chưa có thì báo <code>KeyError</code>. Thu ngân gõ sai mà phần mềm lặng lẽ ghi giá 0 là sự cố mất tiền, nên các trường hợp này phải có test.</p>
+<p>Ứng dụng quản trị không chạy được pytest, nên nhóm viết <code>expect_error(func, args, error_type, text="")</code>, làm đúng việc của <code>pytest.raises(error_type, match=text)</code> (Lesson 01). Đặc tả:</p>
+<ul>
+<li>Gọi <code>func(*args)</code>.</li>
+<li>Hàm báo <strong>đúng loại lỗi</strong> <code>error_type</code> và lời báo lỗi <strong>chứa</strong> <code>text</code>: trả <code>"đạt"</code>.</li>
+<li>Đúng loại lỗi nhưng lời báo không chứa <code>text</code>: trả <code>không đạt: lời báo lỗi '...' không chứa '...'</code>.</li>
+<li>Báo <strong>loại lỗi khác</strong>: trả <code>không đạt: báo &lt;loại lỗi thật&gt;, chờ &lt;loại lỗi đã hẹn&gt;</code>.</li>
+<li><strong>Không báo lỗi</strong>: trả <code>không đạt: không báo lỗi, chờ &lt;loại lỗi đã hẹn&gt;</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp) gồm năm lời gọi <code>set_price</code>: giá 0; mã chưa có; giá gõ nhầm thành chữ <code>"ba mươi"</code> (Python báo <code>TypeError</code> khi so sánh chuỗi với số); giá 45 hợp lệ nhưng test lại chờ lỗi; giá -5 với lời báo lỗi chờ sai.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>đạt&#10;đạt&#10;không đạt: báo TypeError, chờ ValueError&#10;không đạt: không báo lỗi, chờ ValueError&#10;không đạt: lời báo lỗi 'giá phải lớn hơn 0' không chứa 'phải là số'&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm kiểm thử phản ánh về <code>expect_error</code>:</p>
+<ul>
+<li>Test "giá là chữ phải báo <code>ValueError</code>" được ghi "đạt", trong khi <code>set_price</code> thật ra dừng vì <code>TypeError</code> ở phép so sánh: chỗ thiếu kiểm tra kiểu dữ liệu không ai nhìn thấy.</li>
+<li>Test chờ lỗi cho giá 45 cũng "đạt", dù <code>set_price</code> không báo lỗi nào và đã đổi giá.</li>
+<li>Một lập trình viên gõ nhầm tên hàm cần gọi; test của anh vẫn "đạt" suốt ba tuần.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li><code>pytest.raises(Loại lỗi)</code> chỉ đạt khi khối lệnh báo <strong>đúng loại lỗi đó</strong>. Mọi lỗi đều là <code>Exception</code>, nên bắt <code>Exception</code> thì lỗi gõ nhầm cũng làm test đạt.</li>
+<li>Khối lệnh chạy xong mà không báo lỗi thì test <strong>không đạt</strong> (<code>DID NOT RAISE</code>).</li>
+<li><code>match</code> kiểm tra thêm lời báo lỗi.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>kiem_tra_bao_loi.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def set_price(prices, code, price):&#10;    # Có sẵn. Đổi giá bán của mã hàng code trong từ điển prices; giá phải lớn hơn 0 và mã phải đã có.&#10;    if price &lt;= 0:&#10;        raise ValueError(&quot;giá phải lớn hơn 0&quot;)&#10;    if code not in prices:&#10;        raise KeyError(code)&#10;    prices[code] = price&#10;&#10;&#10;def expect_error(func, args, error_type, text=&quot;&quot;):&#10;    # Trả &quot;đạt&quot; nếu func(*args) báo đúng error_type và lời báo lỗi chứa text; ngược lại trả lý do không đạt.&#10;    try:&#10;        func(*args)&#10;    except Exception as error:&#10;        if text not in str(error):&#10;            return f&quot;không đạt: lời báo lỗi {str(error)!r} không chứa {text!r}&quot;&#10;    return &quot;đạt&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    prices = {&quot;SP01&quot;: 30, &quot;SP02&quot;: 55}&#10;    print(expect_error(set_price, (prices, &quot;SP01&quot;, 0), ValueError, &quot;lớn hơn 0&quot;))&#10;    print(expect_error(set_price, (prices, &quot;SP99&quot;, 50), KeyError))&#10;    print(expect_error(set_price, (prices, &quot;SP01&quot;, &quot;ba mươi&quot;), ValueError))&#10;    print(expect_error(set_price, (prices, &quot;SP01&quot;, 45), ValueError))&#10;    print(expect_error(set_price, (prices, &quot;SP01&quot;, -5), ValueError, &quot;phải là số&quot;))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>đạt&#10;đạt&#10;đạt&#10;đạt&#10;không đạt: lời báo lỗi 'giá phải lớn hơn 0' không chứa 'phải là số'&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: dòng 3 và dòng 4 phải là "không đạt" nhưng mã hiện tại ghi "đạt". Hàm <code>set_price</code> là dữ liệu thử, lỗi cần sửa nằm trong <code>expect_error</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay mã hiện tại với lời gọi thứ ba (giá <code>"ba mươi"</code>): <code>set_price</code> báo lỗi gì, ở phép toán nào? Nhánh <code>except</code> nào bắt lỗi đó và hàm trả về gì?</li>
+<li>Dòng nào làm mọi loại lỗi đều được coi là đúng? Vì sao bắt <code>Exception</code> là quá rộng? Viết lại mệnh đề <code>except</code> cho đúng đặc tả.</li>
+<li>Chạy tay mã hiện tại với lời gọi thứ tư (giá 45): chương trình đi qua những dòng nào và vì sao trả "đạt"? Lệnh <code>return</code> nào đặt sai chỗ?</li>
+<li>Sau khi sửa, hàm cần mấy lối ra? Liệt kê từng lối ra kèm điều kiện và chuỗi trả về.</li>
+<li>Sau lời gọi thứ tư, giá của <code>SP01</code> trong <code>prices</code> là bao nhiêu? Vì sao test chờ lỗi cần chạy trên dữ liệu riêng?</li>
+<li><code>expect_error([].pop, (), LookupError)</code> nên trả gì, biết <code>IndexError</code> là lớp con của <code>LookupError</code>? <code>pytest.raises</code> xử lý trường hợp này thế nào?</li>
+<li>Ghi năm bộ thử cho <code>expect_error</code>: đúng loại lỗi; đúng loại, sai lời báo; loại lỗi khác; không báo lỗi; gõ nhầm tên phương thức. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>expect_error</code> trong <code>kiem_tra_bao_loi.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi thông báo.</li>
+<li>Không sửa <code>set_price</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python kiem_tra_bao_loi.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex02</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-02">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-02</a> rồi chép các tệp vào kho: <code>kiem_tra_bao_loi.py</code>, <code>test_kiem_tra_bao_loi.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>kiem_tra_bao_loi.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,52 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bản tính khối lượng lớn thứ hai ở kho J&amp;T Express cho kết quả khác bản vét cạn" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-03/minh_hoa.png" /></p>
+<p><em>Bản tính khối lượng lớn thứ hai ở kho J&amp;T Express cho kết quả khác bản vét cạn</em></p>
+<p>Ở kho trung chuyển của <strong>J&amp;T Express</strong>, kiện nặng nhất mỗi lô đi xe nâng; băng chuyền phải chịu được <strong>khối lượng lớn thứ hai</strong> của lô (hai kiện cùng nặng nhất thì lấy chính khối lượng đó). Bản nhanh <code>second_fast</code> đã qua mấy lần thử tay, nhưng tuần trước băng chuyền quá tải ở một lô có hai kiện 5 kg.</p>
+<p>Cách kiểm chứng: dùng một bản <strong>vét cạn</strong> chắc chắn đúng (<code>second_brute</code>), sinh hàng trăm lô ngẫu nhiên <strong>theo hạt giống</strong> để lần chạy nào cũng ra đúng các lô đó, rồi so hai bản trên từng lô.</p>
+<p>Bạn xây dựng <strong>"J&amp;T Batch Compare CLI"</strong> và viết lại bản nhanh.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>second_brute</code> và <code>second_fast</code> có sẵn, <strong>không sửa</strong>. Lô dưới 2 kiện trả <code>None</code>. Các lô sinh ra có từ 0 đến 6 kiện, khối lượng từ 1 đến <code>max_value</code> (ban đầu là 3).</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Chạy thử một lô</strong>: nhập các khối lượng (1 đến 1000, tối đa 30 kiện, để trống là lô rỗng). In <code>Lô &lt;list&gt;: vét cạn &lt;a&gt; | bản nhanh &lt;b&gt; | bản viết lại &lt;c&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2, 3 — Đối chiếu</strong> bản nhanh hoặc bản viết lại với bản vét cạn: nhập hạt giống (0 đến 9999) và số lô (1 đến 5000). In <code>Hạt giống &lt;s&gt;, &lt;r&gt; lô, khối lượng 1 đến &lt;m&gt;: &lt;tên bản&gt; sai &lt;k&gt; lô, lô sai đầu tiên là lô &lt;i&gt;: &lt;list&gt;</code> hoặc <code>…: &lt;tên bản&gt; khớp cả &lt;r&gt; lô</code>. Phần in có sẵn trong <code>show_compare</code>; bạn viết <code>random_case</code> và <code>compare</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Đổi khối lượng lớn nhất</strong> (1 đến 1000): in <code>Các lô sinh ra có khối lượng từ 1 đến &lt;m&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p><code>random_case</code> gọi <code>rng.randint(0, max_size)</code> lấy số kiện, rồi <code>rng.randint(1, max_value)</code> cho từng kiện; <code>compare</code> tạo <code>random.Random(seed)</code> một lần cho mọi lô.</p>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Khối lượng phải là số nguyên từ 1 đến 1000: &lt;chữ đã nhập&gt;</code>, <code>Một lô có tối đa 30 kiện</code>, <code>Hạt giống phải là số nguyên từ 0 đến 9999</code>, <code>Số lô phải là số nguyên từ 1 đến 5000</code>, <code>Khối lượng lớn nhất phải là số nguyên từ 1 đến 1000</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== J&amp;T EXPRESS - ĐỐI CHIẾU LỜI GIẢI =====&#10;1. Chạy thử một lô&#10;2. Đối chiếu bản nhanh với bản vét cạn&#10;3. Đối chiếu bản viết lại với bản vét cạn&#10;4. Đổi khối lượng lớn nhất khi sinh lô&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;Khối lượng các kiện (kg): 5 5 3&#10;Lô [5, 5, 3]: vét cạn 5 | bản nhanh 3 | bản viết lại 5&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Hạt giống: 7&#10;Số lô: 200&#10;Hạt giống 7, 200 lô, khối lượng 1 đến 3: bản nhanh sai 63 lô, lô sai đầu tiên là lô 9: [3, 1, 3, 3, 2]&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Hạt giống: 7&#10;Số lô: 200&#10;Hạt giống 7, 200 lô, khối lượng 1 đến 3: bản viết lại khớp cả 200 lô&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Hai kiện cùng nặng nhất.</strong> Lô <code>5 5 3</code>: kết quả đúng là 5.</p>
+<p><strong>Bẫy 2 — Tái lập.</strong> Cùng hạt giống, số lô và phạm vi thì kết quả phải giống hệt ở mọi lần chạy: không dùng <code>random.randint</code> của module.</p>
+<p><strong>Bẫy 3 — Phạm vi quá rộng.</strong> Đổi khối lượng lớn nhất thành 1000 thì bản nhanh "khớp cả 200 lô" dù vẫn lỗi: giá trị hiếm khi trùng nhau.</p>
+<p><strong>Bẫy 4 — Hàm sửa dữ liệu.</strong> <code>compare</code> truyền <strong>bản sao</strong> của lô cho từng hàm; lô báo ra phải là lô gốc.</p>
+<p><strong>Bẫy 5 — Lô rỗng, một kiện, lô lớn.</strong> Dưới 2 kiện trả <code>None</code>; <code>second_new</code> xử lý 400.000 kiện trong 2 giây, không xếp.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Chạy tay <code>second_fast</code> trên lô <code>5 5 3</code> (bảng giá trị <code>first</code>, <code>second</code> sau từng kiện) và chỉ ra dòng mã làm sai.</li>
+<li>Thiết kế <code>second_new</code>: giá trị khởi đầu của hai biến, các nhánh so sánh, kiện bằng khối lượng lớn nhất đi vào nhánh nào.</li>
+<li>Vì sao cần hạt giống; vì sao phạm vi giá trị nhỏ (1 đến 3) bắt lỗi tốt hơn phạm vi 1 đến 1000; kết quả đối chiếu của bạn với hai hạt giống tự chọn.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>doi_chieu_lo.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH03</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-03</a> rồi chép các tệp vào kho: <code>doi_chieu_lo.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,54 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Điều phối viên Lalamove chờ bảng xếp hạng tài xế cuối tuần tải xong" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-09/minh_hoa.png" /></p>
+<p><em>Điều phối viên Lalamove chờ bảng xếp hạng tài xế cuối tuần tải xong</em></p>
+<p>Cuối mỗi tuần, <strong>Lalamove</strong> xếp hạng tài xế theo <strong>số chuyến</strong> để tính thưởng. Hạng của một tài xế bằng 1 cộng số tài xế có số chuyến <strong>lớn hơn</strong>: ba người cùng 73 chuyến đều hạng 2 và người kế tiếp hạng 5.</p>
+<p>Bản cũ <code>slow_ranks</code> (<strong>có sẵn</strong>) cho kết quả <strong>đúng</strong> nhưng so mỗi tài xế với mọi tài xế khác; với 200.000 tài xế, bảng thưởng trễ nhiều giờ. Bạn viết <strong>bản mới cho cùng kết quả</strong>, kèm hai bằng chứng: <strong>đối chiếu</strong> với bản cũ trên hàng trăm bộ sinh theo hạt giống, và <strong>số đo</strong> ở các kích thước gấp đôi dần.</p>
+<p>Bạn xây dựng <strong>"Lalamove Driver Ranking CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>fast_ranks(counts)</code> trả list hạng <strong>theo đúng thứ tự đầu vào</strong>, không sửa <code>counts</code>, không dùng hai vòng lặp lồng nhau.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem bảng xếp hạng</strong> (dùng bản mới): mỗi dòng <code>Hạng &lt;h&gt; | &lt;mã&gt; | &lt;c&gt; chuyến</code>, xếp theo hạng, cùng hạng theo mã; cuối cùng <code>Có &lt;n&gt; tài xế</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Thêm tài xế</strong>: mã <code>LA</code> và 3 chữ số (nhận chữ thường), số chuyến 0 đến 2000. In <code>Đã thêm &lt;mã&gt;: &lt;c&gt; chuyến</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Đối chiếu bản cũ và bản mới</strong>: nhập hạt giống (0 đến 9999) và số bộ (1 đến 5000); mỗi bộ có 0 đến 8 tài xế, số chuyến 0 đến 4. In <code>Hạt giống &lt;s&gt;: bản mới khớp bản cũ ở cả &lt;r&gt; bộ</code> hoặc <code>Hạt giống &lt;s&gt;: lệch &lt;k&gt;/&lt;r&gt; bộ, bộ lệch đầu tiên &lt;list&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Đo bản cũ và bản mới</strong> với n = 500, 1.000, 2.000 tài xế (<code>benchmark</code> có sẵn). <strong>Chức năng 5 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Mã tài xế phải có dạng LA và 3 chữ số</code>, <code>Mã tài xế đã có: &lt;mã&gt;</code>, <code>Số chuyến phải là số nguyên từ 0 đến 2000</code>, <code>Hạt giống phải là số nguyên từ 0 đến 9999</code>, <code>Số bộ phải là số nguyên từ 1 đến 5000</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== LALAMOVE - XẾP HẠNG TÀI XẾ THEO SỐ CHUYẾN =====&#10;1. Xem bảng xếp hạng&#10;2. Thêm tài xế&#10;3. Đối chiếu bản cũ và bản mới&#10;4. Đo bản cũ và bản mới&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;Hạng 1 | LA102 | 91 chuyến&#10;Hạng 2 | LA101 | 73 chuyến&#10;Hạng 2 | LA103 | 73 chuyến&#10;Hạng 2 | LA106 | 73 chuyến&#10;Hạng 5 | LA104 | 58 chuyến&#10;Hạng 5 | LA107 | 58 chuyến&#10;Hạng 7 | LA108 | 12 chuyến&#10;Hạng 8 | LA105 | 0 chuyến&#10;Có 8 tài xế&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Hạt giống: 7&#10;Số bộ: 300&#10;Hạt giống 7: bản mới khớp bản cũ ở cả 300 bộ&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 4 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | bản cũ (ms) | bản mới (ms)&#10;n=500 | 6.6 | 0.09&#10;n=1000 | 27.4 | 0.21&#10;n=2000 | 114.4 | 0.43&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đồng hạng.</strong> Hạng nhảy cóc sau nhóm đồng hạng (1, 2, 2, 2, 5), không phải 1, 2, 2, 2, 3.</p>
+<p><strong>Bẫy 2 — Giữ thứ tự đầu vào.</strong> Hạng trả về theo thứ tự đăng ký; <code>counts</code> không đổi.</p>
+<p><strong>Bẫy 3 — Rỗng, một tài xế, tất cả bằng nhau.</strong> <code>[]</code>; <code>[1]</code>; mọi người hạng 1.</p>
+<p><strong>Bẫy 4 — Đối chiếu tái lập.</strong> Cùng hạt giống cùng kết quả; mỗi hàm nhận bản sao của bộ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 tài xế trong 2 giây; <code>fast_ranks</code> không gọi <code>count</code>, <code>index</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Số phép so sánh của bản cũ với n tài xế; thiết kế bản mới và Big-O.</li>
+<li>Bằng chứng cùng kết quả: kết quả chức năng 3 với ba hạt giống.</li>
+<li>Bảng số đo chức năng 4 trên máy bạn (ghi phiên bản Python); tỉ lệ khi n gấp đôi của từng bản.</li>
+<li><strong>Nghiên cứu mở rộng (AI-1):</strong> tìm hiểu <code>cProfile</code> và <code>pstats</code>; tạo thêm <code>nghien_cuu.py</code> (nộp cùng bài) chạy hai bản với 3.000 tài xế dưới <code>cProfile</code>, in số lời gọi hàm và hàm tốn thời gian nhất; nêu <code>cProfile</code> trả lời câu hỏi nào mà <code>timeit</code> không trả lời được; ghi nguồn.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>xep_hang_tai_xe.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH09</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-09</a> rồi chép các tệp vào kho: <code>xep_hang_tai_xe.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 cho phần viết mã; AI-1 cho phần nghiên cứu mở rộng (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,72 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Công cụ chạy bảng test điểm thưởng của Co.opmart",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 6437
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Công cụ kiểm tra nhóm biên của bảng test ở Pharmacity",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 6385
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Công cụ đối chiếu lời giải ở kho J&T Express",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6444
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Công cụ thu nhỏ bộ dữ liệu sai ở Điện Máy Xanh",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 6113
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Công cụ phân tích bảng số đo ở Viettel",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6175
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Công cụ đếm bước tìm giá vé của Traveloka",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6317
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Hệ thống tìm ngày kỷ lục lượng sạc của trạm VinFast",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6166
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Hệ thống tìm thời lượng xem phổ biến nhất của VieON",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6578
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Tối ưu bảng xếp hạng tài xế của Lalamove",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6366
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Phản biện hàm chia nhóm học tập do AI viết cho Vinschool",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6682
+ }
+]

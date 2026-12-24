@@ -1,0 +1,47 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Một lần sửa nhỏ đổi hàm lập báo cáo ca từ O(n) sang O(n²) mà không test nào báo; nhóm thêm test ngân sách tỉ lệ." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-20/minh_hoa.png" /></p>
+<p><em>Một lần sửa nhỏ đổi hàm lập báo cáo ca từ O(n) sang O(n²) mà không test nào báo; nhóm thêm test ngân sách tỉ lệ.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hiệu năng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Tháng trước, một lần sửa nhỏ làm hàm lập báo cáo ca đổi từ O(n) sang O(n²) mà không test nào báo: mọi test chỉ kiểm tra <strong>kết quả</strong>. Hai tuần sau các chuỗi cửa hàng lớn mới phản ánh báo cáo mở chậm. Nhóm quyết định thêm loại test thứ hai, <strong>test ngân sách hiệu năng</strong>: mỗi hàm quan trọng được cấp một <strong>ngân sách tỉ lệ khi n gấp đôi</strong> (Lesson 04), ví dụ 2.5 cho hàm O(n); bản mới làm tỉ lệ vượt ngân sách thì test không đạt, đúng kiểu <code>assert</code> của pytest (Lesson 01).</p>
+<p>Đồng hồ thật có nhiễu, nên các hàm nhận tham số <code>clock</code>; kịch bản và bộ test dùng đồng hồ giả lập <code>SimClock</code> cùng ba hàm giả lập <code>sim_linear</code>, <code>sim_quadratic</code>, <code>sim_regressed</code> (có sẵn).</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>measure(func, make_input, sizes, repeat=5, clock=None)</code></strong>: như Lesson 04: mỗi kích thước tạo dữ liệu <strong>một lần, ngoài phần bấm giờ</strong>; chạy <code>repeat</code> lần, giữ lần nhỏ nhất; trả list <code>(n, mili giây)</code>. <code>clock()</code> trả giây; không truyền thì dùng <code>time.perf_counter</code>.</p>
+<p><strong>2.2. <code>check_sizes(sizes)</code></strong>: báo <code>ValueError("cần ít nhất 3 kích thước gấp đôi dần")</code> nếu có ít hơn 3 kích thước hoặc có kích thước không gấp đúng hai lần kích thước trước.</p>
+<p><strong>2.3. <code>assert_scales(func, make_input, sizes, max_ratio, repeat=5, clock=None)</code></strong>: kiểm tra <code>sizes</code> <strong>trước khi đo</strong>; đo; với tỉ lệ <strong>đầu tiên</strong> lớn hơn <code>max_ratio</code>, báo <code>AssertionError</code> với lời báo <code>tỉ lệ &lt;r&gt; ở n = &lt;n&gt; vượt ngân sách &lt;max_ratio&gt;</code> (r một chữ số thập phân, n là kích thước của dòng có tỉ lệ đó). Không tỉ lệ nào vượt thì trả bảng số đo.</p>
+<p><strong>2.4. <code>budget_report(checks, sizes, clock=None)</code></strong>: mỗi mục <code>(tên, hàm, hàm tạo dữ liệu, ngân sách)</code> cho một dòng <code>&lt;tên&gt;: đạt (tỉ lệ lớn nhất &lt;r&gt;, ngân sách &lt;b&gt;)</code> hoặc <code>&lt;tên&gt;: KHÔNG ĐẠT (&lt;lời báo của assert_scales&gt;)</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bằng đúng ngân sách.</strong> Tỉ lệ bằng <code>max_ratio</code> vẫn đạt; chỉ <strong>lớn hơn</strong> mới không đạt.</p>
+<p><strong>Bẫy 2 — Chậm đi từ một kích thước nào đó.</strong> <code>sim_regressed</code> vẫn tuyến tính tới 2.000 phần tử; phải xét <strong>mọi</strong> tỉ lệ, không chỉ tỉ lệ đầu hay cuối.</p>
+<p><strong>Bẫy 3 — Kích thước sai thì không đo.</strong> <code>[1000, 3000, 9000]</code> báo <code>ValueError</code> ngay, không gọi <code>make_input</code> hay <code>func</code> lần nào.</p>
+<p><strong>Bẫy 4 — Một mục không đạt không che mục sau.</strong> <code>budget_report</code> chạy hết danh sách. Chỉ bắt <code>AssertionError</code>; <code>ValueError</code> do kích thước sai phải được để nguyên cho người gọi thấy.</p>
+<p><strong>Bẫy 5 — Nhiễu.</strong> Mỗi lần chạy của hàm giả lập bị cộng thêm một khoản khác nhau, có lần bằng 0; giữ lần nhỏ nhất thì tỉ lệ ra đúng 2.0 và 4.0.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python ngan_sach_hieu_nang.py</code> phải in ra đúng:</p>
+<pre><code>tìm mã hàng: đạt (tỉ lệ lớn nhất 2.0, ngân sách 2.5)&#10;lọc mã lặp: KHÔNG ĐẠT (tỉ lệ 4.0 ở n = 2000 vượt ngân sách 2.5)&#10;lọc mã lặp, ngân sách O(n²): đạt (tỉ lệ lớn nhất 4.0, ngân sách 4.5)&#10;báo cáo ca: KHÔNG ĐẠT (tỉ lệ 3.0 ở n = 4000 vượt ngân sách 2.5)&#10;ValueError: cần ít nhất 3 kích thước gấp đôi dần&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của bốn hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Tính tay bảng số đo và các tỉ lệ của <code>sim_regressed</code> ở bốn kích thước của kịch bản; chỉ ra tỉ lệ nào vượt ngân sách 2.5.</li>
+<li>Giải thuật <code>assert_scales</code> từng bước và lưu đồ, có đủ ba lối ra (<code>ValueError</code>, <code>AssertionError</code>, trả bảng).</li>
+<li>Viết một test pytest dùng <code>assert_scales</code> cho hàm <code>sorted</code> với ngân sách bạn chọn, và một test dùng <code>pytest.raises(ValueError, match=...)</code> cho kích thước sai (ghi vào <code>PHAN_TICH.md</code>).</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân bốn hàm còn trống trong <code>ngan_sach_hieu_nang.py</code>. Không đổi tên, tham số, lời báo; không sửa các phần ghi "Có sẵn".</li>
+<li>Xử lý đủ 5 bẫy; <code>python ngan_sach_hieu_nang.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 14 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: dùng <code>measure</code> với <strong>đồng hồ thật</strong> cho một hàm O(n) tự viết (ví dụ cộng dồn một list) ở bốn kích thước gấp đôi dần. Lặp phép đo 30 lần cho mỗi <code>repeat</code> = 1, 3, 7 và ghi tỉ lệ lớn nhất của từng lần. Ghi phiên bản Python và máy đo.</li>
+<li>Lập bảng: với mỗi <code>repeat</code>, tỉ lệ lớn nhất nhỏ nhất, ở giữa, lớn nhất; bao nhiêu lần trong 30 lần vượt 2.5 và vượt 3.0.</li>
+<li>Một test hiệu năng "lúc đạt lúc không" gây hại gì cho nhóm? Dựa trên số đo của bạn, đề xuất ngân sách và <code>repeat</code> cho hàm O(n), và nêu ngân sách đó còn bắt được lỗi O(n) thành O(n²) không. Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex20</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-20">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-20</a> rồi chép các tệp vào kho: <code>ngan_sach_hieu_nang.py</code>, <code>test_ngan_sach_hieu_nang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>ngan_sach_hieu_nang.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số đo phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,53 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bản đếm nhanh của đồng nghiệp ra số phiếu nhiều hơn thực tế; bạn viết lại và dựng phép đối chiếu với vét cạn." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-10/minh_hoa.png" /></p>
+<p><em>Bản đếm nhanh của đồng nghiệp ra số phiếu nhiều hơn thực tế; bạn viết lại và dựng phép đối chiếu với vét cạn.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm khuyến mãi của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Cửa hàng phát <strong>phiếu quà tặng</strong> cho khách có hai hóa đơn trong ngày cộng lại <strong>bằng đúng</strong> một mức (nghìn đồng). Để dự trù số phiếu, màn hình báo cáo cần <strong>số cặp hóa đơn</strong> có tổng bằng mức đó. Lời giải vét cạn thử mọi cặp quá chậm với 200.000 hóa đơn của một chuỗi cửa hàng, nên nhóm viết bản một lượt duyệt bằng từ điển (Session 21). Một đồng nghiệp đã viết thử <code>count_pairs_v1</code>; bạn được giao viết lại cho đúng và dựng <strong>phép đối chiếu</strong> (Lesson 02) để chứng minh bản mới khớp với vét cạn.</p>
+<p>Nhắc lại kiến thức (Lesson 02 và Session 21):</p>
+<ul>
+<li>Kiểm thử đối chiếu chạy hàm cần kiểm tra và một lời giải vét cạn <strong>chắc chắn đúng</strong> trên cùng nhiều bộ dữ liệu ngẫu nhiên nhỏ, rồi so hai kết quả. Chỉ cần một bộ làm hai hàm khác nhau là đủ kết luận có lỗi.</li>
+<li>Dữ liệu sinh bằng <code>random.Random(seed)</code>: hạt giống cố định thì lần chạy sau sinh lại đúng các bộ đó, nên bộ sai tái hiện được sau khi sửa mã. Mọi số ngẫu nhiên phải lấy từ cùng một <code>rng</code>.</li>
+<li>Danh sách ngắn và khoảng giá trị hẹp làm phần tử trùng và các trường hợp biên xuất hiện thường xuyên.</li>
+<li>Bảng băm duyệt một lượt (Session 21): tại mỗi phần tử, <strong>tra trước</strong> số còn thiếu trong từ điển, <strong>ghi sau</strong> phần tử đang xét. Ghi trước thì một phần tử có thể tự ghép với chính nó.</li>
+<li>Khi cần <strong>đếm</strong> số cặp chứ không chỉ tìm một cặp, từ điển phải ghi <strong>số lần</strong> đã gặp của mỗi giá trị, không chỉ ghi "đã gặp".</li>
+<li>Bộ sai tìm được nên thu nhỏ rồi thêm vào bảng test biên.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>count_pairs_brute(amounts, target)</code></strong>: vét cạn, số cặp vị trí <code>(i, j)</code> với <code>i &lt; j</code> và tổng hai giá trị bằng <code>target</code>. Đây là bản đối chứng.</p>
+<p><strong>2.2. <code>count_pairs_fast(amounts, target)</code></strong>: duyệt một lượt, từ điển ghi <strong>số lần đã gặp</strong> của từng giá trị; kết quả luôn bằng vét cạn.</p>
+<p><strong>2.3. <code>random_case(rng)</code></strong>: sinh <code>(amounts, target)</code> chỉ từ <code>rng</code>, theo đúng thứ tự: số hóa đơn từ 0 đến 7; từng giá trị từ 0 đến 5; <code>target</code> từ 0 đến 10.</p>
+<p><strong>2.4. <code>make_cases(seed, count)</code></strong>: <code>count</code> bộ sinh từ <code>random.Random(seed)</code>.</p>
+<p><strong>2.5. <code>compare(fast, brute, cases)</code></strong>: <code>(số thứ tự từ 1, bộ dữ liệu)</code> của bộ đầu tiên làm hai hàm khác nhau, hoặc <code>None</code>. Mỗi hàm nhận một <strong>bản sao</strong> của danh sách.</p>
+<p><strong>2.6. <code>summary(fast, brute, seed, count)</code></strong>: một dòng tổng kết đúng mẫu ở kịch bản chạy thử.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều hóa đơn cùng giá trị.</strong> <code>[50, 30, 50, 20, 50]</code> với mức 100 có <strong>3</strong> cặp (ba hóa đơn 50 ghép đôi một); <code>[30, 70, 30, 70]</code> có 4 cặp.</p>
+<p><strong>Bẫy 2 — Ghép với chính nó.</strong> Một hóa đơn 50 không tạo thành cặp với mức 100. Đây là chỗ <code>count_pairs_v1</code> sai.</p>
+<p><strong>Bẫy 3 — Rỗng, một hóa đơn, mức không đạt được.</strong> Kết quả 0, không báo lỗi. Bốn hóa đơn 0 đồng với mức 0 có 6 cặp.</p>
+<p><strong>Bẫy 4 — Dữ liệu thử lặp lại được.</strong> Cùng <code>seed</code> phải cho cùng các bộ, không phụ thuộc trạng thái <code>random</code> của module. Hàm đang thử có thể sửa danh sách; bảng <code>cases</code> phải còn nguyên.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> 200.000 hóa đơn: <code>count_pairs_fast</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python doi_chieu_dem_cap.py</code> phải in ra đúng:</p>
+<pre><code>3 3&#10;4 4&#10;[([0, 0, 4, 2], 6), ([4, 2, 1, 5, 1, 2], 7)]&#10;hạt giống 23, 200 bộ: sai 45 bộ, đầu tiên là bộ số 8: ([1, 5, 3, 4, 3, 5, 5], 2), hàm nhanh trả 1, vét cạn trả 0&#10;hạt giống 23, 200 bộ: khớp cả&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của sáu hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>count_pairs_fast</code> từng bước (B1, B2, …) và lưu đồ; chạy tay với <code>[50, 30, 50, 20, 50]</code>, mức 100, ghi từ điển và biến đếm sau từng bước.</li>
+<li>Đọc <code>count_pairs_v1</code>: chỉ ra dòng sai; lấy bộ sai đầu tiên của kịch bản, <strong>thu nhỏ bằng tay</strong> tới bộ ngắn nhất còn làm lộ lỗi và ghi kết quả của hai hàm trên bộ đó.</li>
+<li>Giải thích vì sao chọn danh sách ngắn và giá trị từ 0 đến 5 để đối chiếu; điều gì xảy ra nếu giá trị lấy từ 0 đến 1.000.000.</li>
+<li>Độ phức tạp thời gian và bộ nhớ phụ của hai hàm đếm.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>doi_chieu_dem_cap.py</code>. Không đổi tên, tham số, chuỗi thông báo; không sửa <code>count_pairs_v1</code>; không dùng <code>collections</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python doi_chieu_dem_cap.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 15 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở chỗ tra và chỗ ghi từ điển.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex10</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-10</a> rồi chép các tệp vào kho: <code>doi_chieu_dem_cap.py</code>, <code>test_doi_chieu_dem_cap.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>doi_chieu_dem_cap.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

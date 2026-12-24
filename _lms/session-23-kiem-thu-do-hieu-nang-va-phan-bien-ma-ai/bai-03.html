@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Công cụ đối chiếu báo 0 bộ sai cho một hàm xếp lại danh sách mã; phiếu kiểm kho in sai thứ tự quét." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-03/minh_hoa.png" /></p>
+<p><em>Công cụ đối chiếu báo 0 bộ sai cho một hàm xếp lại danh sách mã; phiếu kiểm kho in sai thứ tự quét.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Khi kiểm kho, nhân viên quét mã vạch từng món; một mã có thể bị quét nhiều lần. Phiếu kiểm kho cần danh sách mã <strong>không lặp, theo đúng thứ tự quét đầu tiên</strong>. Bản <code>unique_brute</code> đọc là thấy đúng nhưng chậm; một đồng nghiệp viết <code>unique_fast</code> nhanh hơn và cần được kiểm tra bằng <strong>kiểm thử đối chiếu</strong> (Lesson 02). Nhóm có hai hàm công cụ, đặc tả:</p>
+<ul>
+<li><code>compare(fast, brute, cases)</code>: chạy hai hàm trên từng bộ dữ liệu; trả <code>(số thứ tự, bộ dữ liệu)</code> của bộ <strong>đầu tiên</strong> làm hai kết quả khác nhau, số thứ tự <strong>đếm từ 1</strong>, bộ dữ liệu là <strong>dữ liệu gốc</strong>; không có bộ nào thì trả <code>None</code>.</li>
+<li><code>count_failures(fast, brute, cases)</code>: số bộ làm hai kết quả khác nhau.</li>
+<li>Hàm đang kiểm thử có thể <strong>sửa danh sách được truyền vào</strong>. Vì vậy mỗi hàm phải nhận <strong>một bản sao riêng</strong> của bộ dữ liệu, và các bộ trong <code>cases</code> phải còn nguyên sau khi đối chiếu.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): sáu bộ dữ liệu nhỏ thuộc các nhóm biên; đối chiếu <code>unique_fast</code> rồi <code>unique_fixed</code> với <code>unique_brute</code>, cuối cùng in lại <code>CASES</code>.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>(5, [4, 1, 4, 2])&#10;2&#10;None&#10;0&#10;[[], [5], [3, 3, 3], [1, 2, 4], [4, 1, 4, 2], [2, 1]]&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm kiểm thử phản ánh:</p>
+<ul>
+<li>Đối chiếu báo <code>None</code> và 0 bộ sai, nên <code>unique_fast</code> được đưa lên bản chính thức. Hôm sau cửa hàng báo phiếu kiểm kho liệt kê mã theo thứ tự tăng dần, không theo thứ tự quét.</li>
+<li>Sau một lần đối chiếu, chính bảng <code>CASES</code> bị đổi: bộ <code>[4, 1, 4, 2]</code> thành <code>[1, 2, 4, 4]</code>.</li>
+<li>Khi thử với một bảng khác, số thứ tự của bộ sai lệch một đơn vị so với bảng.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02 và Lesson 03):</p>
+<ul>
+<li>Kiểm thử đối chiếu chạy hàm cần kiểm tra và hàm vét cạn trên <strong>cùng dữ liệu</strong> rồi so hai kết quả.</li>
+<li>Hàm có <strong>tác dụng phụ</strong> sửa danh sách đầu vào thì hàm chạy sau nhận một danh sách khác. Mỗi hàm phải nhận một bản sao <code>list(data)</code>.</li>
+<li>Bộ sai phải được ghi lại đúng như lúc sinh ra, để chạy lại và thu nhỏ.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>doi_chieu_ma_hang.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def unique_brute(codes):&#10;    # Có sẵn. Bản đối chứng: bỏ mã lặp, giữ thứ tự quét đầu tiên; không sửa codes.&#10;    result = []&#10;    for code in codes:&#10;        if code not in result:&#10;            result.append(code)&#10;    return result&#10;&#10;&#10;def unique_fast(codes):&#10;    # Có sẵn. Bản đang kiểm thử, còn lỗi: KHÔNG sửa hàm này.&#10;    codes.sort()&#10;    result = []&#10;    for code in codes:&#10;        if not result or code != result[-1]:&#10;            result.append(code)&#10;    return result&#10;&#10;&#10;def unique_fixed(codes):&#10;    # Có sẵn. Bản đã sửa: ghi nhớ mã đã gặp bằng tập hợp.&#10;    seen = set()&#10;    result = []&#10;    for code in codes:&#10;        if code not in seen:&#10;            seen.add(code)&#10;            result.append(code)&#10;    return result&#10;&#10;&#10;def compare(fast, brute, cases):&#10;    # Trả (số thứ tự từ 1, bộ dữ liệu gốc) của bộ đầu tiên làm hai hàm khác nhau; không có thì None.&#10;    for number, data in enumerate(cases):&#10;        if fast(data) != brute(data):&#10;            return number, data&#10;    return None&#10;&#10;&#10;def count_failures(fast, brute, cases):&#10;    # Số bộ dữ liệu làm hai hàm cho kết quả khác nhau.&#10;    count = 0&#10;    for data in cases:&#10;        if fast(data) != brute(data):&#10;            count += 1&#10;    return count&#10;&#10;&#10;CASES = [[], [5], [3, 3, 3], [1, 2, 4], [4, 1, 4, 2], [2, 1]]&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    print(compare(unique_fast, unique_brute, CASES))&#10;    print(count_failures(unique_fast, unique_brute, CASES))&#10;    print(compare(unique_fixed, unique_brute, CASES))&#10;    print(count_failures(unique_fixed, unique_brute, CASES))&#10;    print(CASES)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>None&#10;0&#10;None&#10;0&#10;[[], [5], [3, 3, 3], [1, 2, 4], [1, 2, 4, 4], [1, 2]]&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: <code>unique_fast</code> phải bị bắt ở bộ số 5 và sai 2 bộ, nhưng mã hiện tại báo không có bộ sai; bảng <code>CASES</code> in ra cuối cùng đã bị xếp lại. Ba hàm <code>unique_...</code> là dữ liệu thử, lỗi cần sửa nằm trong <code>compare</code> và <code>count_failures</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>fast(data) != brute(data)</code> của mã hiện tại với <code>data = [4, 1, 4, 2]</code>: ghi giá trị của <code>data</code> trước lời gọi, sau khi <code>unique_fast</code> chạy, và kết quả của từng hàm. Vì sao hai kết quả bằng nhau?</li>
+<li>Lỗi của <code>unique_fast</code> so với yêu cầu nghiệp vụ là gì? Bộ dữ liệu nhỏ nhất trong <code>CASES</code> làm lộ lỗi đó là bộ nào?</li>
+<li>Sửa lời gọi hai hàm thế nào để mỗi hàm nhận dữ liệu như lúc đầu? Vì sao sao chép cho một hàm là chưa đủ?</li>
+<li>Vì sao sau khi đối chiếu, bảng <code>CASES</code> bị đổi? Điều này gây khó gì cho lần đối chiếu sau?</li>
+<li>Số thứ tự của bộ sai hiện đếm từ mấy? Sửa ở đâu?</li>
+<li>Sau khi sửa, hai bộ nào làm <code>unique_fast</code> sai? Vì sao bốn bộ còn lại không làm lộ lỗi?</li>
+<li>Ghi năm bộ thử cho <code>compare</code>: bảng rỗng; không có bộ sai; bộ sai nằm đầu bảng; bộ sai nằm cuối bảng; hàm thứ hai sửa dữ liệu. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>compare</code> và <code>count_failures</code> trong <code>doi_chieu_ma_hang.py</code> đúng đặc tả. Không đổi tên hàm, tham số.</li>
+<li>Không sửa ba hàm <code>unique_brute</code>, <code>unique_fast</code>, <code>unique_fixed</code>, bảng <code>CASES</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python doi_chieu_ma_hang.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex03</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-03">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-03</a> rồi chép các tệp vào kho: <code>doi_chieu_ma_hang.py</code>, <code>test_doi_chieu_ma_hang.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>doi_chieu_ma_hang.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,58 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Phần lớn dữ liệu thử sinh ra không hợp lệ, và lỗi thật của bộ lọc giá không bao giờ được chạm tới." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-05/minh_hoa.png" /></p>
+<p><em>Phần lớn dữ liệu thử sinh ra không hợp lệ, và lỗi thật của bộ lọc giá không bao giờ được chạm tới.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Bộ lọc "Giá từ ... đến ..." đếm số mặt hàng có giá trong khoảng <code>[low, high]</code> trên danh sách giá đã xếp. Bản mới <code>count_fast</code> dùng <code>bisect</code> và đang được <strong>đối chiếu</strong> với bản đối chứng <code>count_brute</code> (Lesson 02). Phần sinh dữ liệu có đặc tả:</p>
+<ul>
+<li><code>random_case(rng)</code>: sinh một bộ <code>(prices, low, high)</code>, <strong>chỉ dùng</strong> bộ sinh số <code>rng</code> được truyền vào, theo đúng thứ tự: số phần tử <code>size</code> từ 0 đến 8; rồi <code>size</code> giá, mỗi giá từ 0 đến 9, <strong>xếp tăng dần</strong>; rồi <code>low</code> từ 0 đến 9; cuối cùng <code>high</code> từ <code>low</code> đến 9. Danh sách ngắn và khoảng giá trị hẹp để hay có giá trùng và giá rơi đúng biên.</li>
+<li><code>make_cases(seed, count)</code>: tạo <code>random.Random(seed)</code> rồi gọi <code>random_case</code> đúng <code>count</code> lần. Cùng <code>seed</code> thì cùng các bộ dữ liệu.</li>
+</ul>
+<p>Các hàm <code>count_brute</code>, <code>count_fast</code>, <code>count_failures</code>, <code>describe</code> có sẵn. Kịch bản kiểm tra (đoạn cuối tệp): in ba bộ đầu của hạt giống 1, thống kê 200 bộ, số bộ làm lộ lỗi của <code>count_fast</code>, và kiểm tra chạy lại có ra đúng các bộ đó không.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>[([1, 9], 4, 4), ([0, 1, 3, 6, 7, 7, 7], 6, 9), ([], 7, 8)]&#10;200 bộ: 26 rỗng, 108 có giá trùng, 63 có giá bằng high, 0 không hợp lệ&#10;số bộ làm lộ lỗi: 63&#10;chạy lại có ra đúng các bộ đó: True&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm kiểm thử phản ánh:</p>
+<ul>
+<li>Thống kê cho thấy phần lớn các bộ sinh ra không hợp lệ: khoảng có <code>low</code> lớn hơn <code>high</code>, danh sách giá chưa xếp. Những bộ đó không kiểm tra được gì.</li>
+<li>Cả 200 bộ không bộ nào làm lộ lỗi, dù cửa hàng đã báo bộ lọc đếm thiếu mặt hàng có giá đúng bằng giá trần.</li>
+<li>Một kỹ sư thấy bộ sai, sửa mã rồi chạy lại để kiểm tra: lần sau sinh ra các bộ hoàn toàn khác, không tìm lại được bộ cũ, dù đã truyền hạt giống.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02):</p>
+<ul>
+<li>Dữ liệu thử phải <strong>hợp lệ</strong> theo điều kiện đầu vào của hàm (ở đây: danh sách đã xếp, <code>low &lt;= high</code>).</li>
+<li>Khoảng giá trị <strong>hẹp</strong> làm giá trùng và giá trùng biên xuất hiện thường xuyên; khoảng một triệu giá trị thì gần như không bao giờ.</li>
+<li>Hạt giống cố định thì lần chạy sau sinh lại đúng các bộ đó; mọi số ngẫu nhiên phải lấy từ cùng một <code>rng</code>.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>sinh_du_lieu.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử). Vì mã hiện tại không dùng hạt giống, mỗi lần chạy in một kết quả khác; dưới đây là một lần chạy:</p>
+<pre><code>import random&#10;from bisect import bisect_left&#10;&#10;&#10;def count_brute(prices, low, high):&#10;    # Có sẵn. Bản đối chứng: đếm số giá nằm trong khoảng [low, high].&#10;    count = 0&#10;    for price in prices:&#10;        if low &lt;= price &lt;= high:&#10;            count += 1&#10;    return count&#10;&#10;&#10;def count_fast(prices, low, high):&#10;    # Có sẵn. Bản đang kiểm thử, còn lỗi ở đầu trên của khoảng: KHÔNG sửa hàm này.&#10;    return bisect_left(prices, high) - bisect_left(prices, low)&#10;&#10;&#10;def count_failures(cases):&#10;    # Có sẵn. Số bộ làm count_fast khác count_brute.&#10;    return sum(1 for prices, low, high in cases if count_fast(prices, low, high) != count_brute(prices, low, high))&#10;&#10;&#10;def describe(cases):&#10;    # Có sẵn. Thống kê bảng dữ liệu thử.&#10;    empty = sum(1 for prices, low, high in cases if not prices)&#10;    repeated = sum(1 for prices, low, high in cases if len(set(prices)) &lt; len(prices))&#10;    on_edge = sum(1 for prices, low, high in cases if high in prices)&#10;    invalid = sum(1 for prices, low, high in cases if low &gt; high or prices != sorted(prices))&#10;    return f&quot;{len(cases)} bộ: {empty} rỗng, {repeated} có giá trùng, {on_edge} có giá bằng high, {invalid} không hợp lệ&quot;&#10;&#10;&#10;def random_case(rng):&#10;    # Một bộ (prices, low, high) sinh từ rng: 0 đến 8 giá đã xếp tăng dần, mọi số từ 0 đến 9, low &lt;= high.&#10;    size = random.randint(0, 8)&#10;    prices = [rng.randint(0, 1000000) for _ in range(size)]&#10;    low = rng.randint(0, 9)&#10;    high = rng.randint(0, 9)&#10;    return prices, low, high&#10;&#10;&#10;def make_cases(seed, count):&#10;    # count bộ dữ liệu sinh từ hạt giống seed; cùng seed thì cùng các bộ.&#10;    rng = random.Random()&#10;    return [random_case(rng) for _ in range(count)]&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    print(make_cases(1, 3))&#10;    cases = make_cases(1, 200)&#10;    print(describe(cases))&#10;    print(&quot;số bộ làm lộ lỗi:&quot;, count_failures(cases))&#10;    print(&quot;chạy lại có ra đúng các bộ đó:&quot;, cases == make_cases(1, 200))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>[([925414, 867044], 3, 4), ([662323, 779906, 445819, 58450, 808513], 1, 4), ([590419, 738407, 8299, 51009, 642096, 821104, 406053], 2, 9)]&#10;200 bộ: 21 rỗng, 0 có giá trùng, 0 có giá bằng high, 165 không hợp lệ&#10;số bộ làm lộ lỗi: 0&#10;chạy lại có ra đúng các bộ đó: False&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: ba bộ đầu phải gồm các giá từ 0 đến 9 đã xếp; thống kê phải có nhiều bộ có giá trùng và giá bằng <code>high</code>, không có bộ không hợp lệ; chạy lại phải ra đúng các bộ đó. Bốn hàm có sẵn không đổi, nên lỗi nằm trong <code>random_case</code> và <code>make_cases</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chỉ ra dòng làm <code>low</code> có thể lớn hơn <code>high</code>. Với bộ <code>([3, 5], 7, 2)</code>, <code>count_brute</code> và <code>count_fast</code> trả gì? Vì sao bộ không hợp lệ không cho biết gì về hàm đang kiểm thử?</li>
+<li>Dòng nào làm danh sách giá chưa xếp và có giá trị rất lớn? Vì sao <code>count_fast</code> cần danh sách đã xếp?</li>
+<li>Lỗi thật của <code>count_fast</code> chỉ lộ ra khi dữ liệu có đặc điểm gì? Ước lượng khả năng một bộ có đặc điểm đó khi giá lấy từ 0 đến 1.000.000 và khi lấy từ 0 đến 9.</li>
+<li>Tìm hai chỗ làm dữ liệu không lặp lại giữa hai lần chạy dù đã truyền <code>seed</code>. Vì sao chỉ sửa một chỗ là chưa đủ?</li>
+<li>Sau khi sửa, chạy tay ba bộ đầu của hạt giống 1 qua <code>count_brute</code> và <code>count_fast</code>: bộ nào làm hai hàm khác nhau, mỗi hàm trả gì?</li>
+<li>Thứ tự các lời gọi <code>rng.randint</code> trong <code>random_case</code> có ảnh hưởng đến dữ liệu sinh ra không? Điều gì xảy ra nếu sinh <code>low</code> trước <code>size</code>?</li>
+<li>Ghi bốn kiểm tra cho phần sinh dữ liệu: mọi bộ hợp lệ; cùng hạt giống cùng dữ liệu; khác hạt giống khác dữ liệu; <code>count = 0</code>. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>random_case</code> và <code>make_cases</code> trong <code>sinh_du_lieu.py</code> đúng đặc tả, kể cả thứ tự sinh số. Không đổi tên hàm, tham số.</li>
+<li>Không sửa bốn hàm có sẵn và đoạn chạy thử.</li>
+<li>Chạy <code>python sinh_du_lieu.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex05</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-05</a> rồi chép các tệp vào kho: <code>sinh_du_lieu.py</code>, <code>test_sinh_du_lieu.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>sinh_du_lieu.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

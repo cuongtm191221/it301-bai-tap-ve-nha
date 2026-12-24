@@ -1,0 +1,49 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bỏ bớt phần tử còn [200, 90]; giảm tiếp giá trị còn [166, 90], tổng đúng 256, chỉ thẳng vào mốc 255 của bộ đếm." src="minh_hoa.png" /></p>
+<p><em>Bỏ bớt phần tử còn [200, 90]; giảm tiếp giá trị còn [166, 90], tổng đúng 256, chỉ thẳng vào mốc 255 của bộ đếm.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Phép đối chiếu (Lesson 02) thường bắt lỗi ở những bộ dữ liệu rườm rà, ví dụ số món bán năm ngày <code>[40, 100, 250, 100, 3]</code>. Bỏ bớt phần tử mới là một nửa việc thu nhỏ: bộ <code>[200, 90]</code> vẫn chưa cho thấy ngay lỗi nằm ở mốc 255, trong khi <code>[166, 90]</code> có tổng đúng 256. Nhóm cần công cụ thu nhỏ theo <strong>hai chiều</strong>: bỏ phần tử, rồi <strong>giảm giá trị</strong> của các phần tử còn lại, để bộ sai cuối cùng chỉ còn đúng thứ làm lộ lỗi. Ba hàm <code>average_wrong</code>, <code>over_limit_wrong</code>, <code>counter_overflow</code> (có sẵn) cho biết một bộ số món bán (các số nguyên không âm) có làm lộ một lỗi cụ thể hay không.</p>
+<p>Nhắc lại kiến thức (Lesson 02):</p>
+<ul>
+<li>Sau khi đối chiếu tìm ra một bộ sai, việc đầu tiên là <strong>thu nhỏ</strong> nó: thử bỏ từng phần tử; hai hàm vẫn khác nhau thì giữ bản ngắn hơn và làm lại, đến khi bỏ phần tử nào cũng hết sai.</li>
+<li>Sau mỗi lần bỏ thành công phải xét lại từ vị trí đầu, vì vị trí của các phần tử phía sau đã đổi.</li>
+<li>Bộ đã thu nhỏ dễ chạy tay, cho thấy nguyên nhân, và được thêm vào bảng test biên như một dòng mới.</li>
+<li>Công cụ thu nhỏ chỉ đọc dữ liệu của người gọi: mọi bản thử là một list mới (<code>data[:k] + data[k + 1:]</code>).</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>shrink_list(data, fails)</code></strong>: bỏ thử từng phần tử từ trái sang; bản ngắn hơn vẫn lộ lỗi thì giữ và <strong>xét lại từ vị trí đầu</strong>; dừng khi bỏ phần tử nào cũng hết lỗi. Trả list mới.</p>
+<p><strong>2.2. <code>shrink_values(data, fails)</code></strong>: đi từng vị trí từ trái sang. Tại một vị trí có giá trị <code>v</code>, thử lần lượt các ứng viên <code>0</code>, <code>1</code>, <code>v // 2</code>, <code>v - 1</code> (chỉ thử ứng viên <strong>nhỏ hơn <code>v</code> và không âm</strong>); nhận <strong>ứng viên đầu tiên</strong> còn làm lộ lỗi rồi <strong>thử tiếp trên chính vị trí đó</strong> với giá trị mới; không ứng viên nào được thì sang vị trí kế. Trả list mới, cùng độ dài.</p>
+<p><strong>2.3. <code>minimal_case(data, fails)</code></strong>: bộ gốc không lộ lỗi thì trả <code>None</code>. Ngược lại lặp: <code>shrink_list</code> rồi <code>shrink_values</code>; dừng khi một lượt không làm bộ dữ liệu đổi nữa.</p>
+<p><strong>2.4. <code>explain(data, fails)</code></strong>: <code>&lt;bộ gốc&gt; → &lt;bộ nhỏ nhất&gt; (k phần tử, tổng s)</code> hoặc <code>&lt;bộ gốc&gt;: bộ này không làm lộ lỗi</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Giá trị không giảm được.</strong> Lỗi mốc 100 chỉ lộ khi có đúng số 100: mọi ứng viên đều làm hết lỗi, giá trị giữ nguyên.</p>
+<p><strong>Bẫy 2 — Giảm xong lại bỏ được.</strong> Sau khi giảm giá trị, có thể bỏ thêm được phần tử; vì vậy <code>minimal_case</code> phải lặp cả hai chiều tới khi ổn định.</p>
+<p><strong>Bẫy 3 — Giá trị lớn.</strong> Chỉ trừ 1 mỗi lần thì với giá trị 90.000 phải thử hàng chục nghìn lần. Thứ tự ứng viên <code>0</code>, <code>1</code>, nửa giá trị, rồi mới trừ 1 giúp <code>minimal_case([90000, 5, 80000], ...)</code> xong trong <strong>2 giây</strong>.</p>
+<p><strong>Bẫy 4 — Không sửa dữ liệu của người gọi.</strong> Cả ba hàm trả list mới; list được truyền vào còn nguyên. <code>shrink_list</code> trả list mới ngay cả khi không bỏ được phần tử nào.</p>
+<p><strong>Bẫy 5 — Rỗng và bộ không lộ lỗi.</strong> <code>shrink_values([])</code> trả <code>[]</code>; <code>minimal_case</code> trả <code>None</code>; <code>explain</code> ghi rõ bộ không làm lộ lỗi.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python thu_nho_hai_chieu.py</code> phải in ra đúng:</p>
+<pre><code>[12, 7, 9] → [0, 1] (2 phần tử, tổng 1)&#10;[40, 100, 250, 100, 3] → [100] (1 phần tử, tổng 100)&#10;[200, 30, 100, 90] → [166, 90] (2 phần tử, tổng 256)&#10;[10, 20, 30]: bộ này không làm lộ lỗi&#10;[200, 90] [166, 90]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của bốn hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>shrink_values</code> từng bước (B1, B2, …) và lưu đồ.</li>
+<li>Chạy tay <code>minimal_case([200, 30, 100, 90], counter_overflow)</code>: ghi từng lần bỏ phần tử, từng ứng viên được thử và được nhận ở mỗi vị trí.</li>
+<li>Với mỗi bộ nhỏ nhất của kịch bản, nêu điều nó cho biết về lỗi (ví dụ: tổng 256 chỉ ra mốc 255). Vì sao <code>[166, 90]</code> chưa phải bộ có tổng 256 "đẹp nhất", và giải thuật này có bảo đảm tìm ra bộ một phần tử <code>[256]</code> không?</li>
+<li>Ước lượng số lần gọi <code>fails</code> của <code>shrink_values</code> cho một vị trí có giá trị v, khi dùng và khi không dùng ứng viên nửa giá trị.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>thu_nho_hai_chieu.py</code>. Không đổi tên, tham số, chuỗi thông báo; không sửa ba hàm ghi "Có sẵn".</li>
+<li>Xử lý đủ 5 bẫy; <code>python thu_nho_hai_chieu.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 8 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở chỗ chọn ứng viên và chỗ tạo bản sao.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex14</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-14">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-14</a> rồi chép các tệp vào kho: <code>thu_nho_hai_chieu.py</code>, <code>test_thu_nho_hai_chieu.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>thu_nho_hai_chieu.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

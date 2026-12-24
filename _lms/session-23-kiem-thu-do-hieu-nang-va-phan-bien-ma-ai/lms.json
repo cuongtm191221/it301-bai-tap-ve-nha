@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "t": "Bài 1: Lỗi công cụ chạy bảng test của nhóm kiểm thử KiotViet",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 8744
+ },
+ {
+  "n": 2,
+  "t": "Bài 2: Lỗi công cụ kiểm tra hàm phải báo lỗi của KiotViet",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7626
+ },
+ {
+  "n": 3,
+  "t": "Bài 3: Lỗi công cụ đối chiếu làm lọt một hàm sai ở KiotViet",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7817
+ },
+ {
+  "n": 4,
+  "t": "Bài 4: Lỗi công cụ đọc tỉ lệ làm báo cáo hiệu năng KiotViet kết luận sai",
+  "l": "Dễ",
+  "h2": 5,
+  "len": 7297
+ },
+ {
+  "n": 5,
+  "t": "Bài 5: Lỗi sinh dữ liệu thử làm phép đối chiếu của KiotViet mất tác dụng",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8802
+ },
+ {
+  "n": 6,
+  "t": "Bài 6: Lỗi công cụ thu nhỏ bộ dữ liệu sai của KiotViet",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 7770
+ },
+ {
+  "n": 7,
+  "t": "Bài 7: Lỗi hàm đo hiệu năng làm sai bảng số đo của KiotViet",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8081
+ },
+ {
+  "n": 8,
+  "t": "Bài 8: Lỗi công cụ phát hiện hàm sửa dữ liệu đầu vào của KiotViet",
+  "l": "Trung bình",
+  "h2": 5,
+  "len": 8603
+ },
+ {
+  "n": 9,
+  "t": "Bài 9: Viết bảng test đủ mạnh cho hàm lọc hàng sắp hết trên KiotViet",
+  "l": "Khá",
+  "h2": 5,
+  "len": 7006
+ },
+ {
+  "n": 10,
+  "t": "Bài 10: Đối chiếu hai cách đếm cặp hóa đơn nhận phiếu quà tặng trên KiotViet",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6776
+ },
+ {
+  "n": 11,
+  "t": "Bài 11: Công cụ lập báo cáo độ phức tạp từ bảng số đo trên KiotViet",
+  "l": "Khá",
+  "h2": 5,
+  "len": 6604
+ },
+ {
+  "n": 12,
+  "t": "Bài 12: Phiếu phản biện tự động cho hàm do AI viết trên KiotViet",
+  "l": "Khá",
+  "h2": 5,
+  "len": 7067
+ },
+ {
+  "n": 13,
+  "t": "Bài 13: Đo độ mạnh của bảng test bằng các bản lỗi cố ý trên KiotViet",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6836
+ },
+ {
+  "n": 14,
+  "t": "Bài 14: Thu nhỏ bộ dữ liệu sai theo hai chiều trên KiotViet",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6548
+ },
+ {
+  "n": 15,
+  "t": "Bài 15: Phản biện mã do AI viết: gợi ý mặt hàng cần nhập trước trên KiotViet",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6925
+ },
+ {
+  "n": 16,
+  "t": "Bài 16: Đọc phiếu nhập kho và bảng test cho các dòng phải báo lỗi trên KiotViet",
+  "l": "Giỏi",
+  "h2": 5,
+  "len": 6893
+ },
+ {
+  "n": 17,
+  "t": "Bài 17: Đếm bước thay cho bấm giờ: ba cách tìm mã vạch lặp trên KiotViet",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 6891
+ },
+ {
+  "n": 18,
+  "t": "Bài 18: Đối chiếu hai lớp quản lý tồn kho bằng chuỗi thao tác ngẫu nhiên trên KiotViet",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7349
+ },
+ {
+  "n": 19,
+  "t": "Bài 19: Kiểm thử theo tính chất cho hàm xếp đơn hàng trên KiotViet",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7044
+ },
+ {
+  "n": 20,
+  "t": "Bài 20: Test ngân sách hiệu năng chặn hàm chậm đi theo n trên KiotViet",
+  "l": "Xuất sắc",
+  "h2": 5,
+  "len": 7085
+ }
+]

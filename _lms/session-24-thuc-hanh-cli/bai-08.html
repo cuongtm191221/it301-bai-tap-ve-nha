@@ -1,0 +1,66 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Nhóm nội dung VieON xem khán giả thường dừng ở phút nào của một tập phim" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-08/minh_hoa.png" /></p>
+<p><em>Nhóm nội dung VieON xem khán giả thường dừng ở phút nào của một tập phim</em></p>
+<p>Nhóm nội dung của <strong>VieON</strong> muốn biết khán giả thường dừng xem một tập phim ở phút nào: <strong>thời lượng xem phổ biến nhất</strong>, tức số phút xuất hiện nhiều lượt nhất; nhiều mức cùng số lượt thì lấy <strong>mức nhỏ nhất</strong>.</p>
+<p>Bản đầu tiên đếm lại cả danh sách cho từng lượt xem: đúng nhưng chậm. Một đồng nghiệp gửi <strong>bản nháp</strong> <code>mode_draft</code> "nhanh hơn nhiều, đã thử, chạy đúng". Anh Hùng yêu cầu kiểm chứng <strong>theo tính chất</strong>: nêu các điều kiện mà kết quả đúng phải thỏa, rồi thử trên hàng trăm bộ sinh theo hạt giống.</p>
+<p>Bạn xây dựng <strong>"VieON Mode Finder CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><code>mode_v1</code> (đếm lại từng mức) và <code>mode_v2</code> (từ điển) cùng kết quả, không sửa list; danh sách rỗng trả <code>None</code>. <code>mode_draft</code> có sẵn, <strong>không sửa</strong>.</p>
+<p><code>violations(minutes, answer)</code> trả list tính chất bị vi phạm, xét theo thứ tự:</p>
+<ul>
+<li><p><code>rỗng phải trả None</code>: <strong>danh sách rỗng mà <code>answer</code> khác <code>None</code>; dừng xét</strong></p></li>
+<li><p><code>không có trong dữ liệu</code>: <strong><code>answer</code> không có trong danh sách; dừng xét</strong></p></li>
+<li><p><code>chưa phải nhiều nhất</code>: <strong>có mức xuất hiện nhiều lượt hơn <code>answer</code></strong></p></li>
+<li><p><code>chưa phải nhỏ nhất trong các mức hòa</code>: <strong><code>answer</code> nhiều lượt nhất nhưng có mức nhỏ hơn cùng số lượt</strong></p></li>
+</ul>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem các lượt xem</strong>, cuối cùng <code>Có &lt;n&gt; lượt xem</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Chọn giải pháp</strong> 1, 2 hoặc 3 (bản nháp); bắt đầu với giải pháp 2. In <code>Đang dùng &lt;tên&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Tìm thời lượng phổ biến nhất</strong>: in <code>Phổ biến nhất: &lt;m&gt; phút, &lt;c&gt; lượt (&lt;tên&gt;)</code> hoặc <code>Chưa có lượt xem nào</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thêm lượt xem</strong> (1 đến 45 phút): in <code>Đã thêm lượt xem thứ &lt;k&gt;: &lt;m&gt; phút</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Kiểm chứng theo tính chất</strong> giải pháp đang chọn: nhập hạt giống, số bộ (mỗi bộ 0 đến 8 lượt, số phút 1 đến 4). In <code>Hạt giống &lt;s&gt;: &lt;tên&gt; đạt mọi tính chất trên &lt;r&gt; bộ</code> hoặc <code>Hạt giống &lt;s&gt;: &lt;tên&gt; vi phạm ở &lt;k&gt;/&lt;r&gt; bộ, bộ đầu tiên &lt;list&gt;: &lt;các vi phạm&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 6 — Đo</strong> n = 500, 1.000, 2.000 (<code>benchmark</code> có sẵn). <strong>Chức năng 7 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giải pháp phải là 1, 2 hoặc 3</code>, <code>Số phút phải là số nguyên từ 1 đến 45</code>, <code>Hạt giống phải là số nguyên từ 0 đến 9999</code>, <code>Số bộ phải là số nguyên từ 1 đến 5000</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VIEON - THỜI LƯỢNG XEM PHỔ BIẾN NHẤT =====&#10;1. Xem các lượt xem&#10;2. Chọn giải pháp&#10;3. Tìm thời lượng phổ biến nhất&#10;4. Thêm lượt xem&#10;5. Kiểm chứng theo tính chất&#10;6. Đo so sánh hai giải pháp&#10;7. Thoát&#10;Chọn chức năng (1-7): 1&#10;Số phút đã xem: 45, 12, 45, 3, 12, 30, 12, 45, 3, 44&#10;Có 10 lượt xem&#10;&#10;[menu chính]&#10;Chọn chức năng (1-7): 3&#10;Phổ biến nhất: 12 phút, 3 lượt (giải pháp 2)&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<p>Chức năng 6 in dạng sau (máy soạn đề, Python 3.13.18):</p>
+<pre><code>n | giải pháp 1 (ms) | giải pháp 2 (ms)&#10;n=500 | 4.7 | 0.02&#10;n=1000 | 18.7 | 0.04&#10;n=2000 | 74.5 | 0.08&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Nhiều mức hòa.</strong> 12 phút và 45 phút cùng 3 lượt: kết quả là 12.</p>
+<p><strong>Bẫy 2 — Nhiều lượt hơn thắng mức nhỏ hơn.</strong> <code>45 45 3</code> cho 45.</p>
+<p><strong>Bẫy 3 — Danh sách rỗng.</strong> Trả <code>None</code>; tính chất đầu tiên bắt bản trả 0.</p>
+<p><strong>Bẫy 4 — Tái lập.</strong> Cùng hạt giống cùng kết quả; hàm được kiểm chứng nhận bản sao của bộ.</p>
+<p><strong>Bẫy 5 — Dữ liệu lớn.</strong> <code>mode_v2</code> xử lý 400.000 lượt trong 2 giây, không gọi <code>count</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Đề xuất hai giải pháp (ý tưởng, hình trên dữ liệu mẫu, mã giả).</li>
+<li>Với mỗi tính chất: một lời giải sai mà tính chất đó bắt được. Kết quả kiểm chứng bản nháp với hai hạt giống tự chọn và nguyên nhân lỗi.</li>
+<li>Bảng so sánh 5 tiêu chí (theo mẫu trong <code>PHAN_TICH.md</code>) kèm số đo chức năng 6 trên máy bạn; Big-O; tỉ lệ khi n gấp đôi; chọn giải pháp.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>muc_pho_bien.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH08</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-08">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-08</a> rồi chép các tệp vào kho: <code>muc_pho_bien.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

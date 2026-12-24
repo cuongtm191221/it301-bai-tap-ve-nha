@@ -1,0 +1,49 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Không có bản đối chứng, vẫn kiểm tra được một hàm sắp xếp bằng bốn tính chất mà mọi kết quả đúng phải có." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-19/minh_hoa.png" /></p>
+<p><em>Không có bản đối chứng, vẫn kiểm tra được một hàm sắp xếp bằng bốn tính chất mà mọi kết quả đúng phải có.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Màn hình "Đơn trong ngày" xếp các đơn theo <strong>giá trị tăng dần</strong>; hai đơn cùng giá trị phải giữ <strong>thứ tự đặt hàng</strong> (sắp xếp ổn định, Session 15). Nhóm có bản đúng <code>sort_ok</code> và bốn bản viết lại còn lỗi <code>sort_v1</code> đến <code>sort_v4</code> (có sẵn). Kiểm thử đối chiếu cần một bản đối chứng chắc chắn đúng; khi <strong>không có</strong> bản đối chứng (hoặc chính bản đối chứng đang bị nghi ngờ), ta vẫn kiểm tra được kết quả bằng các <strong>tính chất</strong> mà mọi kết quả đúng đều phải có. Bạn viết bộ kiểm tra bốn tính chất của một hàm sắp xếp và chạy nó trên dữ liệu ngẫu nhiên nhỏ (Lesson 02).</p>
+<p>Mỗi đơn là một bộ <code>(giá trị, mã đơn)</code>; hàm sắp xếp nhận list đơn và phải trả <strong>list mới</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>is_sorted(orders)</code></strong>: giá trị không giảm từ trái sang phải.</p>
+<p><strong>2.2. <code>same_items(before, after)</code></strong>: hai list có cùng các đơn với cùng số lần xuất hiện. <strong>Không dùng hàm sắp xếp</strong> (đang kiểm thử sắp xếp); dùng từ điển đếm.</p>
+<p><strong>2.3. <code>is_stable(before, after)</code></strong>: với mỗi giá trị, các mã đơn có giá trị đó xuất hiện trong <code>after</code> theo đúng thứ tự như trong <code>before</code>.</p>
+<p><strong>2.4. <code>check_sort(sort_func, orders)</code></strong>: gọi <code>sort_func</code> trên một <strong>bản sao</strong> của <code>orders</code>; trả list tên các tính chất bị vi phạm theo thứ tự của <code>PROPERTIES</code>: <code>đã xếp</code>, <code>đủ phần tử</code>, <code>ổn định</code>, <code>không sửa đầu vào</code> (vi phạm khi bản sao bị đổi, hoặc hàm trả lại chính list được truyền vào). Hàm báo lỗi thì trả <code>["báo lỗi &lt;tên loại lỗi&gt;"]</code>.</p>
+<p><strong>2.5. <code>random_orders(rng)</code></strong>: số đơn từ 0 đến 6; đơn thứ k (đếm từ 1) là <code>(rng.randint(1, 3), "D" + str(k))</code>.</p>
+<p><strong>2.6. <code>audit(name, sort_func, seed, count)</code></strong>: chạy <code>check_sort</code> trên <code>count</code> bộ sinh từ <code>random.Random(seed)</code>; trả dòng tổng kết đúng mẫu ở kịch bản, các tính chất theo thứ tự của <code>PROPERTIES</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Đủ phần tử không chỉ là đủ số lượng.</strong> <code>[(1, "D1"), (1, "D1"), (2, "D2")]</code> và <code>[(1, "D1"), (2, "D2"), (2, "D2")]</code> cùng dài 3 nhưng khác nhau. Mất một đơn hay thêm một đơn lạ đều là vi phạm.</p>
+<p><strong>Bẫy 2 — Các tính chất độc lập nhau.</strong> Kết quả có thể ổn định mà chưa xếp, hoặc đã xếp mà không ổn định. Mỗi tính chất được kiểm tra riêng, không dừng ở vi phạm đầu tiên.</p>
+<p><strong>Bẫy 3 — Trả lại chính list đầu vào.</strong> Hàm xếp tại chỗ rồi trả về chính list đó vi phạm <code>không sửa đầu vào</code>, kể cả khi list chỉ có một đơn và nội dung không đổi.</p>
+<p><strong>Bẫy 4 — Hàm báo lỗi.</strong> Bộ kiểm tra ghi nhận loại lỗi và chạy tiếp các bộ sau.</p>
+<p><strong>Bẫy 5 — Rỗng và một đơn.</strong> Mọi tính chất đều đúng với list rỗng. Dữ liệu của người gọi (<code>orders</code>) không được đổi sau <code>check_sort</code>.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python tinh_chat_sap_xep.py</code> phải in ra đúng:</p>
+<pre><code>[(90, 'D4'), (120, 'D2'), (120, 'D5'), (250, 'D1'), (250, 'D3')]&#10;sort_ok []&#10;sort_v1 ['đủ phần tử', 'ổn định']&#10;sort_v2 ['ổn định']&#10;sort_v3 ['đã xếp']&#10;sort_v4 ['không sửa đầu vào']&#10;sort_ok: đạt cả 4 tính chất trên 200 bộ&#10;sort_v2: ổn định sai 105/200 bộ&#10;sort_v4: không sửa đầu vào sai 200/200 bộ&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của từng hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Đọc bốn bản lỗi: mỗi bản sai ở dòng nào, vi phạm tính chất nào, và bộ dữ liệu nhỏ nhất làm lộ.</li>
+<li>Giải thuật <code>same_items</code> và <code>is_stable</code> từng bước, kèm lưu đồ; chạy tay <code>is_stable</code> trên kịch bản với kết quả của <code>sort_v2</code>.</li>
+<li>Vì sao chỉ kiểm tra <code>đã xếp</code> là chưa đủ? Nêu một hàm sai mà vẫn qua tính chất này.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>tinh_chat_sap_xep.py</code>. Không đổi tên, tham số, chuỗi thông báo; không sửa các hàm ghi "Có sẵn"; không gọi <code>sorted</code> hay <code>.sort</code> trong <code>is_sorted</code>, <code>same_items</code>, <code>is_stable</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python tinh_chat_sap_xep.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 11 test có sẵn.</li>
+</ul>
+<p><strong>(3) Nghiên cứu mở rộng (viết vào mục cuối của <code>PHAN_TICH.md</code>, mức AI-1)</strong></p>
+<ul>
+<li>Tạo <code>nghien_cuu.py</code>: trên 200 bộ (hạt giống 23), với mỗi hàm trong năm hàm, đếm số bộ bị <strong>bộ tính chất</strong> bắt và số bộ bị <strong>đối chiếu với <code>sorted(orders, key=...)</code></strong> bắt. Lặp lại với giá trị đơn từ 1 đến 1.000 thay cho 1 đến 3. Ghi phiên bản Python.</li>
+<li>Lỗi nào chỉ bộ tính chất bắt được, lỗi nào cả hai cách đều bắt? Khi giá trị lấy từ 1 đến 1.000, bản lỗi nào gần như "biến mất" khỏi cả hai cách, vì sao?</li>
+<li>Tài liệu Python nói gì về tính ổn định của <code>sorted</code>? Vì sao điều đó quan trọng khi dùng <code>sorted</code> làm bản đối chứng? Ghi nguồn đã đọc.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex19</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-19">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-19</a> rồi chép các tệp vào kho: <code>tinh_chat_sap_xep.py</code>, <code>test_tinh_chat_sap_xep.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>tinh_chat_sap_xep.py</code>, tạo <code>nghien_cuu.py</code> cho phần nghiên cứu.</li>
+<li>Mức AI của bài: AI-0 cho phần (1), (2); AI-1 cho phần nghiên cứu (được hỏi AI để tìm tài liệu, mọi số liệu phải tự chạy).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

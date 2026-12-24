@@ -1,0 +1,43 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Báo cáo điền tay ghi &quot;khớp lý thuyết&quot; cho một hàm có tỉ lệ quanh 1 nhưng lý thuyết ghi O(n)." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-11/minh_hoa.png" /></p>
+<p><em>Báo cáo điền tay ghi "khớp lý thuyết" cho một hàm có tỉ lệ quanh 1 nhưng lý thuyết ghi O(n).</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hiệu năng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Mỗi chức năng được tối ưu phải kèm một <strong>báo cáo độ phức tạp</strong> theo mẫu của Lesson 04: một bảng hai cột (lời giải vét cạn, lời giải tối ưu) với lý thuyết, số đo, tỉ lệ khi n gấp đôi và kết luận số đo có khớp lý thuyết không. Các kỹ sư đang điền bảng bằng tay và hay sai ở dòng kết luận: có người ghi "khớp" cho một hàm đo được tỉ lệ quanh 1 trong khi lý thuyết ghi O(n). Bạn viết công cụ lập báo cáo từ bảng số đo <code>(n, mili giây)</code>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>ratios(rows)</code></strong>: tỉ lệ thời gian của mỗi dòng so với dòng ngay trước.</p>
+<p><strong>2.2. <code>doubling(rows)</code></strong>: <code>True</code> nếu bảng có <strong>ít nhất 3 dòng</strong> và mỗi kích thước <strong>gấp đúng hai lần</strong> kích thước trước.</p>
+<p><strong>2.3. <code>matches(theory, rows)</code></strong>: tỉ lệ kỳ vọng lấy từ <code>EXPECTED</code> (có sẵn): O(1) và O(log n) là 1; O(n) và O(n log n) là 2; O(n²) là 4. Trả <code>True</code> nếu <strong>mọi</strong> tỉ lệ đo được đều lệch khỏi tỉ lệ kỳ vọng <strong>không quá 30%</strong> của tỉ lệ kỳ vọng (với O(n): từ 1.4 đến 2.6). Chưa có tỉ lệ nào thì <code>False</code>.</p>
+<p><strong>2.4. <code>column(name, theory, memory, rows)</code></strong>: list sáu ô của một cột: tên hàm trong dấu nháy ngược; lý thuyết; bộ nhớ phụ; các số đo 3 chữ số thập phân, cách nhau bằng <code>;</code>; các tỉ lệ 1 chữ số thập phân; kết luận. Kết luận là <code>chưa kết luận: cần ít nhất 3 kích thước gấp đôi dần</code> nếu <code>doubling</code> sai; <code>có, quanh &lt;k&gt;</code> nếu khớp; <code>KHÔNG, lý thuyết cần quanh &lt;k&gt;</code> nếu không khớp.</p>
+<p><strong>2.5. <code>report(title, brute, fast)</code></strong>: các dòng Markdown đúng mẫu ở kịch bản; <code>brute</code> và <code>fast</code> là bộ <code>(tên hàm, lý thuyết, bộ nhớ phụ, rows)</code>. Nếu hai bảng số đo cùng số dòng (và khác rỗng), thêm một dòng trống và câu <code>Ở n = &lt;n lớn nhất&gt;, lời giải tối ưu nhanh hơn &lt;k&gt; lần.</code> (k làm tròn tới đơn vị).</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Số đo không khớp lý thuyết.</strong> Báo cáo phải ghi rõ <code>KHÔNG</code>, không tự đổi lý thuyết cho khớp. Trong kịch bản, <code>find_bisect</code> bị ghi nhầm lý thuyết O(n).</p>
+<p><strong>Bẫy 2 — Kích thước không gấp đôi.</strong> Bảng 1.000, 3.000, 9.000 không đọc được theo bảng tra "n gấp đôi": chưa kết luận.</p>
+<p><strong>Bẫy 3 — Ít hơn 3 kích thước, bảng rỗng.</strong> Chưa kết luận; ô số đo và ô tỉ lệ có thể là chuỗi rỗng; không báo lỗi.</p>
+<p><strong>Bẫy 4 — Biên của ngưỡng 30%.</strong> Với O(n): tỉ lệ 2.5 còn khớp, 2.7 không khớp. Chỉ một tỉ lệ lệch là không khớp.</p>
+<p><strong>Bẫy 5 — Hai bảng số đo khác số dòng.</strong> Không có câu "nhanh hơn"; báo cáo dừng ở dòng kết luận. Không sửa các bảng số đo được truyền vào.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bao_cao_do_phuc_tap.py</code> phải in ra đúng:</p>
+<pre><code>### Lọc mã hàng lặp trong phiếu kiểm kho&#10;&#10;| Mục | Lời giải vét cạn | Lời giải tối ưu |&#10;|---|---|---|&#10;| Hàm | `unique_brute` | `unique_fast` |&#10;| Thời gian (lý thuyết) | O(n²) | O(n) |&#10;| Bộ nhớ phụ | O(1) | O(n) |&#10;| Số đo (ms) | 1.954; 7.886; 32.055; 128.966 | 0.045; 0.097; 0.189; 0.361 |&#10;| Tỉ lệ khi n gấp đôi | 4.0; 4.1; 4.0 | 2.2; 1.9; 1.9 |&#10;| Khớp lý thuyết? | có, quanh 4 | có, quanh 2 |&#10;&#10;Ở n = 8000, lời giải tối ưu nhanh hơn 357 lần.&#10;&#10;### Tìm một mã hàng&#10;&#10;| Mục | Lời giải vét cạn | Lời giải tối ưu |&#10;|---|---|---|&#10;| Hàm | `find_scan` | `find_bisect` |&#10;| Thời gian (lý thuyết) | O(n) | O(n) |&#10;| Bộ nhớ phụ | O(1) | O(1) |&#10;| Số đo (ms) | 0.020; 0.041; 0.080 | 0.004; 0.004; 0.005 |&#10;| Tỉ lệ khi n gấp đôi | 2.0; 2.0 | 1.0; 1.2 |&#10;| Khớp lý thuyết? | có, quanh 2 | KHÔNG, lý thuyết cần quanh 2 |&#10;&#10;Ở n = 4000, lời giải tối ưu nhanh hơn 16 lần.&#10;&#10;chưa kết luận: cần ít nhất 3 kích thước gấp đôi dần&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của năm hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Tính tay tỉ lệ của bốn bảng số đo trong kịch bản và khoảng chấp nhận của từng lý thuyết; ghi rõ bảng nào khớp, vì sao.</li>
+<li>Giải thuật <code>column</code> từng bước (B1, B2, …) và lưu đồ ba nhánh của ô kết luận.</li>
+<li>Giải thích vì sao báo cáo không được kết luận khi kích thước không gấp đôi, và vì sao ngưỡng dùng tỉ lệ phần trăm thay cho một con số cố định.</li>
+<li>Bộ dữ liệu thử: ít nhất 6 bảng số đo phủ đủ 5 bẫy, kèm kết luận mong đợi và kết quả chạy thật.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>bao_cao_do_phuc_tap.py</code>. Không đổi tên, tham số, chuỗi thông báo; không sửa <code>EXPECTED</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python bao_cao_do_phuc_tap.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 25 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở ba nhánh kết luận.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex11</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-11">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-11</a> rồi chép các tệp vào kho: <code>bao_cao_do_phuc_tap.py</code>, <code>test_bao_cao_do_phuc_tap.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bao_cao_do_phuc_tap.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

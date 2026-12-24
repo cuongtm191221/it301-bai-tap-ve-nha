@@ -1,0 +1,52 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Một bộ doanh số dài làm báo cáo ngày đỉnh của Điện Máy Xanh đếm sai" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-04/minh_hoa.png" /></p>
+<p><em>Một bộ doanh số dài làm báo cáo ngày đỉnh của Điện Máy Xanh đếm sai</em></p>
+<p>Báo cáo tuần của <strong>Điện Máy Xanh</strong> đếm số <strong>ngày đỉnh</strong>: ngày có doanh số lớn hơn hẳn cả ngày liền trước và ngày liền sau. Bản đang chạy <code>peaks_fast</code> lệch với bản đối chứng <code>peaks_brute</code> ở vài cửa hàng. Các bộ gửi về dài 6, 7 ngày, có khi 30 ngày: nhìn vào không thấy ngay ngày nào gây lỗi.</p>
+<p>Anh Hùng yêu cầu <strong>thu nhỏ</strong> bộ sai trước khi sửa: bỏ dần từng ngày, miễn là bộ còn lại vẫn làm hai bản khác nhau. Bộ nhỏ nhất chỉ còn vài ngày và chỉ thẳng vào nguyên nhân.</p>
+<p>Bạn xây dựng <strong>"DMX Shrink CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_log()</code> gồm 5 bộ doanh số (triệu đồng). <code>peaks_brute</code>, <code>peaks_fast</code> có sẵn, <strong>không sửa</strong>. Một bộ là <strong>sai</strong> khi hai bản cho kết quả khác nhau.</p>
+<p>Quy tắc của <code>shrink(case, fails)</code>: thử bỏ từng vị trí <strong>từ trái sang phải</strong>; bộ sau khi bỏ vẫn sai thì nhận bộ đó và <strong>quay lại vị trí đầu</strong>; dừng khi đi hết một lượt mà không bỏ được ngày nào. Số lần thử là số bộ đã đưa cho <code>fails</code>.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem nhật ký</strong>: mỗi bộ <code>&lt;k&gt;. &lt;list&gt; | bản đang chạy &lt;a&gt; | bản đối chứng &lt;b&gt; | KHỚP</code> (hoặc <code>SAI</code>), cuối cùng <code>Có &lt;n&gt; bộ trong nhật ký</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tìm bộ sai đầu tiên</strong>: in <code>Bộ sai đầu tiên: bộ &lt;k&gt;, &lt;list&gt;</code> hoặc <code>Không có bộ nào sai</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3, 4 — Thu nhỏ</strong> một bộ trong nhật ký (theo số thứ tự) hoặc bộ tự nhập (doanh số 0 đến 9999, tối đa 40 ngày). In hai dòng: <code>Bộ &lt;list&gt; (&lt;n&gt; ngày) thu nhỏ còn &lt;list&gt; (&lt;m&gt; ngày) sau &lt;t&gt; lần thử</code> và <code>Với bộ nhỏ nhất: bản đang chạy cho &lt;a&gt;, bản đối chứng cho &lt;b&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Bộ dữ liệu không làm bản đang chạy sai</code>, <code>Doanh số phải là số nguyên từ 0 đến 9999: &lt;chữ đã nhập&gt;</code>, <code>Một bộ có tối đa 40 ngày</code>, <code>Số thứ tự phải từ 1 đến &lt;n&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== ĐIỆN MÁY XANH - THU NHỎ BỘ DỮ LIỆU SAI =====&#10;1. Xem nhật ký&#10;2. Tìm bộ sai đầu tiên&#10;3. Thu nhỏ một bộ trong nhật ký&#10;4. Thu nhỏ bộ tự nhập&#10;5. Thoát&#10;Chọn chức năng (1-5): 1&#10;1. [12, 30, 18] | bản đang chạy 1 | bản đối chứng 1 | KHỚP&#10;2. [20, 35, 35, 28, 40, 22] | bản đang chạy 2 | bản đối chứng 1 | SAI&#10;3. [15, 15, 15] | bản đang chạy 0 | bản đối chứng 0 | KHỚP&#10;4. [50, 42, 42, 60, 60, 31, 44] | bản đang chạy 1 | bản đối chứng 0 | SAI&#10;5. [] | bản đang chạy 0 | bản đối chứng 0 | KHỚP&#10;Có 5 bộ trong nhật ký&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 2&#10;Bộ sai đầu tiên: bộ 2, [20, 35, 35, 28, 40, 22]&#10;&#10;[menu chính]&#10;Chọn chức năng (1-5): 3&#10;Số thứ tự bộ: 2&#10;Bộ [20, 35, 35, 28, 40, 22] (6 ngày) thu nhỏ còn [35, 35, 22] (3 ngày) sau 11 lần thử&#10;Với bộ nhỏ nhất: bản đang chạy cho 1, bản đối chứng cho 0&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bộ không sai.</strong> Bộ 1 và bộ rỗng không làm hai bản khác nhau: báo lỗi, không thu nhỏ.</p>
+<p><strong>Bẫy 2 — Bộ đã nhỏ nhất.</strong> <code>5 5 2</code> vẫn phải thử bỏ từng ngày (3 lần thử) rồi giữ nguyên.</p>
+<p><strong>Bẫy 3 — Giữ thứ tự, không sửa bộ gốc.</strong> Các ngày còn lại giữ thứ tự cũ; nhật ký không đổi sau khi thu nhỏ.</p>
+<p><strong>Bẫy 4 — Hàm sửa dữ liệu.</strong> <code>is_failing</code> truyền bản sao của bộ cho từng hàm.</p>
+<p><strong>Bẫy 5 — Bộ dài.</strong> Bộ 400 ngày phải thu nhỏ xong trong 3 giây.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng chạy tay <code>shrink</code> trên bộ 2: mỗi dòng là vị trí thử bỏ, bộ sau khi bỏ, kết quả hai bản, nhận hay không.</li>
+<li>Đọc bộ nhỏ nhất và nêu nguyên nhân lỗi của <code>peaks_fast</code> bằng một câu; chỉ ra dòng mã liên quan.</li>
+<li>Số lần thử nhiều nhất của <code>shrink</code> với bộ n ngày và Big-O tương ứng.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>thu_nho.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH04</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-04</a> rồi chép các tệp vào kho: <code>thu_nho.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

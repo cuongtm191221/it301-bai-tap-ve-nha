@@ -1,0 +1,58 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Hàm gợi ý nhập hàng do AI viết qua cả ba test; sáng hôm sau danh sách tồn kho của cửa hàng thiếu mất hai dòng." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-15/minh_hoa.png" /></p>
+<p><em>Hàm gợi ý nhập hàng do AI viết qua cả ba test; sáng hôm sau danh sách tồn kho của cửa hàng thiếu mất hai dòng.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kho hàng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Màn hình "Gợi ý nhập hàng" hiện <code>k</code> mặt hàng cần nhập trước. Yêu cầu nghiệp vụ:</p>
+<ul>
+<li>Đầu vào: <code>stock</code> là list các bộ <code>(mã hàng, số tồn)</code> theo thứ tự nhập, và số <code>k</code>.</li>
+<li>Đầu ra: list <code>k</code> <strong>mã hàng có tồn ít nhất</strong>, tồn ít xếp trước; hai mặt hàng <strong>bằng tồn</strong> thì <strong>mã nhỏ hơn xếp trước</strong>.</li>
+<li><code>k</code> lớn hơn số mặt hàng thì trả <strong>tất cả</strong>; <code>k</code> nhỏ hơn hoặc bằng 0 trả list rỗng.</li>
+<li><strong>Không sửa</strong> <code>stock</code>: các màn hình khác đang dùng chính danh sách đó.</li>
+<li>Cửa hàng lớn có 20.000 mặt hàng và xem 10.000 dòng gợi ý; hàm phải xong trong 2 giây.</li>
+</ul>
+<p>Một bạn trong nhóm nhờ trợ lý AI viết hàm bằng một câu: "viết hàm lấy k mặt hàng tồn ít nhất". Đây là bài <strong>phản biện mã do AI sinh</strong> (mức AI-2) theo quy trình năm bước của Lesson 03: mã chạy được, ba test đi kèm đều xanh, nhưng bạn phải tự tìm dữ liệu làm lộ lỗi, sửa, và chứng minh bằng test và số đo.</p>
+<h2><strong>2. Mã do AI sinh</strong></h2>
+<p>Tệp <code>nhap_hang_ai.py</code> trong thư mục khởi đầu:</p>
+<pre><code>def restock_list(stock, k):&#10;    &quot;&quot;&quot;k mã hàng có tồn ít nhất, tồn ít xếp trước; stock là list (mã, tồn).&quot;&quot;&quot;&#10;    result = []&#10;    for _ in range(k):&#10;        lowest = min(stock, key=lambda item: item[1])&#10;        result.append(lowest[0])&#10;        stock.remove(lowest)&#10;    return result&#10;&#10;&#10;def restock_line(stock, k):&#10;    &quot;&quot;&quot;Dòng gợi ý nhập hàng cho chủ cửa hàng.&quot;&quot;&quot;&#10;    return &quot;Cần nhập trước: &quot; + &quot;, &quot;.join(restock_list(stock, k))&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    stock = [(&quot;SP01&quot;, 9), (&quot;SP02&quot;, 2), (&quot;SP03&quot;, 5), (&quot;SP04&quot;, 12)]&#10;    print(restock_list(stock, 2))&#10;    print(restock_line(stock, 3))&#10;</code></pre>
+<p>Lời giải thích AI gửi kèm: "Hàm <code>min</code> của Python được tối ưu sẵn nên rất nhanh. Vòng lặp chỉ chạy k lần, vì vậy độ phức tạp là O(k). Hàm chỉ đọc dữ liệu nên an toàn khi dùng chung danh sách."</p>
+<p>Ba test trong <code>test_nhap_hang_ai.py</code>: hai mã tồn ít nhất; dòng gợi ý; <code>k = 0</code>. Kết quả <code>pytest -q</code>: <code>3 passed in 0.01s</code>. Chạy đoạn cuối tệp:</p>
+<pre><code>['SP02', 'SP03']&#10;Traceback (most recent call last):&#10;  ...&#10;    lowest = min(stock, key=lambda item: item[1])&#10;ValueError: min() iterable argument is empty&#10;</code></pre>
+<h2><strong>3. Các hướng cần kiểm chứng</strong></h2>
+<p>Đề không cho biết tình huống nào làm lộ lỗi; bạn phải tự chạy tay hoặc chạy thử để biết.</p>
+<p><strong>Hướng 1 — Bước 2, test biên:</strong> đi đủ năm nhóm (rỗng, một phần tử, có trùng, đã xếp hoặc đảo ngược, không tồn tại). Với hàm này, "có trùng" là hai mặt hàng bằng tồn; "không tồn tại" là <code>k</code> vượt quá số mặt hàng.</p>
+<p><strong>Hướng 2 — Dữ liệu sau lời gọi:</strong> in <code>stock</code> trước và sau khi gọi hàm. Dòng thứ hai của đoạn chạy thử ở mục 2 in ra mấy mã, trong khi <code>k = 3</code>?</p>
+<p><strong>Hướng 3 — Bước 3, đối chiếu:</strong> viết một bản đối chứng thật đơn giản rồi so trên 200 bộ ngẫu nhiên nhỏ (hạt giống cố định, số tồn từ 0 đến 4 để hay có mặt hàng bằng tồn). Nhớ truyền bản sao.</p>
+<p><strong>Hướng 4 — Bước 4, chi phí ẩn:</strong> <code>min(stock, ...)</code> và <code>stock.remove(...)</code> mỗi lần tốn bao nhiêu? Đo bằng <code>timeit</code> với 2.000, 4.000, 8.000 mặt hàng và <code>k = n / 2</code>: n gấp đôi thì thời gian gấp mấy?</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò người duyệt mã, bạn phải thực hiện đầy đủ bốn phần sau:</p>
+<p><strong>(1) Tìm dữ liệu làm lộ lỗi</strong></p>
+<ul>
+<li>Theo các hướng ở mục 3, tự nghĩ ra <strong>ít nhất 6 bộ dữ liệu thử</strong>. Với mỗi bộ: dự đoán kết quả đúng trước, rồi chạy mã của AI và ghi kết quả.</li>
+<li>Ghi vào bảng trong <code>PHAN_TICH.md</code>. Các bộ dữ liệu và số đo phải làm lộ <strong>cả 4 lỗi</strong> của mã AI (ba lỗi kết quả hoặc tác dụng phụ, một lỗi hiệu năng).</li>
+</ul>
+<p><strong>(2) Phân tích (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Với mỗi lỗi: dòng lệnh gây lỗi, nguyên nhân, bước nào trong năm bước bắt được, và dữ liệu ngắn nhất làm lộ lỗi.</li>
+<li>Bảng số đo <code>timeit</code> của mã AI ở n = 2.000, 4.000, 8.000 với <code>k = n / 2</code> (ghi phiên bản Python và máy đo) và tỉ lệ khi n gấp đôi.</li>
+<li>Đánh giá từng câu trong lời giải thích của AI: câu nào đúng, câu nào sai, vì sao. Vì sao cả ba test đều xanh?</li>
+<li>Viết lại <strong>yêu cầu đủ năm phần</strong> lẽ ra phải gửi cho AI, và điền bảng <strong>"Nhật ký giữ – sửa – loại bỏ"</strong> kèm bằng chứng.</li>
+</ul>
+<p><strong>(3) Sửa mã (trong <code>nhap_hang_ai.py</code>)</strong></p>
+<ul>
+<li>Sửa <code>restock_list</code> để hết mọi lỗi bạn tìm được; không đổi tên hàm, tham số, chuỗi của <code>restock_line</code>.</li>
+<li>Thời gian không quá O(n log n); không sửa <code>stock</code>; không dùng <code>heapq</code>, <code>collections</code>.</li>
+</ul>
+<p><strong>(4) Kiểm chứng sau khi sửa</strong></p>
+<ul>
+<li>Chạy lại toàn bộ bộ dữ liệu thử ở phần (1), ghi vào cột "Sau khi sửa". Mọi dòng phải đúng.</li>
+<li>Đo lại bằng <code>timeit</code> ở ba cỡ dữ liệu như trên và với 20.000 mặt hàng, <code>k = 10.000</code>; ghi vào bảng số đo.</li>
+<li><code>pytest -q</code> vẫn xanh cả 3 test của AI.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex15</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-15">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-15</a> rồi chép các tệp vào kho: <code>nhap_hang_ai.py</code>, <code>test_nhap_hang_ai.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>nhap_hang_ai.py</code>.</li>
+<li>Mức AI của bài: AI-2 (được dùng AI để hỏi, giải thích; mọi kết luận phải tự kiểm chứng bằng chạy thật).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

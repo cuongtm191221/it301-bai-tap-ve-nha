@@ -1,0 +1,56 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Hai cách tìm giá vé của Traveloka cho cùng kết quả nhưng số bước khác hẳn nhau" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-06/minh_hoa.png" /></p>
+<p><em>Hai cách tìm giá vé của Traveloka cho cùng kết quả nhưng số bước khác hẳn nhau</em></p>
+<p>Trang tìm chuyến bay của <strong>Traveloka</strong> giữ danh sách giá vé <strong>đã xếp tăng dần</strong> và cần tìm <strong>vị trí đầu tiên</strong> của một mức giá. Hai kỹ sư tranh luận: tìm tuần tự "đủ nhanh" hay phải đổi sang tìm nhị phân. Đo bằng đồng hồ trên máy mỗi người cho số khác nhau, không ai thuyết phục được ai.</p>
+<p>Anh Hùng đề nghị một thước đo không phụ thuộc máy: <strong>đếm số bước</strong>. Cho mỗi cách tìm tự đếm số lần nó phải xem một phần tử, chạy trên <strong>trường hợp xấu nhất</strong> ở các kích thước gấp đôi dần, rồi nhìn số bước tăng thế nào.</p>
+<p>Bạn xây dựng <strong>"Traveloka Step Counter CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_prices()</code> gồm 10 giá vé (nghìn đồng), có giá trùng. Hai hàm tìm trả <code>(vị trí từ 0 hoặc -1, số bước)</code>:</p>
+<ul>
+<li><code>linear_steps</code>: xem từng phần tử từ trái sang, mỗi phần tử đem so là một bước, gặp giá cần tìm thì dừng.</li>
+<li><code>binary_steps</code>: <code>lo = 0</code>, <code>hi = số phần tử</code>; lặp khi <code>lo &lt; hi</code> với <code>mid = (lo + hi) // 2</code>; <code>prices[mid] &lt; target</code> thì <code>lo = mid + 1</code>, ngược lại <code>hi = mid</code>. Mỗi vòng lặp là một bước.</li>
+</ul>
+<p><code>worst_case(n)</code> trả <code>n</code> giá 100, 110, 120, … và giá cần tìm lớn hơn giá cuối 5 đơn vị.</p>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem danh sách giá</strong>, cuối cùng <code>Có &lt;n&gt; chuyến</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Tìm một giá vé</strong> (1 đến 99999): in <code>Giá &lt;g&gt;: tuần tự &lt;kết quả&gt; sau &lt;a&gt; bước | nhị phân &lt;kết quả&gt; sau &lt;b&gt; bước</code>, kết quả là <code>vị trí &lt;i&gt;</code> (từ 1) hoặc <code>không có</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Bảng số bước ở trường hợp xấu nhất</strong>: nhập từ 2 đến 6 kích thước gấp đôi dần. Mỗi kích thước in <code>n = &lt;n&gt; | tuần tự &lt;a&gt; bước | nhị phân &lt;b&gt; bước</code>, rồi dòng <code>Gấp đôi n: tuần tự tăng &lt;r&gt; lần, nhị phân thêm &lt;d&gt; bước</code> tính từ hai dòng cuối.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Thoát</strong>: in <code>Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Giá vé phải là số nguyên từ 1 đến 99999</code>, <code>Cần từ 2 đến 6 kích thước</code>, <code>Kích thước đầu phải là số nguyên từ 1 đến 1000000</code>, <code>Mỗi kích thước phải gấp đôi kích thước trước: cần &lt;n&gt;</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== TRAVELOKA - ĐẾM BƯỚC TÌM GIÁ VÉ =====&#10;1. Xem danh sách giá&#10;2. Tìm một giá vé&#10;3. Bảng số bước ở trường hợp xấu nhất&#10;4. Thoát&#10;Chọn chức năng (1-4): 1&#10;Giá vé (nghìn đồng): 890 950 950 1120 1250 1250 1250 1490 1680 2150&#10;Có 10 chuyến&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Giá vé cần tìm: 1250&#10;Giá 1250: tuần tự vị trí 5 sau 5 bước | nhị phân vị trí 5 sau 4 bước&#10;&#10;[menu chính]&#10;Chọn chức năng (1-4): 2&#10;Giá vé cần tìm: 2150&#10;Giá 2150: tuần tự vị trí 10 sau 10 bước | nhị phân vị trí 10 sau 3 bước&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Giá trùng.</strong> Giá 1250 có ba chuyến: cả hai cách phải trả vị trí 5, không phải vị trí 6 hay 7.</p>
+<p><strong>Bẫy 2 — Không có giá.</strong> Giá 1000 nằm giữa hai giá: tuần tự đi hết 10 bước; nhị phân trả <code>không có</code>, không trả vị trí chèn.</p>
+<p><strong>Bẫy 3 — Danh sách rỗng, một phần tử.</strong> Rỗng: <code>(-1, 0)</code> ở cả hai cách.</p>
+<p><strong>Bẫy 4 — Tự viết vòng lặp.</strong> Không dùng <code>in</code>, <code>index</code>, <code>count</code>, module <code>bisect</code>: các hàm đó không đếm được bước.</p>
+<p><strong>Bẫy 5 — Kích thước lớn.</strong> Bảng đến 1.000.000 phần tử trong 3 giây; 20.000 lượt tìm nhị phân trong 2 giây.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng chạy tay <code>binary_steps</code> với giá 1250 và giá 1000 trên dữ liệu mẫu: <code>lo</code>, <code>hi</code>, <code>mid</code>, <code>prices[mid]</code>, nhánh đã chạy ở từng bước.</li>
+<li>Vì sao điều kiện <code>prices[mid] &lt; target</code> cho vị trí đầu tiên khi có giá trùng; nếu đổi thành <code>&lt;=</code> thì kết quả là gì.</li>
+<li>Từ bảng số bước của bạn ở 4 kích thước: độ phức tạp của mỗi cách và lý do; vì sao đếm bước cho kết luận giống nhau trên mọi máy còn đo thời gian thì không.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>dem_buoc.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH06</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-06</a> rồi chép các tệp vào kho: <code>dem_buoc.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

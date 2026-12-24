@@ -1,0 +1,50 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bảng test bốn dòng vẫn xanh khi hàm tính giá sỉ bị sửa nhầm &gt;= thành &gt;; bạn viết công cụ chấm điểm bảng test." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-13/minh_hoa.png" /></p>
+<p><em>Bảng test bốn dòng vẫn xanh khi hàm tính giá sỉ bị sửa nhầm &gt;= thành &gt;; bạn viết công cụ chấm điểm bảng test.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Cửa hàng bán sỉ tính tiền bằng <code>bulk_price(quantity, price)</code>: mua <strong>từ 10 món</strong> giảm 5%, <strong>từ 50 món</strong> giảm 10%, tiền làm tròn xuống (nghìn đồng). Hàm đã đúng, nhưng bảng test của nó "xanh" nói lên điều gì? Bảng bốn dòng của một đồng nghiệp cũng xanh, và vẫn xanh khi ai đó sửa nhầm <code>&gt;=</code> thành <code>&gt;</code>. Để biết một bảng test <strong>mạnh đến đâu</strong>, nhóm dùng năm <strong>bản lỗi cố ý</strong> (<code>MUTANTS</code>, có sẵn): mỗi bản là hàm đúng bị sửa sai một chỗ, đúng kiểu các lỗi mà năm nhóm biên của Lesson 01 nhắm tới. Bảng test mạnh là bảng làm <strong>mọi</strong> bản lỗi không đạt. Bạn viết công cụ chấm điểm bảng test và rút gọn bảng.</p>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Bảng test đi qua năm nhóm biên; với hàm có <strong>mốc</strong> (từ 10 món, từ 50 món), giá trị nằm đúng trên mốc và ngay dưới mốc là nơi lỗi nhầm <code>&gt;=</code> với <code>&gt;</code> lộ ra.</li>
+<li>Mỗi dòng của bảng là một test riêng; một dòng làm hàm báo lỗi cũng là một dòng không đạt.</li>
+<li>Bảng test "xanh" trên hàm đúng chỉ cho biết hàm qua được các dòng đã viết. Muốn biết bảng có đủ mạnh không, hãy chạy nó trên các bản sai và xem nó có chuyển sang đỏ không.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Mỗi dòng của bảng có dạng <code>((quantity, price), expected)</code>.</p>
+<p><strong>2.1. <code>killed_by(case, mutants)</code></strong>: list số thứ tự (từ 1) các bản lỗi mà dòng bắt được, tức là bản lỗi trả khác <code>expected</code> <strong>hoặc báo lỗi</strong>.</p>
+<p><strong>2.2. <code>survivors(cases, mutants)</code></strong>: list số thứ tự các bản lỗi không bị dòng nào bắt.</p>
+<p><strong>2.3. <code>score_line(cases, mutants)</code></strong>: <code>điểm đột biến &lt;bị bắt&gt;/&lt;tổng&gt; (&lt;phần trăm&gt;%), lọt: bản 1, bản 2</code> hoặc <code>lọt: không</code>; phần trăm làm tròn xuống.</p>
+<p><strong>2.4. <code>useless_rows(cases, mutants)</code></strong>: số thứ tự các dòng không bắt được bản lỗi nào.</p>
+<p><strong>2.5. <code>minimize(cases, mutants)</code></strong>: chọn bảng rút gọn theo cách <strong>tham lam</strong>: B1 trong các dòng, tìm dòng bắt được nhiều bản lỗi <strong>chưa bị bắt</strong> nhất; B2 nếu không dòng nào bắt thêm được thì dừng; B3 thêm dòng đó vào bảng rút gọn, đánh dấu các bản lỗi nó bắt, quay lại B1. Hòa thì lấy dòng <strong>đứng trước</strong>. Trả list số thứ tự theo <strong>thứ tự chọn</strong>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Bản lỗi báo lỗi.</strong> Một bản lỗi dừng vì <code>ZeroDivisionError</code> là bị bắt, không làm công cụ dừng.</p>
+<p><strong>Bẫy 2 — Dòng "vô dụng" với bộ bản lỗi này.</strong> Ba dòng của bảng tám dòng không bắt được bản nào. Chúng chưa chắc thừa (bộ bản lỗi chỉ có năm bản), nhưng không làm bảng mạnh hơn trước các lỗi đã biết.</p>
+<p><strong>Bẫy 3 — Lợi ích còn lại, không phải tổng.</strong> Ở B1 chỉ đếm các bản lỗi <strong>chưa bị bắt</strong>. Một dòng bắt ba bản đã bị bắt hết thì lợi ích bằng 0.</p>
+<p><strong>Bẫy 4 — Rỗng.</strong> Bảng rỗng: mọi bản lỗi đều lọt. Không có bản lỗi nào: điểm <code>0/0 (100%)</code>, bảng rút gọn rỗng. Không được chia cho 0.</p>
+<p><strong>Bẫy 5 — Điểm 100% chưa phải bảo đảm.</strong> Bảng rút gọn ba dòng vẫn đạt 5/5 nhưng mất các dòng thuộc nhóm "một phần tử" và "dưới mốc". Hãy ghi nhận xét của bạn về điều này trong phần phân tích.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python do_manh_bang_test.py</code> phải in ra đúng:</p>
+<pre><code>Bảng của đồng nghiệp: điểm đột biến 1/5 (20%), lọt: bản 1, bản 2, bản 3, bản 5&#10;Bảng tám dòng       : điểm đột biến 5/5 (100%), lọt: không&#10;  dòng 1 ((5, 20), 100) bắt []&#10;  dòng 2 ((10, 20), 190) bắt [1, 3]&#10;  dòng 3 ((9, 20), 180) bắt []&#10;  dòng 4 ((50, 20), 900) bắt [2, 4]&#10;  dòng 5 ((49, 20), 931) bắt [3]&#10;  dòng 6 ((0, 20), 0) bắt [5]&#10;  dòng 7 ((100, 10), 900) bắt [4]&#10;  dòng 8 ((1, 7), 7) bắt []&#10;Dòng không bắt được gì: [1, 3, 8]&#10;Bảng rút gọn gồm các dòng: [2, 4, 6]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của năm hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Với mỗi bản lỗi: tính tay một dòng dữ liệu bắt được nó và giải thích vì sao bảng của đồng nghiệp để lọt.</li>
+<li>Giải thuật <code>minimize</code> từng bước và lưu đồ; chạy tay trên bảng tám dòng, ghi lợi ích còn lại của từng dòng ở mỗi lượt chọn.</li>
+<li>Nhận xét: bảng rút gọn có nên thay bảng tám dòng không? Nêu một bản lỗi thứ sáu (tự nghĩ) mà bảng rút gọn để lọt nhưng bảng tám dòng bắt được, hoặc giải thích vì sao không có.</li>
+<li>Độ phức tạp của <code>minimize</code> theo số dòng r và số bản lỗi m.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>do_manh_bang_test.py</code>; được thêm hàm phụ. Không đổi tên, tham số, chuỗi thông báo; không sửa các phần ghi "Có sẵn", <code>MUTANTS</code>, <code>TABLE</code>, <code>WEAK</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python do_manh_bang_test.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 9 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở chỗ xử lý hòa và chỗ dừng của <code>minimize</code>.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex13</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-13">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-13</a> rồi chép các tệp vào kho: <code>do_manh_bang_test.py</code>, <code>test_do_manh_bang_test.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>do_manh_bang_test.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

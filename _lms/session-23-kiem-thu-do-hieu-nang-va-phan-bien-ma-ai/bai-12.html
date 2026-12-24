@@ -1,0 +1,52 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bốn bản mã do AI viết cho cùng một yêu cầu; phiếu phản biện cho biết bản nào giữ, sửa hay loại bỏ." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-12/minh_hoa.png" /></p>
+<p><em>Bốn bản mã do AI viết cho cùng một yêu cầu; phiếu phản biện cho biết bản nào giữ, sửa hay loại bỏ.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm báo cáo của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Bảng "Hàng bán chạy" cần hàm trả <code>k</code> số lượng bán cao nhất, từ cao xuống thấp. Bốn kỹ sư cùng nhờ trợ lý AI viết và nộp bốn bản <code>ai_best_a</code> đến <code>ai_best_d</code> (có sẵn trong tệp). Thay vì phản biện bằng tay từng bản, trưởng nhóm muốn một <strong>phiếu phản biện tự động</strong> chạy các bước của quy trình năm bước (Lesson 03): bước 2 là bảng test biên, bước 3 là đối chiếu với bản đối chứng <code>best_brute</code>, kèm kiểm tra tác dụng phụ, rồi đề xuất quyết định cho nhật ký giữ – sửa – loại bỏ.</p>
+<p>Yêu cầu của hàm cần phản biện: nhận list số lượng bán <code>sales</code> (chưa xếp) và <code>k</code>; trả <code>k</code> số lớn nhất, từ cao xuống thấp; <code>k</code> lớn hơn số mặt hàng thì trả tất cả; <code>k = 0</code> trả list rỗng; <strong>không sửa</strong> <code>sales</code>.</p>
+<p>Nhắc lại kiến thức (Lesson 03):</p>
+<ul>
+<li>Quy trình năm bước phản biện mã do AI sinh: B1 đọc hiểu; B2 chạy test biên theo năm nhóm; B3 đối chiếu với lời giải vét cạn trên dữ liệu ngẫu nhiên nhỏ; B4 kiểm tra độ phức tạp và chi phí ẩn; B5 ghi nhật ký giữ – sửa – loại bỏ.</li>
+<li>Mỗi bước bắt một loại lỗi khác nhau. Đối chiếu chỉ so <strong>kết quả trả về</strong>; <strong>tác dụng phụ</strong> (hàm sửa danh sách của người gọi) phải được kiểm tra riêng bằng cách so dữ liệu trước và sau lời gọi.</li>
+<li>Khi hàm đang phản biện có thể sửa dữ liệu, mỗi lời gọi phải nhận một <strong>bản sao</strong> <code>list(...)</code>; nếu không, lần gọi sau chạy trên dữ liệu đã hỏng.</li>
+<li>Mỗi quyết định trong nhật ký phải chỉ được vào một bằng chứng: một dòng test không đạt, một số bộ đối chiếu sai, hoặc một số đo.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>table_step(func, table)</code></strong>: list số thứ tự (từ 1) các dòng <code>((sales, k), expected)</code> không đạt. Hàm báo lỗi cũng là không đạt.</p>
+<p><strong>2.2. <code>compare_step(func, brute, cases)</code></strong>: số bộ <code>(sales, k)</code> làm <code>func</code> cho kết quả khác <code>brute</code>. <code>func</code> báo lỗi cũng tính là khác.</p>
+<p><strong>2.3. <code>side_effect_step(func, table)</code></strong>: list số thứ tự các dòng mà danh sách truyền cho hàm <strong>bị đổi</strong> sau lời gọi. Hàm báo lỗi vẫn được xét.</p>
+<p><strong>2.4. <code>decide(failed_rows, wrong, total, changed_rows)</code></strong>: <code>giữ</code> nếu cả ba kết quả đều sạch; <code>loại bỏ</code> nếu sai <strong>hơn nửa</strong> số bộ đối chiếu; còn lại là <code>sửa</code>.</p>
+<p><strong>2.5. <code>review(name, func, brute, table, cases)</code></strong>: năm dòng của phiếu, đúng mẫu ở kịch bản chạy thử.</p>
+<p>Bảng <code>TABLE</code> sáu dòng và hàm <code>make_cases</code> có sẵn.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Công cụ không được làm hỏng dữ liệu thử.</strong> Bản A xếp lại danh sách tại chỗ. Ở mọi bước, hàm đang phản biện chỉ được nhận <strong>bản sao</strong>; <code>TABLE</code> và <code>cases</code> phải còn nguyên sau khi chạy phiếu.</p>
+<p><strong>Bẫy 2 — Hàm báo lỗi.</strong> Bản B dừng vì <code>ValueError</code> khi <code>k</code> lớn hơn số mặt hàng. Phiếu ghi dòng đó là không đạt và chạy tiếp.</p>
+<p><strong>Bẫy 3 — Kết quả đúng, vẫn phải sửa.</strong> Bản A qua hết bảng test và đối chiếu; chỉ bước tác dụng phụ bắt được. Quyết định là <code>sửa</code>, không phải <code>giữ</code>.</p>
+<p><strong>Bẫy 4 — Biên của "hơn nửa".</strong> Sai 100 trên 200 bộ là <code>sửa</code>; sai 101 là <code>loại bỏ</code>. Bảng rỗng, 0 bộ đối chiếu: <code>giữ</code>.</p>
+<p><strong>Bẫy 5 — Tác dụng phụ trước khi báo lỗi.</strong> Một hàm xóa phần tử rồi mới báo lỗi vẫn phải được ghi là sửa dữ liệu.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python phieu_phan_bien.py</code> phải in ra đúng:</p>
+<pre><code>ai_best_a&#10;  B2 test biên: 6/6 dòng đạt&#10;  B3 đối chiếu: sai 0/200 bộ&#10;  tác dụng phụ: sửa dữ liệu ở dòng 4, 5, 6&#10;  quyết định: sửa&#10;ai_best_b&#10;  B2 test biên: 5/6 dòng đạt, không đạt: dòng 5&#10;  B3 đối chiếu: sai 54/200 bộ&#10;  tác dụng phụ: không&#10;  quyết định: sửa&#10;ai_best_c&#10;  B2 test biên: 3/6 dòng đạt, không đạt: dòng 4, 5, 6&#10;  B3 đối chiếu: sai 128/200 bộ&#10;  tác dụng phụ: không&#10;  quyết định: loại bỏ&#10;ai_best_d&#10;  B2 test biên: 6/6 dòng đạt&#10;  B3 đối chiếu: sai 0/200 bộ&#10;  tác dụng phụ: không&#10;  quyết định: giữ&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của năm hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Bước 1 (đọc hiểu) cho cả bốn bản AI: nói lại từng dòng làm gì; dự đoán trước mỗi bản sẽ vấp ở bước nào, rồi đối chiếu với phiếu.</li>
+<li>Với bản C: giải thích vì sao dòng 3 của bảng <code>([5, 5, 5], 2)</code> vẫn đạt, và <code>sorted(sales)[-0:]</code> trả về gì.</li>
+<li>Giải thuật <code>side_effect_step</code> từng bước (B1, B2, …) và lưu đồ.</li>
+<li>Nhật ký giữ – sửa – loại bỏ cho bốn bản: phần mã, quyết định, bằng chứng lấy từ phiếu; với bản phải sửa, ghi dòng sửa đề xuất.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân các hàm còn trống trong <code>phieu_phan_bien.py</code>; được thêm hàm phụ. Không đổi tên, tham số, chuỗi thông báo; không sửa các hàm ghi "Có sẵn" và <code>TABLE</code>; không dùng module <code>copy</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>python phieu_phan_bien.py</code> in đúng kịch bản; <code>pytest -q</code> xanh cả 6 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở chỗ tạo bản sao.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex12</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-12">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-12</a> rồi chép các tệp vào kho: <code>phieu_phan_bien.py</code>, <code>test_phieu_phan_bien.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>phieu_phan_bien.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

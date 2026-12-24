@@ -1,0 +1,57 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Bảng test hai dòng của đồng nghiệp để lọt cả bốn bản lỗi; bạn viết công cụ đánh giá bảng và một bảng test mới." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-09/minh_hoa.png" /></p>
+<p><em>Bảng test hai dòng của đồng nghiệp để lọt cả bốn bản lỗi; bạn viết công cụ đánh giá bảng và một bảng test mới.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Màn hình "Hàng sắp hết" gọi <code>low_stock(stock, threshold)</code>: <code>stock</code> là list các bộ <code>(mã hàng, số tồn)</code> theo thứ tự nhập, hàm trả list <strong>mã hàng có tồn nhỏ hơn ngưỡng</strong>, xếp theo mã tăng dần. Hàng tồn 0 (hết hẳn) cũng phải có mặt. Hàm đã viết đúng, nhưng bảng test của một đồng nghiệp chỉ có hai dòng "bình thường", nên bốn bản viết lại còn lỗi (<code>low_stock_v1</code> đến <code>low_stock_v4</code>, có sẵn trong tệp) đều lọt qua. Trưởng nhóm giao bạn hai việc: viết <strong>công cụ đánh giá một bảng test</strong> theo năm nhóm biên của Lesson 01, và viết <strong>một bảng test đủ mạnh</strong>.</p>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Dữ liệu làm lộ lỗi thường thuộc năm nhóm biên: rỗng, một phần tử, có phần tử trùng, đã xếp hoặc đảo ngược, phần tử không tồn tại. Viết test cho một hàm mới thì đi qua cả năm nhóm.</li>
+<li>Mỗi dòng của bảng test là một test riêng: một dòng không đạt hoặc làm hàm báo lỗi không được che các dòng sau.</li>
+<li>Bảng test "xanh" với hàm đúng chưa nói lên điều gì. Bảng tốt là bảng <strong>chuyển sang đỏ</strong> khi hàm bị viết sai, nên cách thử một bảng test là chạy nó trên các bản lỗi.</li>
+<li>Giá trị nằm <strong>đúng trên ngưỡng</strong> (ở đây: số tồn bằng <code>threshold</code>) là nơi các lỗi nhầm <code>&lt;</code> với <code>&lt;=</code> lộ ra.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Mỗi dòng của bảng có dạng <code>((stock, threshold), expected)</code>.</p>
+<p><strong>2.1. <code>groups_of(case)</code></strong>: list tên các nhóm biên mà dòng thuộc về, theo thứ tự của <code>GROUPS</code>:</p>
+<ul>
+<li><code>rỗng</code>: <code>stock</code> rỗng.</li>
+<li><code>một phần tử</code>: <code>stock</code> có đúng một dòng.</li>
+<li><code>có trùng</code>: có hai dòng cùng <strong>số tồn</strong>.</li>
+<li><code>đã xếp hoặc đảo ngược</code>: <code>stock</code> có từ hai dòng và các mã đang xếp tăng dần hoặc giảm dần.</li>
+<li><code>không tồn tại</code>: <code>stock</code> khác rỗng nhưng <code>expected</code> rỗng (không mã nào dưới ngưỡng).</li>
+</ul>
+<p><strong>2.2. <code>missing_groups(cases)</code></strong>: các nhóm chưa có dòng nào, theo thứ tự của <code>GROUPS</code>.</p>
+<p><strong>2.3. <code>first_kill(cases, func)</code></strong>: số thứ tự (từ 1) của dòng đầu tiên làm <code>func</code> trả khác <code>expected</code> <strong>hoặc báo lỗi</strong>; không có thì <code>None</code>. Hàm đang thử nhận <strong>bản sao</strong> của <code>stock</code>.</p>
+<p><strong>2.4. <code>table_report(cases, reference, buggy)</code></strong>: các dòng đánh giá đúng mẫu ở kịch bản chạy thử.</p>
+<p><strong>2.5. Bảng <code>CASES</code></strong> của bạn: từ 5 đến 8 dòng, đúng với <code>low_stock</code>, đủ năm nhóm biên, bắt được cả bốn bản lỗi.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Một dòng thuộc nhiều nhóm.</strong> <code>[("C", 6), ("B", 6), ("A", 6)]</code> với ngưỡng 5 thuộc ba nhóm cùng lúc. Một dòng có thể không thuộc nhóm nào.</p>
+<p><strong>Bẫy 2 — Hàm đang thử báo lỗi.</strong> Bản lỗi 3 dừng vì <code>ValueError</code> khi <code>stock</code> rỗng. Với <code>first_kill</code>, đó là một dòng bắt được lỗi, không phải lý do để công cụ dừng.</p>
+<p><strong>Bẫy 3 — Hàm đang thử sửa dữ liệu.</strong> Một hàm xóa sạch <code>stock</code> không được làm hỏng bảng test.</p>
+<p><strong>Bẫy 4 — Kết quả mong đợi ghi sai.</strong> Bảng có dòng sai với chính <code>low_stock</code> thì dòng đầu của báo cáo ghi <code>sai ở dòng k</code>; bảng như vậy không dùng được.</p>
+<p><strong>Bẫy 5 — Đủ nhóm chưa chắc đủ mạnh.</strong> Bảng có thể đủ năm nhóm mà vẫn để lọt bản lỗi 1 (nhầm <code>&lt;</code> với <code>&lt;=</code>) nếu không dòng nào có số tồn <strong>đúng bằng ngưỡng</strong>, hoặc lọt bản lỗi 4 nếu không có hàng tồn 0. Hãy tự tìm dữ liệu làm lộ từng bản lỗi.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python bang_test_ton_kho.py</code> phải in ra (phần "Bảng của bạn" có thể khác số dòng, nhưng không được có <code>LỌT</code> hay nhóm còn thiếu):</p>
+<pre><code>Bảng của đồng nghiệp:&#10;  2 dòng, bản đúng: đạt cả&#10;  nhóm còn thiếu: rỗng, một phần tử, có trùng, không tồn tại&#10;  bản lỗi 1: LỌT&#10;  bản lỗi 2: LỌT&#10;  bản lỗi 3: LỌT&#10;  bản lỗi 4: LỌT&#10;Bảng của bạn:&#10;  5 dòng, bản đúng: đạt cả&#10;  nhóm còn thiếu: không&#10;  bản lỗi 1: bị bắt ở dòng 3&#10;  bản lỗi 2: bị bắt ở dòng 4&#10;  bản lỗi 3: bị bắt ở dòng 1&#10;  bản lỗi 4: bị bắt ở dòng 4&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của bốn hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Đọc bốn bản lỗi: với mỗi bản, chỉ ra dòng lệnh sai, lỗi thuộc nhóm biên nào, và <strong>dữ liệu nhỏ nhất</strong> làm lộ lỗi.</li>
+<li>Thiết kế bảng <code>CASES</code>: bảng ghi từng dòng, nhóm biên của nó, bản lỗi nó bắt được, kết quả mong đợi tính tay.</li>
+<li>Giải thuật <code>first_kill</code> từng bước (B1, B2, …) và lưu đồ.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân bốn hàm còn trống và điền bảng <code>CASES</code> trong <code>bang_test_ton_kho.py</code>. Không đổi tên, tham số, chuỗi thông báo; không sửa các hàm ghi "Có sẵn" và bảng <code>WEAK</code>.</li>
+<li>Xử lý đủ 5 bẫy; <code>pytest -q</code> xanh cả 9 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích ở từng dòng của <code>CASES</code> (dòng thuộc nhóm nào, bắt bản lỗi nào).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex09</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-09">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-09</a> rồi chép các tệp vào kho: <code>bang_test_ton_kho.py</code>, <code>test_bang_test_ton_kho.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>bang_test_ton_kho.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,56 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Một dòng sai làm cả phiếu nhập kho bị bỏ mà không ai biết sai ở đâu; mỗi dòng sai phải báo đúng lỗi của nó." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-16/minh_hoa.png" /></p>
+<p><em>Một dòng sai làm cả phiếu nhập kho bị bỏ mà không ai biết sai ở đâu; mỗi dòng sai phải báo đúng lỗi của nó.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kho hàng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Chủ cửa hàng nhập kho bằng cách dán một phiếu từ Excel, mỗi dòng có dạng <code>mã hàng;số lượng;đơn giá</code>. Bản hiện tại chỉ cần một dòng sai là bỏ cả phiếu và báo "phiếu lỗi", không nói sai ở đâu. Bạn viết lại phần đọc phiếu: mỗi dòng sai phải <strong>báo đúng lỗi của nó</strong> (Lesson 01: kết quả đúng của một lời gọi có thể là một lỗi), và dựng <strong>bảng test cho các trường hợp phải báo lỗi</strong>.</p>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Có những lời gọi mà kết quả đúng là <strong>một lỗi</strong>. Test cho chúng dùng <code>pytest.raises(Loại lỗi, match=...)</code>: đạt khi khối lệnh báo đúng loại lỗi và lời báo khớp; không báo lỗi thì không đạt.</li>
+<li>Bắt <code>Exception</code> là quá rộng: lỗi gõ nhầm tên cũng làm test đạt. Luôn chờ đúng loại lỗi đã hẹn.</li>
+<li>Các trường hợp phải báo lỗi cũng gom được thành bảng bằng <code>parametrize</code>, mỗi dòng một kiểu dữ liệu sai.</li>
+</ul>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p><strong>2.1. <code>parse_line(line)</code></strong>: trả <code>(mã, số lượng, đơn giá)</code>. Các cột được bỏ khoảng trắng hai đầu; mã được đổi sang chữ hoa. Dòng sai thì báo <code>ValueError</code> với <strong>đúng một</strong> trong năm lời báo của <code>MESSAGES</code> (có sẵn), kiểm tra <strong>theo thứ tự</strong>:</p>
+<ol>
+<li>Tách theo dấu <code>;</code> không ra đúng 3 cột: <code>dòng phải có 3 cột</code>.</li>
+<li>Mã không phải <code>SP</code> kèm đúng hai chữ số: <code>mã hàng không hợp lệ</code>.</li>
+<li>Số lượng không chỉ gồm chữ số (kể cả rỗng, có dấu trừ, có dấu chấm): <code>số lượng phải là số nguyên</code>.</li>
+<li>Số lượng bằng 0: <code>số lượng phải lớn hơn 0</code>.</li>
+<li>Đơn giá không chỉ gồm chữ số: <code>đơn giá phải là số nguyên</code>. Đơn giá 0 hợp lệ (hàng tặng).</li>
+</ol>
+<p><strong>2.2. <code>read_receipt(lines)</code></strong>: trả <code>(items, errors)</code>: list các dòng hợp lệ đã đọc, và list <code>dòng k: &lt;lời báo lỗi&gt;</code> (k đếm từ 1). Một dòng sai không làm dừng các dòng sau.</p>
+<p><strong>2.3. <code>check_error_table(cases)</code></strong>: mỗi dòng của bảng là <code>(dòng phiếu, lời báo chờ đợi)</code>. Trả list số thứ tự (từ 1) các dòng <strong>không đạt</strong>: <code>parse_line</code> không báo <code>ValueError</code>, hoặc lời báo <strong>không đúng cả câu</strong>.</p>
+<p><strong>2.4. <code>coverage(cases)</code></strong>: từ điển có đủ năm lời báo của <code>MESSAGES</code>, giá trị là số dòng của bảng chờ lời báo đó.</p>
+<p><strong>2.5. Bảng <code>ERROR_CASES</code></strong> của bạn: 10 đến 16 dòng, mọi dòng đạt, <strong>mỗi lời báo có ít nhất 2 dòng thuộc hai kiểu sai khác nhau</strong>, không có hai dòng phiếu giống nhau.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Một dòng có nhiều chỗ sai.</strong> <code>AB1;x;y</code> sai cả mã, số lượng, đơn giá: chỉ báo lỗi đầu tiên theo thứ tự kiểm tra, tức là lỗi mã.</p>
+<p><strong>Bẫy 2 — Khoảng trắng và chữ thường.</strong> <code>sp07 ; 12 ; 0</code> hợp lệ và cho <code>("SP07", 12, 0)</code>.</p>
+<p><strong>Bẫy 3 — Số có dấu.</strong> <code>-3</code> và <code>2.5</code> không chỉ gồm chữ số: báo lỗi "phải là số nguyên", không phải "lớn hơn 0". <code>000</code> là số 0.</p>
+<p><strong>Bẫy 4 — Dòng rỗng và cột rỗng.</strong> Dòng rỗng tách ra một cột: lỗi số cột. <code>SP01;5;</code> có ba cột, cột đơn giá rỗng: lỗi đơn giá.</p>
+<p><strong>Bẫy 5 — Bảng test cũng có thể sai.</strong> <code>check_error_table</code> phải bắt được dòng chờ nhầm lời báo, và dòng hợp lệ bị đưa nhầm vào bảng lỗi.</p>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python dong_nhap_kho.py</code> phải in ra (dòng "Bảng lỗi của bạn" có thể khác số dòng, nhưng danh sách không đạt phải rỗng và mỗi lời báo có ít nhất 2 dòng):</p>
+<pre><code>[('SP01', 5, 20), ('SP07', 12, 0)]&#10;dòng 3: số lượng phải lớn hơn 0&#10;dòng 4: mã hàng không hợp lệ&#10;dòng 5: số lượng phải là số nguyên&#10;dòng 6: dòng phải có 3 cột&#10;dòng 7: đơn giá phải là số nguyên&#10;Bảng lỗi của bạn: 12 dòng, không đạt: []&#10;[2, 2, 2, 3, 3]&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của bốn hàm trong trường hợp thường và trong từng bẫy.</li>
+<li>Giải thuật <code>parse_line</code> từng bước (B1, B2, …) và lưu đồ năm điểm kiểm tra.</li>
+<li>Bảng thiết kế <code>ERROR_CASES</code>: mỗi dòng ghi kiểu sai, lời báo chờ đợi, và vì sao các lời báo đứng trước nó không bị kích hoạt.</li>
+<li>Viết lại ba dòng của bảng dưới dạng test pytest dùng <code>parametrize</code> và <code>pytest.raises(ValueError, match=...)</code> (ghi vào <code>PHAN_TICH.md</code>); giải thích vì sao không dùng <code>pytest.raises(Exception)</code>.</li>
+<li>Nêu một bản <code>parse_line</code> viết sai thứ tự kiểm tra và dòng trong bảng của bạn bắt được nó.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân bốn hàm còn trống và điền bảng <code>ERROR_CASES</code> trong <code>dong_nhap_kho.py</code>. Không đổi tên, tham số, lời báo; không sửa <code>MESSAGES</code>; không dùng <code>try ... except</code> để dò kiểu số trong <code>parse_line</code>, hãy dùng các phương thức của chuỗi.</li>
+<li>Xử lý đủ 5 bẫy; <code>pytest -q</code> xanh cả 32 test có sẵn.</li>
+<li>Mã sạch, tên biến theo snake_case, có chú thích kiểu sai ở từng dòng của <code>ERROR_CASES</code>.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex16</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-16">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-16</a> rồi chép các tệp vào kho: <code>dong_nhap_kho.py</code>, <code>test_dong_nhap_kho.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>dong_nhap_kho.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

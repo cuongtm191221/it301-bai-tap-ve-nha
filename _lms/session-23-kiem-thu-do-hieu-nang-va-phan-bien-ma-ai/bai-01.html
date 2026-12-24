@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Bảng test năm dòng chỉ chạy ba dòng rồi dừng; thêm một dòng danh sách rỗng thì cả công cụ dừng vì lỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-01/minh_hoa.png" /></p>
+<p><em>Bảng test năm dòng chỉ chạy ba dòng rồi dừng; thêm một dòng danh sách rỗng thì cả công cụ dừng vì lỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Màn hình bán hàng tìm một mã hàng trong danh sách mã đã xếp của kệ bằng tìm kiếm nhị phân. Trước khi phát hành, mỗi hàm phải qua một <strong>bảng test</strong>: mỗi dòng gồm bộ tham số và kết quả mong đợi. Nhóm có công cụ nội bộ <code>run_table(func, cases)</code> làm đúng việc của <code>pytest.mark.parametrize</code> (Lesson 01) để chạy bảng ngay trong ứng dụng quản trị. Đặc tả:</p>
+<ul>
+<li>Đầu vào: hàm cần kiểm thử và bảng <code>cases</code>, mỗi dòng là <code>(args, expected)</code> với <code>args</code> là tuple tham số.</li>
+<li>Đầu ra: list các dòng chữ, mỗi dòng của bảng một dòng kết quả, <strong>đánh số từ 1</strong>, dòng cuối là tổng kết <code>&lt;số không đạt&gt; failed, &lt;số đạt&gt; passed</code>.</li>
+<li>Giải thuật: B1 lấy dòng kế tiếp, hết dòng thì ghi tổng kết; B2 gọi hàm với các tham số của dòng; B3 kết quả bằng mong đợi thì ghi <code>dòng k: đạt</code>, khác thì ghi <code>dòng k: không đạt, trả ..., mong đợi ...</code>; hàm <strong>báo lỗi</strong> thì ghi <code>dòng k: lỗi &lt;tên loại lỗi&gt;</code> và tính là không đạt; B4 <strong>quay lại B1</strong>: một dòng không đạt không được che các dòng sau.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp) chạy bảng sáu dòng thuộc các nhóm biên (rỗng, một phần tử, đầu, cuối, giữa, không tồn tại) trên <code>find_product_v1</code>, bản còn lỗi đang chờ kiểm thử: trước là năm dòng cuối, sau là cả sáu dòng, cuối cùng là dòng tổng kết của bản đã sửa <code>find_product</code>.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>dòng 1: đạt&#10;dòng 2: đạt&#10;dòng 3: không đạt, trả None, mong đợi 3&#10;dòng 4: đạt&#10;dòng 5: đạt&#10;1 failed, 4 passed&#10;---&#10;dòng 1: lỗi IndexError&#10;dòng 2: đạt&#10;dòng 3: đạt&#10;dòng 4: không đạt, trả None, mong đợi 3&#10;dòng 5: đạt&#10;dòng 6: đạt&#10;2 failed, 4 passed&#10;---&#10;0 failed, 6 passed&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm kiểm thử phản ánh về <code>run_table</code>:</p>
+<ul>
+<li>Bảng năm dòng báo <code>1 failed, 2 passed</code>: hai dòng cuối không hề được chạy, nên không ai biết chúng đạt hay không.</li>
+<li>Số dòng trong báo cáo lệch với số dòng trong bảng: dòng đầu tiên của bảng được ghi là "dòng 0".</li>
+<li>Thêm dòng danh sách rỗng vào đầu bảng thì cả công cụ dừng với <code>IndexError</code>, không in được dòng kết quả nào.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 01):</p>
+<ul>
+<li>Với <code>parametrize</code>, mỗi dòng của bảng là một test riêng: một dòng không đạt không làm dừng các dòng sau.</li>
+<li>Một dòng làm hàm báo lỗi ngoài ý muốn cũng là một dòng không đạt, và phải được báo kèm loại lỗi.</li>
+<li>Bảng test đi qua năm nhóm biên; nhóm "rỗng" thường làm lộ lỗi chỉ số.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>chay_bang_test.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def find_product(codes, code):&#10;    # Có sẵn. Bản đã sửa: tìm nhị phân mã hàng trong list đã xếp, trả vị trí hoặc None.&#10;    lo, hi = 0, len(codes) - 1&#10;    while lo &lt;= hi:&#10;        mid = (lo + hi) // 2&#10;        if codes[mid] == code:&#10;            return mid&#10;        elif codes[mid] &lt; code:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid - 1&#10;    return None&#10;&#10;&#10;def find_product_v1(codes, code):&#10;    # Có sẵn. Bản đang kiểm thử, còn lỗi: KHÔNG sửa hàm này, nó là dữ liệu để thử run_table.&#10;    if codes[0] == code:&#10;        return 0&#10;    lo, hi = 0, len(codes) - 1&#10;    while lo &lt; hi:&#10;        mid = (lo + hi) // 2&#10;        if codes[mid] == code:&#10;            return mid&#10;        elif codes[mid] &lt; code:&#10;            lo = mid + 1&#10;        else:&#10;            hi = mid - 1&#10;    return None&#10;&#10;&#10;def run_table(func, cases):&#10;    # Chạy từng dòng (args, expected) của bảng; trả list dòng kết quả, dòng cuối là tổng kết.&#10;    lines = []&#10;    failed = 0&#10;    for number, (args, expected) in enumerate(cases):&#10;        actual = func(*args)&#10;        if actual == expected:&#10;            lines.append(f&quot;dòng {number}: đạt&quot;)&#10;        else:&#10;            failed += 1&#10;            lines.append(f&quot;dòng {number}: không đạt, trả {actual!r}, mong đợi {expected!r}&quot;)&#10;            break&#10;    lines.append(f&quot;{failed} failed, {len(lines) - failed} passed&quot;)&#10;    return lines&#10;&#10;&#10;SHELF = [&quot;A1&quot;, &quot;B2&quot;, &quot;C3&quot;, &quot;D4&quot;]&#10;TABLE = [&#10;    (([], &quot;A1&quot;), None),&#10;    (([&quot;A1&quot;], &quot;A1&quot;), 0),&#10;    ((SHELF, &quot;A1&quot;), 0),&#10;    ((SHELF, &quot;D4&quot;), 3),&#10;    ((SHELF, &quot;B2&quot;), 1),&#10;    ((SHELF, &quot;Z9&quot;), None),&#10;]&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    for line in run_table(find_product_v1, TABLE[1:]):&#10;        print(line)&#10;    print(&quot;---&quot;)&#10;    for line in run_table(find_product_v1, TABLE):&#10;        print(line)&#10;    print(&quot;---&quot;)&#10;    print(run_table(find_product, TABLE)[-1])&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>dòng 0: đạt&#10;dòng 1: đạt&#10;dòng 2: không đạt, trả None, mong đợi 3&#10;1 failed, 2 passed&#10;---&#10;Traceback (most recent call last):&#10;  ...&#10;    if codes[0] == code:&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: bảng năm dòng dừng ở dòng không đạt đầu tiên và đánh số từ 0; bảng sáu dòng làm chương trình dừng vì lỗi của hàm đang kiểm thử lọt ra ngoài <code>run_table</code>. Hai hàm <code>find_product</code> và <code>find_product_v1</code> là dữ liệu thử, lỗi cần sửa nằm trong <code>run_table</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>run_table(find_product_v1, TABLE[1:])</code> trên mã hiện tại: ghi giá trị <code>number</code>, kết quả gọi hàm và dòng được ghi ở từng vòng lặp; vòng lặp kết thúc ở đâu, vì sao?</li>
+<li>Lệnh nào làm các dòng sau dòng không đạt không được chạy? Lỗi này trái với bước nào của giải thuật?</li>
+<li>Vì sao dòng đầu của bảng bị ghi là "dòng 0"? Sửa ở đâu?</li>
+<li>Vì sao dòng <code>([], "A1")</code> làm cả chương trình dừng? <code>find_product_v1</code> báo lỗi ở dòng lệnh nào? Sau khi sửa, <code>run_table</code> ghi gì cho dòng này?</li>
+<li>Sau khi bỏ lệnh dừng, biểu thức tính số dòng đạt trong dòng tổng kết còn đúng không? Giải thích bằng bảng sáu dòng.</li>
+<li>Trong hai dòng không đạt của bảng sáu dòng, dòng nào thuộc nhóm biên nào? Mỗi dòng chỉ ra lỗi gì của <code>find_product_v1</code>?</li>
+<li>Ghi năm bảng thử cho <code>run_table</code>: bảng rỗng; mọi dòng đạt; mọi dòng không đạt; có dòng báo lỗi ở giữa; kết quả là chuỗi. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>run_table</code> trong <code>chay_bang_test.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi thông báo.</li>
+<li>Không sửa <code>find_product</code>, <code>find_product_v1</code>, bảng <code>TABLE</code> và đoạn chạy thử.</li>
+<li>Chạy <code>python chay_bang_test.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 7 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex01</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-01">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-01</a> rồi chép các tệp vào kho: <code>chay_bang_test.py</code>, <code>test_chay_bang_test.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>chay_bang_test.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

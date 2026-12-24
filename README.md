@@ -24,6 +24,8 @@ Kho này chứa tệp khởi đầu và test của bài tập về nhà. Mỗi b
 | `session-20-thuc-hanh-cli/` | Session 20 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
 | `session-21-ky-thuat-tren-cau-truc-tuyen-tinh/` | Session 21: Kỹ thuật giải thuật trên cấu trúc tuyến tính | 20 bài: `bai-01` … `bai-20` |
 | `session-22-thuc-hanh-cli/` | Session 22 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
+| `session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/` | Session 23: Kiểm thử, đo hiệu năng và phản biện mã AI | 20 bài: `bai-01` … `bai-20` |
+| `session-24-thuc-hanh-cli/` | Session 24 (thực hành): 10 bài ứng dụng CLI | 10 bài: `bai-01` … `bai-10` |
 
 ## Cách làm và nộp một bài
 

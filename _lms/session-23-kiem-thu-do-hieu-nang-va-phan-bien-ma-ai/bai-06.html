@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Công cụ thu nhỏ trả về ba hóa đơn, trong khi chỉ cần hai hóa đơn cùng giá trị là đủ làm lộ lỗi." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-06/minh_hoa.png" /></p>
+<p><em>Công cụ thu nhỏ trả về ba hóa đơn, trong khi chỉ cần hai hóa đơn cùng giá trị là đủ làm lộ lỗi.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm kiểm thử của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Báo cáo cuối ca cộng giá trị (nghìn đồng) các hóa đơn của ca. Bản mới <code>revenue_fast</code> bị phép đối chiếu với <code>revenue_brute</code> bắt lỗi trên một ca có sáu hóa đơn. Sáu hóa đơn còn khó chạy tay, nên nhóm dùng công cụ <strong>thu nhỏ bộ dữ liệu</strong> (Lesson 02) trước khi tìm nguyên nhân. Đặc tả:</p>
+<ul>
+<li><code>shrink(data, fails)</code>: <code>data</code> là list, <code>fails(list)</code> trả <code>True</code> nếu list đó làm lộ lỗi. Giải thuật: B1 lần lượt <strong>từ trái sang</strong>, thử bỏ một phần tử; B2 nếu bản ngắn hơn <strong>vẫn làm lộ lỗi</strong> thì giữ bản ngắn hơn và <strong>quay lại B1 từ vị trí đầu</strong>; B3 đi hết một lượt mà bỏ phần tử nào cũng hết lỗi thì dừng, trả bản hiện có. Kết quả là bộ <strong>nhỏ nhất</strong>: bỏ thêm bất kỳ phần tử nào cũng hết lỗi. Không sửa list của người gọi.</li>
+<li><code>shrink_report(data, fails)</code>: trả <code>&lt;bộ gốc&gt; → &lt;bộ nhỏ nhất&gt; (bỏ k phần tử)</code>. Nếu chính bộ gốc không làm lộ lỗi thì trả <code>&lt;bộ gốc&gt;: bộ này không làm lộ lỗi</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp): thu nhỏ ca sáu hóa đơn <code>[120, 85, 120, 60, 85, 300]</code>; ca <code>[55, 55, 70, 70]</code>; ca <code>[0, 40, 0]</code> (hai hóa đơn 0 đồng của hàng tặng, không làm lộ lỗi); cuối cùng in lại ca ban đầu.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>[85, 85]&#10;[120, 85, 120, 60, 85, 300] → [85, 85] (bỏ 4 phần tử)&#10;[55, 55, 70, 70] → [70, 70] (bỏ 2 phần tử)&#10;[0, 40, 0]: bộ này không làm lộ lỗi&#10;[120, 85, 120, 60, 85, 300]&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Nhóm kiểm thử phản ánh về <code>shrink</code>:</p>
+<ul>
+<li>Ca sáu hóa đơn thu nhỏ còn <code>[85, 60, 85]</code>. Một kỹ sư chạy tay thì thấy bỏ hóa đơn 60 đi lỗi vẫn còn: kết quả chưa phải bộ nhỏ nhất.</li>
+<li>Ca <code>[55, 55, 70, 70]</code> thu nhỏ còn ba hóa đơn, trong khi hai hóa đơn là đủ làm lộ lỗi.</li>
+<li>Ca <code>[0, 40, 0]</code> không làm lộ lỗi nhưng báo cáo vẫn ghi "bỏ 0 phần tử", làm người đọc tưởng đó là bộ sai nhỏ nhất.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 02):</p>
+<ul>
+<li>Thu nhỏ: thử bỏ từng phần tử; hai hàm vẫn khác nhau thì giữ bản ngắn hơn <strong>và làm lại</strong>, đến khi bỏ phần tử nào cũng hết sai.</li>
+<li>Sau khi bỏ một phần tử, vị trí của các phần tử phía sau đều lùi một bước; đi tiếp với chỉ số cũ sẽ bỏ sót phần tử.</li>
+<li>Bộ đã thu nhỏ được thêm vào bảng test biên.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>thu_nho.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def revenue_brute(amounts):&#10;    # Có sẵn. Bản đối chứng: tổng doanh thu của ca là tổng mọi hóa đơn.&#10;    total = 0&#10;    for amount in amounts:&#10;        total += amount&#10;    return total&#10;&#10;&#10;def revenue_fast(amounts):&#10;    # Có sẵn. Bản đang kiểm thử, còn lỗi: KHÔNG sửa hàm này.&#10;    return sum(set(amounts))&#10;&#10;&#10;def fails(amounts):&#10;    # Có sẵn. True nếu bộ hóa đơn này làm hai hàm cho kết quả khác nhau.&#10;    return revenue_fast(amounts) != revenue_brute(amounts)&#10;&#10;&#10;def shrink(data, fails):&#10;    # Thu nhỏ list data: bỏ thử từng phần tử từ trái sang; bản ngắn hơn vẫn lộ lỗi thì giữ và làm lại từ đầu.&#10;    for k in range(len(data)):&#10;        smaller = data[:k] + data[k + 1:]&#10;        if fails(smaller):&#10;            data = smaller&#10;    return data&#10;&#10;&#10;def shrink_report(data, fails):&#10;    # Dòng báo cáo thu nhỏ; bộ không làm lộ lỗi thì báo rõ.&#10;    small = shrink(data, fails)&#10;    return f&quot;{data} → {small} (bỏ {len(data) - len(small)} phần tử)&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    shift = [120, 85, 120, 60, 85, 300]&#10;    print(shrink(shift, fails))&#10;    print(shrink_report(shift, fails))&#10;    print(shrink_report([55, 55, 70, 70], fails))&#10;    print(shrink_report([0, 40, 0], fails))&#10;    print(shift)&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>[85, 60, 85]&#10;[120, 85, 120, 60, 85, 300] → [85, 60, 85] (bỏ 3 phần tử)&#10;[55, 55, 70, 70] → [55, 70, 70] (bỏ 1 phần tử)&#10;[0, 40, 0] → [0, 40, 0] (bỏ 0 phần tử)&#10;[120, 85, 120, 60, 85, 300]&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: hai ca đầu phải thu nhỏ còn đúng hai hóa đơn cùng giá trị; ca <code>[0, 40, 0]</code> phải được báo là không làm lộ lỗi. Ba hàm có sẵn không đổi, nên lỗi nằm trong <code>shrink</code> và <code>shrink_report</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Chạy tay <code>shrink</code> hiện tại trên <code>[120, 85, 120, 60, 85, 300]</code>: với từng <code>k</code>, ghi <code>data</code> trước khi bỏ, bản <code>smaller</code>, giá trị <code>fails(smaller)</code> và <code>data</code> sau đó.</li>
+<li>Sau khi <code>data</code> được thay bằng bản ngắn hơn ở <code>k = 0</code>, phần tử ở vị trí nào không bao giờ được thử bỏ? Lỗi này trái với bước nào của giải thuật?</li>
+<li>Vì sao với <code>k = 4</code> và <code>k = 5</code> mã hiện tại không báo lỗi chỉ số dù <code>data</code> chỉ còn ba phần tử? Khi đó <code>smaller</code> là gì?</li>
+<li>Chạy tay giải thuật đúng trên cùng dữ liệu: ghi từng lần bỏ thành công cho tới bộ nhỏ nhất. Cần bao nhiêu lượt quay lại đầu?</li>
+<li>Bộ nhỏ nhất cho biết gì về lỗi của <code>revenue_fast</code>? Vì sao ca <code>[0, 40, 0]</code> có hai hóa đơn trùng giá trị mà không làm lộ lỗi?</li>
+<li>Vì sao <code>shrink</code> không được sửa list của người gọi? Chỉ ra phép toán trong lời giải bảo đảm điều đó.</li>
+<li>Với list n phần tử, <code>fails</code> được gọi nhiều nhất khoảng bao nhiêu lần? Viết theo n.</li>
+<li>Ghi năm bộ thử cho <code>shrink</code>: bộ đã nhỏ nhất; bộ không lộ lỗi; list rỗng; điều kiện "tổng từ 10 trở lên" với <code>[9, 1, 1, 9]</code>; điều kiện "có số 7". Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>shrink</code> và <code>shrink_report</code> trong <code>thu_nho.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi thông báo.</li>
+<li>Không sửa ba hàm có sẵn và đoạn chạy thử.</li>
+<li>Chạy <code>python thu_nho.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex06</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-06">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-06</a> rồi chép các tệp vào kho: <code>thu_nho.py</code>, <code>test_thu_nho.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>thu_nho.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

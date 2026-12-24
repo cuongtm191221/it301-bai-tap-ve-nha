@@ -1,0 +1,60 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Hàm tra cước của Viettel chạy lâu dần khi số thuê bao trong lô tăng gấp đôi" src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-24-thuc-hanh-cli/bai-05/minh_hoa.png" /></p>
+<p><em>Hàm tra cước của Viettel chạy lâu dần khi số thuê bao trong lô tăng gấp đôi</em></p>
+<p>Nhóm tính cước của <strong>Viettel</strong> đo một hàm tra cước ở các lô 1.000, 2.000, 4.000 và 8.000 thuê bao: 2,1 ms; 8,3 ms; 33,5 ms; 133 ms. Lô thật cuối tháng có 64.000 thuê bao. Câu hỏi cần trả lời: <strong>khi n gấp đôi thì thời gian tăng mấy lần</strong>, và lô 64.000 mất bao lâu.</p>
+<p>Chị Lan cần một công cụ tính <strong>tỉ lệ</strong> giữa hai dòng liền nhau, kết luận nhóm độ phức tạp, cảnh báo khi số đo dao động và dự đoán thời gian ở kích thước lớn hơn.</p>
+<p>Bạn xây dựng <strong>"Viettel Timing Table CLI"</strong>.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Dữ liệu mẫu <code>make_rows()</code> gồm 4 dòng <code>(n, thời gian ms)</code>. Kết luận của <code>guess</code> theo tỉ lệ trung bình:</p>
+<ul>
+<li><p>dưới 1.5: <strong><code>O(1) hoặc O(log n)</code></strong></p></li>
+<li><p>từ 1.5 đến dưới 3: <strong><code>O(n) hoặc O(n log n)</code></strong></p></li>
+<li><p>từ 3 đến dưới 6: <strong><code>O(n²)</code></strong></p></li>
+<li><p>từ 6 trở lên: <strong><code>O(n³) hoặc lớn hơn</code></strong></p></li>
+</ul>
+<ul>
+<li>
+<p><strong>Chức năng 1 — Xem bảng số đo</strong>: mỗi dòng <code>&lt;k&gt;. n = &lt;n&gt; | &lt;thời gian&gt; | tỉ lệ &lt;r&gt;</code> (dòng đầu ghi <code>-</code>, tỉ lệ 2 chữ số thập phân), cuối cùng <code>Có &lt;n&gt; dòng số đo</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 2 — Thêm số đo</strong>: nhập <code>&lt;n&gt; &lt;thời gian ms&gt;</code>; phần thập phân được viết dấu phẩy; n phải <strong>gấp đôi</strong> n của dòng cuối (bảng trống nhận n bất kỳ). In <code>Đã thêm dòng &lt;k&gt;: n = &lt;n&gt;, &lt;thời gian&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 3 — Kết luận độ phức tạp</strong> (cần ít nhất 3 dòng): in <code>Tỉ lệ trung bình &lt;r&gt;: &lt;kết luận&gt;</code>; nếu tỉ lệ lớn nhất và nhỏ nhất chênh nhau quá 0.5 thì in thêm <code>Cảnh báo: các tỉ lệ chênh nhau &lt;d&gt;, nên đo lại</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 4 — Dự đoán thời gian</strong> ở n dòng cuối nhân 2, 4, 8, …: thời gian dòng cuối nhân tỉ lệ trung bình mũ số lần gấp đôi. In <code>Dự đoán n = &lt;n&gt;: &lt;thời gian&gt; (tỉ lệ trung bình &lt;r&gt;, gấp đôi &lt;j&gt; lần)</code>.</p>
+</li>
+<li>
+<p><strong>Chức năng 5 — Xóa bảng</strong>: in <code>Đã xóa bảng số đo</code>. <strong>Chức năng 6 — Thoát</strong>: in <code>Bảng có &lt;n&gt; dòng số đo. Tạm biệt!</code>.</p>
+</li>
+</ul>
+<p>Thông báo lỗi (in sau <code>Lỗi:</code>): <code>Số đo gồm kích thước và thời gian (ms)</code>, <code>Kích thước phải là số nguyên từ 1 đến 100000000</code>, <code>Thời gian phải là số lớn hơn 0 và không quá 3600000</code>, <code>Kích thước phải gấp đôi dòng trước: cần &lt;n&gt;</code>, <code>Cần ít nhất 3 dòng số đo</code>, <code>Kích thước dự đoán phải bằng &lt;n dòng cuối&gt; nhân 2, 4, 8, ...</code>.</p>
+<p>Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, <code>[menu chính]</code> là menu được in lại):</p>
+<pre><code>===== VIETTEL - BẢNG SỐ ĐO HÀM TRA CƯỚC =====&#10;1. Xem bảng số đo&#10;2. Thêm số đo&#10;3. Kết luận độ phức tạp&#10;4. Dự đoán thời gian&#10;5. Xóa bảng để đo hàm khác&#10;6. Thoát&#10;Chọn chức năng (1-6): 1&#10;1. n = 1000 | 2.1 ms | tỉ lệ -&#10;2. n = 2000 | 8.3 ms | tỉ lệ 3.95&#10;3. n = 4000 | 33.5 ms | tỉ lệ 4.04&#10;4. n = 8000 | 133.0 ms | tỉ lệ 3.97&#10;Có 4 dòng số đo&#10;&#10;[menu chính]&#10;Chọn chức năng (1-6): 3&#10;Tỉ lệ trung bình 3.99: O(n²)&#10;&#10;[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Chưa đủ số đo.</strong> Dưới 3 dòng: chưa kết luận, chưa dự đoán.</p>
+<p><strong>Bẫy 2 — Kích thước không gấp đôi.</strong> Sau dòng 16.000 mà nhập 30.000: từ chối, nêu kích thước cần nhập.</p>
+<p><strong>Bẫy 3 — Số đo dao động.</strong> Ba tỉ lệ 2,11; 1,95; 3,78 có trung bình 2,61 nhưng chênh nhau 1,84: vẫn in kết luận, kèm cảnh báo.</p>
+<p><strong>Bẫy 4 — Đúng mốc.</strong> Tỉ lệ đúng bằng 1.5, 3, 6 thuộc nhóm phía trên.</p>
+<p><strong>Bẫy 5 — Thời gian sai.</strong> <code>0</code>, số âm, chữ, <code>nan</code>: từ chối, bảng không đổi.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p><strong>(1) Phân tích và thiết kế (viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).</li>
+<li>Bảng chạy tay: ba tỉ lệ của dữ liệu mẫu, tỉ lệ trung bình, kết luận, thời gian dự đoán ở 16.000 và 64.000 (ghi phép tính).</li>
+<li>Vì sao gấp đôi n mà thời gian tăng khoảng 4 lần thì hàm là O(n²).</li>
+<li>Vì sao không kết luận từ một số đo; ba nguyên nhân làm tỉ lệ dao động khi đo thật và cách giảm.</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết các hàm trong <code>bang_do.py</code> (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong <code>main.py</code>. Hàm nghiệp vụ không gọi <code>input()</code>, <code>print()</code>.</li>
+<li>Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.</li>
+<li><code>python kiem_tra.py</code> đạt cả 4 mục (mục cuối tự chạy <code>main.py</code>, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo kho GitHub riêng, đặt tên <code>[Tên Lớp]_IT301_Session24_TH05</code>. Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-24-thuc-hanh-cli/bai-05</a> rồi chép các tệp vào kho: <code>bang_do.py</code>, <code>main.py</code>, <code>kiem_tra.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Mức AI: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,59 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Hàm quét tuần tự O(n) bị báo cáo ghi tỉ lệ 2, 4, 8 và kết luận O(n²)." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-04/minh_hoa.png" /></p>
+<p><em>Hàm quét tuần tự O(n) bị báo cáo ghi tỉ lệ 2, 4, 8 và kết luận O(n²).</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm hiệu năng của KiotViet, phần mềm quản lý bán hàng cho cửa hàng bán lẻ.</p>
+<p>Trước mỗi bản phát hành, nhóm đo các hàm xử lý danh mục hàng ở bốn kích thước gấp đôi dần (1.000, 2.000, 4.000, 8.000 mã hàng) và ghi lại bảng <code>(n, mili giây)</code>. Công cụ <code>doc_ti_le.py</code> đọc bảng đó và viết dòng nhận định cho báo cáo độ phức tạp (Lesson 04). Đặc tả:</p>
+<ul>
+<li><code>ratios(rows)</code>: list tỉ lệ thời gian của mỗi dòng so với <strong>dòng ngay trước</strong>. Bảng có ít hơn hai dòng thì trả list rỗng.</li>
+<li><code>guess(ratio)</code>: tỉ lệ nhỏ hơn 1.5 là <code>O(1) hoặc O(log n)</code>; từ 1.5 đến dưới 3 là <code>O(n) hoặc O(n log n)</code>; từ 3 trở lên là <code>O(n²)</code>.</li>
+<li><code>verdict(rows)</code>: trả <code>tỉ lệ [...] → &lt;độ phức tạp&gt;</code>, các tỉ lệ làm tròn một chữ số, độ phức tạp lấy theo <strong>tỉ lệ cuối cùng</strong> (kích thước lớn nhất, ít bị nhiễu nhất). Chưa có tỉ lệ nào thì trả <code>chưa đủ số đo (cần ít nhất 2 kích thước)</code>.</li>
+</ul>
+<p>Kịch bản kiểm tra (đoạn cuối tệp) đọc ba bảng số đo của nhóm: quét tuần tự tìm một mã, so từng cặp tìm mã lặp, tìm nhị phân trên danh mục đã xếp; và một bảng mới đo được một kích thước.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>quét tuần tự : tỉ lệ [2.0, 2.0, 2.0] → O(n) hoặc O(n log n)&#10;so từng cặp  : tỉ lệ [4.0, 4.1, 4.0] → O(n²)&#10;tìm nhị phân : tỉ lệ [1.0, 1.2, 1.0] → O(1) hoặc O(log n)&#10;mới đo một cỡ: chưa đủ số đo (cần ít nhất 2 kích thước)&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Trưởng nhóm phản ánh về báo cáo tuần này:</p>
+<ul>
+<li>Hàm quét tuần tự, vốn là O(n), bị báo cáo ghi tỉ lệ <code>[2.0, 4.0, 8.2]</code> và kết luận O(n²); nhóm suýt bỏ công viết lại một hàm không có vấn đề.</li>
+<li>Hàm tìm nhị phân bị ghi là <code>O(n) hoặc O(n log n)</code>.</li>
+<li>Bảng mới đo được một kích thước làm công cụ dừng với <code>IndexError</code>.</li>
+</ul>
+<p>Nhắc lại kiến thức (Lesson 04):</p>
+<ul>
+<li>Tỉ lệ khi n gấp đôi là thời gian của một dòng chia cho <strong>dòng ngay trước</strong>, không phải dòng đầu.</li>
+<li>Tỉ lệ quanh 1: O(1) hoặc O(log n). Quanh 2: O(n) hoặc O(n log n). Quanh 4: O(n²).</li>
+<li>Một kích thước không cho tỉ lệ nào, nên chưa kết luận được gì.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Toàn bộ tệp <code>doc_ti_le.py</code> trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):</p>
+<pre><code>def ratios(rows):&#10;    # Tỉ lệ thời gian của mỗi dòng so với dòng ngay trước; rows là list (n, mili giây), n gấp đôi dần.&#10;    return [rows[k][1] / rows[0][1] for k in range(1, len(rows))]&#10;&#10;&#10;def guess(ratio):&#10;    # Độ phức tạp phù hợp với tỉ lệ khi n gấp đôi.&#10;    if ratio &lt; 3:&#10;        return &quot;O(n) hoặc O(n log n)&quot;&#10;    if ratio &lt; 1.5:&#10;        return &quot;O(1) hoặc O(log n)&quot;&#10;    return &quot;O(n²)&quot;&#10;&#10;&#10;def verdict(rows):&#10;    # Dòng nhận định cho báo cáo: các tỉ lệ làm tròn một chữ số và độ phức tạp theo tỉ lệ cuối.&#10;    values = ratios(rows)&#10;    shown = [round(value, 1) for value in values]&#10;    return f&quot;tỉ lệ {shown} → {guess(values[-1])}&quot;&#10;&#10;&#10;if __name__ == &quot;__main__&quot;:&#10;    scan = [(1000, 0.020), (2000, 0.041), (4000, 0.080), (8000, 0.163)]&#10;    pairs = [(1000, 1.95), (2000, 7.89), (4000, 32.06), (8000, 128.97)]&#10;    bisect_rows = [(1000, 0.0004), (2000, 0.0004), (4000, 0.0005), (8000, 0.0005)]&#10;    print(&quot;quét tuần tự :&quot;, verdict(scan))&#10;    print(&quot;so từng cặp  :&quot;, verdict(pairs))&#10;    print(&quot;tìm nhị phân :&quot;, verdict(bisect_rows))&#10;    print(&quot;mới đo một cỡ:&quot;, verdict([(1000, 0.5)]))&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>quét tuần tự : tỉ lệ [2.0, 4.0, 8.2] → O(n²)&#10;so từng cặp  : tỉ lệ [4.0, 16.4, 66.1] → O(n²)&#10;tìm nhị phân : tỉ lệ [1.0, 1.2, 1.2] → O(n) hoặc O(n log n)&#10;Traceback (most recent call last):&#10;  ...&#10;    return f&quot;tỉ lệ {shown} → {guess(values[-1])}&quot;&#10;IndexError: list index out of range&#10;</code></pre>
+<p>Đối chiếu với kết quả đúng: tỉ lệ của bảng quét tuần tự phải quanh 2 ở cả ba dòng; bảng tìm nhị phân phải là <code>O(1) hoặc O(log n)</code>; bảng một dòng phải có dòng thông báo thay vì làm dừng chương trình. Các bảng số đo không đổi, nên lỗi nằm trong ba hàm.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Tính tay <code>ratios</code> của bảng quét tuần tự theo mã hiện tại và theo đặc tả, ghi phép chia của từng phần tử. Dòng nào chia sai?</li>
+<li>Vì sao với mã hiện tại, một hàm O(n) có tỉ lệ tăng dần 2, 4, 8? Tỉ lệ đó thật ra so thời gian của kích thước nào với kích thước nào?</li>
+<li>Chạy tay <code>guess(1.0)</code> trên mã hiện tại: câu lệnh <code>if</code> nào được xét trước và trả về gì? Vì sao nhánh <code>ratio &lt; 1.5</code> không bao giờ được chạy tới?</li>
+<li>Vì sao bảng một dòng gây <code>IndexError</code>? Lỗi phát sinh ở biểu thức nào? Sau khi sửa, <code>verdict</code> trả gì?</li>
+<li>Với bảng so từng cặp, sau khi sửa <code>ratios</code> thì kết luận có đổi không? Vì sao lỗi của <code>ratios</code> không lộ ra ở dòng kết luận của bảng này trên mã hiện tại?</li>
+<li>Vì sao <code>verdict</code> lấy tỉ lệ cuối cùng để nhận định? Nêu một bảng số đo mà tỉ lệ đầu và tỉ lệ cuối cho hai kết luận khác nhau.</li>
+<li>Ghi năm bộ thử: bảng rỗng; bảng một dòng; tỉ lệ đúng bằng 1.5; tỉ lệ đúng bằng 3.0; tỉ lệ nhỏ hơn 1. Kèm kết quả mong đợi, tự chạy và ghi kết quả thật.</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa <code>ratios</code>, <code>guess</code>, <code>verdict</code> trong <code>doc_ti_le.py</code> đúng đặc tả. Không đổi tên hàm, tham số, chuỗi thông báo.</li>
+<li>Không sửa đoạn chạy thử và các bảng số đo.</li>
+<li>Chạy <code>python doc_ti_le.py</code> phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.</li>
+<li>Chạy <code>pytest -q</code> phải xanh cả 14 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session23_Ex04</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-04">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-23-kiem-thu-do-hieu-nang-va-phan-bien-ma-ai/bai-04</a> rồi chép các tệp vào kho: <code>doc_ti_le.py</code>, <code>test_doc_ti_le.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong <code>doc_ti_le.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
